@@ -1,0 +1,46 @@
+// Cloudflare Worker + static assets. `npm run deploy` builds dist/ and publishes both, to your own Cloudflare account.
+//
+// To fill in, once (the repository is public: no secret ever goes into one of its files):
+//   1. `npx wrangler login`, then `npm run deploy`. It prints the address, https://yale-simulator.<your subdomain>.workers.dev.
+//      The game and seeing other players work from there on; sign-in (and with it chat and notes) needs 2 and 3.
+//   2. The key that signs the session cookies (changing it later signs everybody out):
+//      node -e "console.log(require('crypto').randomBytes(48).toString('base64'))" | npx wrangler secret put SESSION_SECRET
+//   3. Mail for the sign-in codes: a domain of your own, MAIL_FROM at the end of this file, and one of the two mail services below.
+// Optional: your own domain ("routes" below); sign-in with Google or X (secrets GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET,
+// X_CLIENT_ID and X_CLIENT_SECRET); BANNED, the accounts that may not sign in (worker/index.js).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "yale-simulator",
+  "main": "./worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist/",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "CAMPUS", "class_name": "Campus" }] },
+  // SQLite-backed classes: the only kind on the Workers Free plan. A Room stores nothing; Campus holds sign-in codes (as HMACs) and notes.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Campus"] }],
+  // Per-address limits (worker/index.js). namespace_id is any integer unique in the account; nothing to create first.
+  "ratelimits": [
+    { "name": "RL_AUTH", "namespace_id": "7101", "simple": { "limit": 10, "period": 60 } },
+    { "name": "RL_WS", "namespace_id": "7102", "simple": { "limit": 30, "period": 60 } },
+    { "name": "RL_WRITE", "namespace_id": "7103", "simple": { "limit": 10, "period": 60 } },
+    { "name": "RL_API", "namespace_id": "7104", "simple": { "limit": 120, "period": 60 } }
+  ],
+  // Sign-in mail, either of:
+  //   Cloudflare Email Service: onboard your domain for sending (dashboard, Email > Email Sending), then uncomment the next line.
+  //   Resend: verify your domain at resend.com, then `npx wrangler secret put RESEND_API_KEY`.
+  // "send_email": [{ "name": "EMAIL" }],
+  // The public address is https://yale-simulator.<your subdomain>.workers.dev. For a domain of your own (its zone must be on the same
+  // Cloudflare account), put its name in and uncomment the next line; workers.dev stays on as a fallback address.
+  // "routes": [{ "pattern": "CHANGE-ME.example", "custom_domain": true }],
+  "workers_dev": true,
+  // Workers Logs: console output kept a few days, searchable in the dashboard (Workers > yale-simulator > Logs). The chat
+  // log lines ({"ev":"chat"}) and sign-ins ({"ev":"signin"}) are what moderation reads; BANNED takes the u ids found there.
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
+  "send_metrics": false, // wrangler's own usage statistics stay on your machine
+  // Secrets are not here: `npx wrangler secret put`. DEV_AUTH is for this machine only (`npm run mp` sets it).
+  // MAIL_FROM is a PLACEHOLDER: put in an address on the domain you verified with the mail service. Until then sign-in stays off.
+  "vars": { "ALLOWED_ORIGINS": "", "MAIL_FROM": "Yale Simulator <login@CHANGE-ME.example>" }
+}

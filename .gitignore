@@ -1,0 +1,14 @@
+dist/
+.snaps/
+data/raw/
+.venv/
+node_modules/
+.wrangler/
+.dev.vars
+.env*
+__pycache__/
+*.pyc
+*.npz
+*.laz
+# tools/plan.py draws here when not told where
+/plan.png

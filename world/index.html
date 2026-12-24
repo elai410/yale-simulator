@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Campus Simulators</title>
+<meta name="description" content="Every campus simulator people have built, on one explorable globe. Fly to a campus and walk it in your browser.">
+<meta name="theme-color" content="#0b0d1c"><meta name="color-scheme" content="dark"><meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2300356b'/%3E%3Cpath d='M6 7h6.8L16 13.2 19.2 7H26l-7.8 12v6h-4.4v-6z' fill='%23fff'/%3E%3C/svg%3E">
+<meta property="og:title" content="Campus Simulators"><meta property="og:type" content="website">
+<meta property="og:description" content="Every campus simulator, on one globe.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;1,300&display=swap">
+<!-- dev:start  tools/build.mjs replaces this block with the hashed bundle -->
+<link rel="stylesheet" href="/src/fonts.css">
+<link rel="stylesheet" href="/src/hud.css">
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js"}}</script>
+<script type="module" src="/src/world.js"></script>
+<!-- dev:end -->
+<style>
+  /* The campus world (src/world.js). Same brand as the game: Inter Light, one ink colour, glass panels. */
+  html, body { background: #000; }
+  #globe { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.6s ease; cursor: grab; }
+  #globe.on { opacity: 1; } #globe:active { cursor: grabbing; }
+  .w-boot { position: fixed; inset: 0; z-index: 9; pointer-events: none; display: grid; place-items: center; background: linear-gradient(#16279a 0%, #4753c2 55%, #dcb3c8 100%); transition: opacity 1.4s ease; }
+  .w-boot.done { opacity: 0; }
+  .w-boot i { width: min(220px, 56vw); height: 1px; background: rgb(246 238 242 / .22); overflow: hidden; }
+  .w-boot i b { display: block; height: 100%; background: var(--ink); transform-origin: 0 50%; animation: w-load 2.4s cubic-bezier(.15, .7, .3, 1) both; }
+  @keyframes w-load { from { transform: scaleX(0); } to { transform: scaleX(.9); } }
+  /* Two text styles only, everywhere on this page:
+       caps     11px, uppercase, .26em tracking (title, buttons, labels, regions, names on the map)
+       regular  14px for names and sentences, 12px for the line under them */
+  .caps, .w-top .btn, .w-sheet .btn, .w-card .btn, .w-card .label, .w-sheet h2, .rg, .pin button, .w-list header button, .w-list select, .w-list li.rh button {
+    font-size: 11px; letter-spacing: .26em; text-transform: uppercase; font-weight: 300; }
+  .w-top .btn, .w-sheet .btn, .w-card .btn { text-indent: .26em; }
+  /* the top row: title left, search middle, buttons right, over a black fade so all of it reads */
+  .w-fade { position: fixed; z-index: 4; left: 0; right: 0; top: 0; height: calc(150px + var(--st)); pointer-events: none;
+    background: linear-gradient(rgb(0 0 0 / .82), rgb(0 0 0 / .62) 30%, rgb(0 0 0 / .28) 65%, rgb(0 0 0 / 0)); }
+  .w-top { position: fixed; z-index: 5; top: calc(18px + var(--st)); left: calc(22px + var(--sl)); right: calc(18px + var(--sr)); display: grid; grid-template-columns: 1fr minmax(0, 480px) 1fr; align-items: center; gap: 14px; pointer-events: none; }
+  .w-top > * { pointer-events: auto; }
+  .w-title { margin: 0; justify-self: start; white-space: nowrap; }
+  .w-top .right { justify-self: end; }
+  .w-search { position: relative; }
+  .w-search .field { height: 44px; min-height: 44px; padding: 0 44px 0 20px; font-size: 14px; border-radius: 999px; background: rgb(246 238 242 / .08); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); }
+  .w-top > * { pointer-events: auto; }
+  .w-top .right { display: flex; gap: 10px; align-items: center; }
+  a.btn { text-decoration: none; } .w-top .btn, .w-sheet .btn, .w-card .btn { white-space: nowrap; }
+  .w-top .btn { height: 44px; min-height: 44px; }
+  .btn.round { width: 44px; padding: 0; text-indent: 0; letter-spacing: 0; display: grid; place-items: center; }
+  .btn.round svg { display: block; width: 16px; height: 16px; }
+  /* pins: one per group of campuses that sit on top of each other on screen */
+  .pins { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+  .pins button { touch-action: none; -webkit-user-drag: none; } body { touch-action: none; } .w-list ul, .w-sheet { touch-action: pan-y; }
+  .pin { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; transition: opacity .25s ease; }
+  .pin > i { flex: none; position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px rgb(246 238 242 / .18), 0 0 14px 2px rgb(255 226 190 / .75); transform: translate(-5px, -5px); }
+  .pin.home > i { box-shadow: 0 0 0 4px rgb(246 238 242 / .24), 0 0 18px 4px rgb(255 214 162 / .9); }
+  .pin > span { position: absolute; left: 0; top: 0; display: grid; }
+  /* names on the map: the caps style one step smaller (10px, .2em), with a dark halo so they read on any land or sea */
+  .pin button { pointer-events: auto; appearance: none; border: 0; background: none; padding: 2px 4px; margin: 0; font-family: inherit; color: var(--ink); cursor: pointer; text-align: inherit; height: 16px; line-height: 12px;
+    white-space: nowrap; opacity: .95; border-radius: 6px; text-shadow: 0 0 2px rgb(0 0 0 / .95), 0 0 6px rgb(0 0 0 / .7), 0 1px 12px rgb(0 0 0 / .5); }
+  .w-top ~ .pins button, .pins .pin button { font-size: 10px; letter-spacing: .2em; }
+  .pin button:hover, .pin button:focus-visible, .pin button.on { opacity: 1; background: rgb(6 8 20 / .42); outline: none; }
+  /* the campus list */
+  .w-list { position: fixed; z-index: 4; left: calc(18px + var(--sl)); bottom: calc(18px + var(--sb)); width: min(420px, calc(100vw - 36px)); max-height: min(56vh, 520px); display: grid; gap: 8px; padding: 10px 10px 10px 12px; }
+  .w-list header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .w-list header button { appearance: none; border: 0; background: none; color: var(--ink); padding: 8px 6px; cursor: pointer; display: flex; align-items: center; gap: .7em; white-space: nowrap; }
+  .w-list header button span { opacity: .55; letter-spacing: .1em; }
+  .w-list header svg { width: 10px; height: 6px; opacity: .7; transform: rotate(180deg); transition: transform .3s var(--ease); }
+  .w-list.shut header svg { transform: none; }
+  .w-list .pick { display: flex; gap: 6px; }
+  .w-list select { appearance: none; -webkit-appearance: none; height: 32px; padding: 0 22px 0 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); cursor: pointer; letter-spacing: .12em; max-width: 140px; text-overflow: ellipsis;
+    background: rgb(246 238 242 / .06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23f6eef2' stroke-width='1.2' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center / 8px 5px; }
+  .w-list select:hover, .w-list select:focus-visible { border-color: rgb(246 238 242 / .4); outline: none; }
+  .w-list select option { color: #111; text-transform: none; letter-spacing: 0; }
+  .w-list ul { list-style: none; margin: 0; padding: 0; overflow: auto; scrollbar-width: none; display: grid; gap: 2px; align-content: start;
+    max-height: calc(min(56vh, 520px) - 64px); transition: max-height .55s var(--ease), opacity .35s ease, margin .55s var(--ease); }
+  .w-list ul::-webkit-scrollbar { display: none; }
+  .w-list li button { width: 100%; display: grid; gap: 1px; padding: 8px 10px; appearance: none; border: 0; border-radius: 9px; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+  .w-list li button:hover, .w-list li button:focus-visible, .w-list li button.on { background: rgb(246 238 242 / .09); outline: none; }
+  .w-list li b { font-weight: 300; font-size: 14px; }
+  .w-list li small { font-size: 12px; opacity: .55; }
+  .w-list { grid-template-rows: auto 1fr; }
+  .w-list.shut ul { max-height: 0; opacity: 0; margin-top: -8px; pointer-events: none; }
+  /* region headers in the list: click to fly to the region */
+  .w-list li.rh button { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 10px 4px; opacity: .55; }
+  .w-list li.rh:first-child button { padding-top: 2px; }
+  .w-list li.rh button:hover { opacity: 1; background: none; }
+  .w-list li:not(.rh) button { grid-template-columns: 10px 1fr; column-gap: 10px; align-items: center; }
+  .w-list li:not(.rh) button > i { grid-row: span 2; width: 8px; height: 8px; border-radius: 50%; background: var(--c1); box-shadow: 0 0 0 1.5px var(--c2); }
+  .w-list li.cur button { background: rgb(246 238 242 / .12); }
+  .w-list .empty { padding: 10px; font-size: 13px; opacity: .6; }
+  .w-search kbd { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font: inherit; font-size: 12px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 6px; opacity: .55; pointer-events: none; }
+  .w-search .field:focus + kbd, .w-search .field:not(:placeholder-shown) + kbd { display: none; }
+  body.picked .w-search { opacity: .9; }
+  /* school markers: a dot in the school's colours far out, a badge with its letters close in */
+  .marks, .regions { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .marks { z-index: 2; } .regions { z-index: 3; }
+  .mk { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; transition: opacity .25s ease; }
+  .mk i { position: absolute; left: 0; top: 0; width: 10px; height: 10px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--c1); box-shadow: 0 0 0 2px var(--c2), 0 0 0 3px rgb(0 0 0 / .25), 0 2px 10px rgb(0 0 0 / .45);
+    display: grid; place-items: center; font-style: normal; font-size: 0; letter-spacing: .02em; color: var(--ct); transition: width .3s var(--ease), height .3s var(--ease), font-size .3s; }
+  .mk.big.long i { font-size: 8.5px; }
+  .mk.big i { width: 34px; height: 34px; font-size: 10.5px; box-shadow: 0 0 0 2px var(--c2), 0 0 0 3px rgb(0 0 0 / .3), 0 3px 14px rgb(0 0 0 / .5); }
+  .mk.on i { box-shadow: 0 0 0 2px var(--c2), 0 0 0 5px rgb(246 238 242 / .85), 0 3px 14px rgb(0 0 0 / .5); }
+  /* region bubbles, far out */
+  .rg { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; transform-origin: 0 0; transition: opacity .35s ease; white-space: nowrap;
+    padding: 9px 16px 9px 18px; border-radius: 999px; color: var(--ink);
+    background: rgb(6 8 20 / .5); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border: 1px solid var(--line); box-shadow: 0 4px 20px rgb(0 0 0 / .3); }
+  .rg:hover { background: rgb(6 8 20 / .7); border-color: rgb(246 238 242 / .4); }
+  .rg b { font-weight: 300; opacity: .6; margin-left: .7em; letter-spacing: .1em; }
+  .rg.off { opacity: 0; pointer-events: none; }
+  .w-foot { position: fixed; z-index: 3; right: calc(14px + var(--sr)); bottom: calc(8px + var(--sb)); font-size: 12px; opacity: .45; pointer-events: none; text-align: right; }
+  /* the picked campus */
+  .w-card { position: fixed; z-index: 5; right: calc(18px + var(--sr)); bottom: calc(18px + var(--sb)); width: min(340px, calc(100vw - 36px)); padding: 22px 22px 18px; display: grid; gap: 14px;
+    transition: opacity .35s ease, transform .5s var(--ease); }
+  .w-card.hidden { opacity: 0; transform: translateY(12px); pointer-events: none; }
+  .w-card h2 { margin: 0; font-weight: 300; font-size: 22px; line-height: 1.25; }
+  .w-card p { margin: 0; font-size: 14px; line-height: 1.55; opacity: .8; }
+  .w-card p a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--line); }
+  .w-card p a:hover { border-color: var(--ink); }
+  .w-card .host { font-size: 12px; opacity: .5; word-break: break-all; }
+  .w-card .foot, .w-sheet .foot { display: flex; gap: 8px; } .w-card .foot.stack { flex-direction: column; } .w-card .foot.stack .btn { flex: none; width: 100%; } .w-card .foot .btn, .w-sheet .foot .btn { flex: 1; padding: 0 12px; }
+  /* submit */
+  .w-veil { position: fixed; inset: 0; z-index: 6; background: rgb(4 5 14 / .35); transition: opacity .3s ease; } .w-veil.hidden { opacity: 0; pointer-events: none; }
+  .w-sheet { position: fixed; z-index: 7; left: 50%; top: 50%; width: min(460px, calc(100vw - 28px)); max-height: calc(100vh - 28px); overflow: auto; scrollbar-width: none; transform: translate(-50%, -50%);
+    padding: 26px 24px 20px; display: grid; gap: 16px; transition: opacity .3s ease, transform .45s var(--ease); }
+  .w-sheet.hidden { opacity: 0; transform: translate(-50%, -47%); pointer-events: none; }
+  .w-sheet h2 { margin: 0; }
+  .w-sheet p { margin: 0; font-size: 14px; line-height: 1.6; opacity: .85; }
+  .w-sheet .small { font-size: 12px; opacity: .6; }
+  .w-card .label { opacity: .6; }
+  @media (max-width: 760px) {
+    /* phones: one row of search, Discord and +; the title steps aside */
+    .w-top { left: calc(12px + var(--sl)); right: calc(12px + var(--sr)); grid-template-columns: 1fr auto; gap: 8px; }
+    .w-title { display: none; }
+    .w-top .right { gap: 6px; }
+    .w-top .btn:not(.round) { padding: 0 14px; }
+    .w-fade { height: calc(120px + var(--st)); }
+    /* the bottom panel always spans the screen, open or shut; the disclaimer sits under it */
+    .w-list { left: calc(12px + var(--sl)); right: calc(12px + var(--sr)); width: auto; bottom: calc(26px + var(--sb)); }
+    .w-list ul { max-height: 40vh; }
+    .w-foot { left: 0; right: 0; text-align: center; font-size: 10px; bottom: calc(8px + var(--sb)); }
+    .rg { padding: 6px 11px 6px 13px; }
+    .w-card { left: calc(12px + var(--sl)); right: calc(12px + var(--sr)); bottom: calc(26px + var(--sb)); width: auto; }
+  }
+</style>
+</head><body>
+<div class="w-boot" id="w-boot"><i><b></b></i></div>
+<canvas id="globe" aria-label="Globe of campus simulators"></canvas>
+<div class="pins" id="pins"></div>
+<div class="w-fade"></div>
+<div class="w-top">
+  <h1 class="w-title caps">Campus Simulators</h1>
+  <div class="w-search"><input class="field" id="find" type="search" placeholder="Search a school or state" aria-label="Search campuses" autocomplete="off" spellcheck="false" enterkeyhint="go"><kbd>/</kbd></div>
+  <div class="right">
+    <a class="btn quiet" id="discord" href="https://discord.gg/WpCB4fKug" target="_blank" rel="noopener noreferrer">Discord</a>
+    <button class="btn round solid" id="add" title="Submit your campus" aria-label="Submit your campus"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v13M1.5 8h13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg></button>
+  </div>
+</div>
+<div class="regions" id="regions"></div>
+<div class="marks" id="marks"></div>
+<section class="w-list glass shut" id="list" aria-label="Campuses">
+  <header><button id="list-head" class="caps" aria-expanded="false">Simulators <span id="list-n"></span><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.2" fill="none"/></svg></button>
+    <span class="pick"><select id="list-region" class="caps" aria-label="Region"><option value="">All regions</option></select><select id="list-sort" class="caps" aria-label="Sort"><option value="region">By region</option><option value="az">A–Z</option><option value="new">Newest</option></select></span></header>
+  <ul id="list-ul"></ul>
+</section>
+<section class="w-card glass hidden" id="card" role="dialog" aria-label="Campus"></section>
+<div class="w-veil hidden" id="veil"></div>
+<div class="w-foot">Not affiliated with Yale University or any school shown · Land: Natural Earth</div>
+<section class="w-sheet glass hidden" id="sheet-add" role="dialog" aria-label="Submit your campus">
+  <h2>Submit your campus</h2>
+  <p>Built a simulator of your campus? Send the link to Matthew Yu, who keeps the list. He checks every one and puts it on his globe with your name on it.</p>
+  <div class="foot"><a class="btn solid" id="form" target="_blank" rel="noopener">Open the form</a></div>
+  <div class="foot"><button class="btn quiet" data-close>Close</button></div>
+</section>
+</body></html>

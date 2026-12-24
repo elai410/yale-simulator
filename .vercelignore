@@ -1,0 +1,9 @@
+# only tools/build.mjs's inputs are needed: index.html, world/, src/, vendor/three, data/pack, data/world, og/
+dist/
+.snaps/
+.venv/
+.wrangler/
+labs/
+docs/
+worker/
+data/raw/

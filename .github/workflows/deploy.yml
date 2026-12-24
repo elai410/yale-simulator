@@ -1,0 +1,55 @@
+# Puts the game online on your own Cloudflare account. It never starts by itself: Actions > Deploy > "Run workflow".
+#   1. npm run check: sources parse, the build is complete, the worker and multiplayer work, the game starts in a browser
+#   2. wrangler deploy
+#   3. tools/live_check.mjs against the live site; if it fails, the previous version is put back automatically
+# To fill in first, under Settings > Secrets and variables > Actions of the repository:
+#   secrets   CLOUDFLARE_API_TOKEN (made with Cloudflare's "Edit Cloudflare Workers" template) and CLOUDFLARE_ACCOUNT_ID
+#   variable  LIVE_URL, the public address: https://yale-simulator.<your subdomain>.workers.dev or your own domain
+#             (the first `npm run deploy` from your own machine prints it; wrangler.jsonc says what else is to be set once)
+# To put every push to main online by itself, as the original does, add under "on:"   push: { branches: [main] }
+name: Deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      LIVE_URL: ${{ vars.LIVE_URL }}
+      SITE_URL: ${{ vars.LIVE_URL }} # tools/build.mjs: link previews need the full address of their picture
+    steps:
+      - name: Is everything filled in?
+        run: |
+          for v in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID LIVE_URL; do
+            test -n "${!v}" || { echo "::error::$v is not set (repository Settings > Secrets and variables > Actions)"; exit 1; }
+          done
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Safety checks (nothing is deployed if these fail)
+        run: npm run check
+      - name: Remember the version that is live now (none before the first deploy)
+        id: prev
+        run: |
+          npx wrangler deployments list --json > /tmp/deployments.json || echo '[]' > /tmp/deployments.json
+          echo "id=$(node -e 'const d=require("/tmp/deployments.json").at(-1);console.log(d?.versions.find(v=>v.percentage===100)?.version_id??"")')" >> "$GITHUB_OUTPUT"
+      - name: Deploy
+        run: npx wrangler deploy
+      - name: Check the live site
+        id: live
+        run: node tools/live_check.mjs "$LIVE_URL"
+      - name: Roll back (the live check failed)
+        if: failure() && steps.live.conclusion == 'failure' && steps.prev.outputs.id != ''
+        run: |
+          npx wrangler rollback "${{ steps.prev.outputs.id }}" --yes --message "Automatic rollback: live check failed after ${{ github.sha }}"
+          echo "::error::The new version failed the live check and was rolled back to ${{ steps.prev.outputs.id }}"
+          node tools/live_check.mjs "$LIVE_URL"

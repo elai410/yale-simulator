@@ -1,0 +1,103 @@
+// Every hand-made landmark. A module exports:
+//   name        for messages
+//   replaces    OSM ids of measured buildings it draws itself: ['w114134159']
+//   cuts        rings of world [x, z] whose measured roofs (and the walls under them) it takes the place of
+//   styles      what measured buildings near it are made of: { w139753873: ['brownstone', { wall: '#8f6a55' }] } (yale-styles.js)
+//   build(k)    makes it, with the kit in ../landmark-kit.js. harkness.js is the example; tools/plan.py measures, tools/shoot.mjs shows it
+//   measured    true: build() reads the surveyed outlines (k.find)
+// The city's threads share them out (src/city-build.js), so none may count on another having been built before it.
+import * as artGallery from './art-gallery.js';
+import * as battell from './battell.js';
+import * as beinecke from './beinecke.js';
+import * as berkeleyWlh from './berkeley-wlh.js';
+import * as bicentennial from './bicentennial.js';
+import * as bingham from './bingham.js';
+import * as branfordSaybrook from './branford-saybrook.js';
+import * as bridges from './bridges.js';
+import * as britishArt from './british-art.js';
+import * as broadway from './broadway.js';
+import * as cemetery from './cemetery.js';
+import * as chapelSquare from './chapel-square.js';
+import * as chapelYork from './chapel-york.js';
+import * as christChurch from './christ-church.js';
+import * as churchStreet from './church-street.js';
+import * as cityHall from './city-hall.js';
+import * as civic from './civic.js';
+import * as connecticut from './connecticut.js';
+import * as countyCourthouse from './county-courthouse.js';
+import * as crossCampus from './cross-campus.js';
+import * as davenportPierson from './davenport-pierson.js';
+import * as divinity from './divinity.js';
+import * as downtown from './downtown.js';
+import * as durfeeWelch from './durfee-welch.js';
+import * as dwight from './dwight.js';
+import * as elmStreet from './elm-street.js';
+import * as engineering from './engineering.js';
+import * as evansHall from './evans-hall.js';
+import * as farnamLawrance from './farnam-lawrance.js';
+import * as federalCourthouse from './federal-courthouse.js';
+import * as federalPlaza from './federal-plaza.js';
+import * as gardenSculptures from './garden-sculptures.js';
+import * as green from './green.js';
+import * as greenChurches from './green-churches.js';
+import * as greenFence from './green-fence.js';
+import * as greenHall from './green-hall.js';
+import * as hallOfRecords from './hall-of-records.js';
+import * as harkness from './harkness.js';
+import * as hillhouse from './hillhouse.js';
+import * as hillhouseEast from './hillhouse-east.js';
+import * as hospital from './hospital.js';
+import * as houses from './houses.js';
+import * as humanities from './humanities.js';
+import * as ingalls from './ingalls.js';
+import * as kline from './kline.js';
+import * as kroon from './kroon.js';
+import * as laboratories from './laboratories.js';
+import * as lanmanWright from './lanman-wright.js';
+import * as lawSchool from './law-school.js';
+import * as linslyChittenden from './linsly-chittenden.js';
+import * as marshHall from './marsh-hall.js';
+import * as medical from './medical.js';
+import * as morseStiles from './morse-stiles.js';
+import * as murrayFranklin from './murray-franklin.js';
+import * as oldCampus from './old-campus.js';
+import * as oldCampusStatues from './old-campus-statues.js';
+import * as osborn from './osborn.js';
+import * as payneWhitney from './payne-whitney.js';
+import * as peabody from './peabody.js';
+import * as phelps from './phelps.js';
+import * as powerPlant from './power-plant.js';
+import * as publicLibrary from './public-library.js';
+import * as rudolph from './rudolph.js';
+import * as scienceHill from './science-hill.js';
+import * as sillimanTd from './silliman-td.js';
+import * as skullBones from './skull-bones.js';
+import * as skyline from './skyline.js';
+import * as sss from './sss.js';
+import * as stMarys from './st-marys.js';
+import * as stations from './stations.js';
+import * as sterling from './sterling.js';
+import * as streetHall from './street-hall.js';
+import * as tombs from './tombs.js';
+import * as trinityGreen from './trinity-green.js';
+import * as trumbullJeHopper from './trumbull-je-hopper.js';
+import * as trustTower from './trust-tower.js';
+import * as unitedChurch from './united-church.js';
+import * as universityTheatre from './university-theatre.js';
+import * as vanderbilt from './vanderbilt.js';
+import * as weirHall from './weir-hall.js';
+import * as wolfsHead from './wolfs-head.js';
+import * as woodbridge from './woodbridge.js';
+import * as yorkTowers from './york-towers.js';
+
+export const LANDMARKS = [
+  artGallery, battell, beinecke, berkeleyWlh, bicentennial, bingham, branfordSaybrook, bridges, britishArt, broadway,
+  cemetery, chapelSquare, chapelYork, christChurch, churchStreet, cityHall, civic, connecticut, countyCourthouse, crossCampus,
+  davenportPierson, divinity, downtown, durfeeWelch, dwight, elmStreet, engineering, evansHall, farnamLawrance, federalCourthouse,
+  federalPlaza, gardenSculptures, green, greenChurches, greenFence, greenHall, hallOfRecords, harkness, hillhouse, hillhouseEast, hospital,
+  houses, humanities, ingalls, kline, kroon, laboratories, lanmanWright, lawSchool, linslyChittenden, marshHall,
+  medical, morseStiles, murrayFranklin, oldCampus, oldCampusStatues, osborn, payneWhitney, peabody, phelps, powerPlant,
+  publicLibrary, rudolph, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys, stations, sterling,
+  streetHall, tombs, trinityGreen, trumbullJeHopper, trustTower, unitedChurch, universityTheatre, vanderbilt, weirHall, wolfsHead,
+  woodbridge, yorkTowers,
+];

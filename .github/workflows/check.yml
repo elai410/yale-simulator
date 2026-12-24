@@ -1,0 +1,21 @@
+# Runs the safety checks on every push and pull request. It needs no secrets and puts nothing online (that is deploy.yml, by hand).
+name: Check
+on:
+  pull_request:
+  push:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check
