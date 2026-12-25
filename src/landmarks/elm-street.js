@@ -8,6 +8,7 @@ import { front3, run } from './classical-parts.js';
 
 export const name = 'Old houses on Elm and Temple Streets', replaces = ['w216863205', 'w216863207', 'w216863214', 'w216879433', 'w216863209'];
 export const styles = {
+  m4900: ['limestone', { wall: '#d2c7b2', mat: 'plain', trim: '#c0b39c', roof: '#83807a', roofMat: 'flat', win: { type: 'none' }, base: null, cornice: null, door: 0 }], // a small room behind the house at 246 122
   w216863210: ['georgian', { wall: '#96604f', trim: '#e2dacb', roof: '#7a7a7a', roofMat: 'slate', win: { type: 'sash', w: 1.05, h: 1.8, sp: 2.9, sill: 0.85 }, floorH: 3.3, base: { h: 0.6, col: '#a69c8d' }, cornice: { h: 0.4, col: '#e2dacb' }, door: 1, doorCol: '#37473d' }], // 302 Temple Street, a house by Ithiel Town made Colonial Revival, now Yale University Press; and its wing by Cesar Pelli, 1993
   m4925: ['georgian', { wall: '#96604f', trim: '#cfc4b2', roof: '#8c8a85', roofMat: 'flat', win: { type: 'punched', w: 1.3, h: 1.9, sp: 2.9, sill: 0.8 }, floorH: 3.3, base: { h: 0.6, col: '#a69c8d' }, cornice: { h: 0.45, col: '#cfc4b2' }, door: 0 }],
   w143303819: ['brownBrick', { wall: '#86624f', trim: '#b3a999', roof: '#a19a8e', win: { type: 'punched', w: 1.5, h: 2.2, sp: 3.2, sill: 0.7 }, floorH: 3.2, cornice: { h: 0.75, col: '#b8ad9c' }, door: 0 }], // United Church's parish house (Pedersen & Tilney, 1961), brick and bare concrete

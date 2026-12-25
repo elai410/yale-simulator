@@ -5,6 +5,8 @@
 # What is uneven on purpose stays: steps and mapped walls, banks, bridges, and every wall found in the half-metre scan (retaining walls, moats,
 # sunken courts). Nothing is pulled level across a wall, and a corner of the grid beside one takes the height of its own side. Next to a
 # landmark the ground moves by 25 cm at most, and it never comes through a step that is drawn, or lets the foot of a wall show.
+# A square of the grid that straddles a wall slopes from its top to its foot. Where a walk runs along that wall the slope would take the walk down
+# with it, so in the end the walks have their say: they stay level, and the slope moves over to the lawn, the bed or the moat (true_walks).
 # Order: pack_paving.py and the city's packs, this one (a minute or two), pack_terrain.py, node tools/place.mjs. Again after a landmark or the paving changed.
 import json, os, pickle, subprocess, sys, time
 import numpy as np, shapely
@@ -104,10 +106,43 @@ def straight(c, tol=.4):  # a wall in straight pieces, each laid through its own
     o, w, q = runs[-1]; P = np.array([*P, o + w * ((q[-1] - o) @ w)]); return P[np.r_[True, np.hypot(*np.diff(P, axis=0).T) > .35]]
 
 
+
+# ---- walks beside a wall or a moat
+def street_level(F, walk, road, r=9):  # for every metre of a walk the level of the street beside it: a plane through the street's metres round about (nan: no street near)
+    m, base = road.astype(float), np.median(F[road]); y = np.where(road, F - base, 0); one, ramp = np.ones(2 * r + 1), np.arange(-r, r + 1.); C = lambda A, kz, kx: ndi.correlate1d(ndi.correlate1d(A, kz, 0, mode='constant'), kx, 1, mode='constant')
+    n = C(m, one, one); ok = (n > 12) & walk; n, x, z, xx, zz, xz, t, tx, tz = (a[ok] for a in (n, C(m, one, ramp), C(m, ramp, one), C(m, one, ramp ** 2), C(m, ramp ** 2, one), C(m, ramp, ramp), C(y, one, one), C(y, one, ramp), C(y, ramp, one)))
+    L = np.full(F.shape, np.nan); L[ok] = np.linalg.solve(np.stack([n, x, z, x, xx + 40, xz, z, xz, zz + 40], -1).reshape(-1, 3, 3), np.stack([t, tx, tz], -1)[..., None])[:, 0, 0] + base; return L
+
+
+def true_walks(H, y, wt, can, hi, lo):  # y: how high every metre is, wt: what it counts. Corner by corner, the height that leaves the pavings in its four squares truest
+    H, q = H.copy(), np.arange(D); qj, qi = q.repeat(D), np.tile(q, D); v, u = qj / D, qi / D; under, near = v > u, u + v < 1; four = ((-1, -1), (-1, 0), (0, -1), (0, 0)); first, size = H.copy(), y.shape
+
+    def high(a, b, c, d):  # the metres of a square from its corners, split as the game splits it (src/heights.js)
+        return np.where(np.abs(a - d) < np.abs(b - c) - .05, np.where(under, a * (1 - v) + c * (v - u) + d * u, a * (1 - u) + b * (u - v) + d * v), np.where(near, a * (1 - u - v) + b * u + c * v, d * (u + v - 1) + c * (1 - u) + b * (1 - v)))
+    def off(j, i, h):  # what those pavings lie off if the corners (j, i) had the heights h: [corner, choice, metre]
+        out = []
+        for dj, di in four: C = [np.broadcast_to(H[j + dj + a, i + di + b][:, None], h.shape) for a in (0, 1) for b in (0, 1)]; C[-dj * 2 - di] = h; out.append(high(*(c[..., None] for c in C)) - y[(j + dj)[:, None] * D + qj, (i + di)[:, None] * D + qi][:, None])
+        return np.concatenate(out, 2)
+    def alone(j, i, h):  # how far a corner would stand out from two neighbours in line that are alike: the edge along a wall keeps to one row
+        return sum(np.clip(np.abs(h - (p + q) / 2) - .3, 0, 1.5) * (np.abs(p - q) < .5) for dj, di in ((0, 1), (1, 0), (1, 1), (1, -1)) for p, q in [(H[j + dj, i + di][:, None], H[j - dj, i - di][:, None])])
+    can = can.copy(); can[[0, -1]] = False; can[:, [0, -1]] = False
+    for _ in range(6):
+        n = 0
+        for k in range(4):  # (corners that share no square, all at once)
+            j, i = np.nonzero(can & (np.add.outer(np.arange(N) % 2 * 2, np.arange(N) % 2) == k)); w = np.concatenate([wt[(j + dj)[:, None] * D + qj, (i + di)[:, None] * D + qi] for dj, di in four], 1)
+            bad = ((np.abs(off(j, i, H[j, i][:, None])[:, 0]) > .2) & (w > .4)).sum(1) >= 3; j, i, w = j[bad], i[bad], w[bad]  # three metres of paving or more that lie off by 20 cm
+            if not len(j): continue
+            at = [(np.clip(j * D + a, 0, size[0] - 1), np.clip(i * D + b, 0, size[1] - 1)) for a in range(-4, 5) for b in range(-4, 5)]; S = np.sort(np.stack([np.where(wt[a] > .4, y[a], np.nan) for a in at], 1), 1); m = np.isfinite(S).sum(1); r = np.arange(len(j))
+            h = np.stack([H[j, i], *(S[r, np.maximum(0, np.rint(f * (m - 1)).astype(int))] for f in np.linspace(0, 1, 21))], 1); h = np.clip(h, np.minimum(lo, H)[j, i][:, None], np.maximum(hi, H)[j, i][:, None])  # it may take any height the pavings round about have
+            cost = (np.minimum(np.abs(off(j, i, h)), 1.2) * w[:, None]).sum(2) + .15 * np.abs(h - h[:, :1]) + 4 * alone(j, i, h); b = cost.argmin(1); ok = (cost[r, b] < .8 * cost[:, 0]) & (cost[:, 0] - cost[r, b] > 1.5); H[j[ok], i[ok]] = h[r, b][ok]; n += ok.sum()
+        if not n: break
+    say(f'{(H != first).sum()} corners moved for the walks beside them'); return H
+
+
 def main():
     F1, F5 = scan('dtm_core1', X0, Z0, M + 1, M + 1, 1), scan('dtm_campus05', FX, FZ, 2481, 3321, FD); H0 = DTM[::2, ::2] - ZERO  # H0: the grid as the scan has it
     os.makedirs(f'{RAW}/low', exist_ok=True); H0.astype(np.float32).tofile(f'{RAW}/low/ground.f32'); subprocess.run(['node', 'tools/low_parts.mjs'], check=True)
-    low = lambda n, t: np.fromfile(f'{RAW}/low/{n}', t).reshape(M, M); mark, inside, top, foot = low('mark.u8', np.uint8) > 0, low('inside.u8', np.uint8) > 0, low('top.f32', np.float32), low('foot.f32', np.float32); say('what stands near the ground')
+    low = lambda n, t: np.fromfile(f'{RAW}/low/{n}', t).reshape(M, M); mark, inside, top, cover, foot = low('mark.u8', np.uint8) > 0, low('inside.u8', np.uint8) > 0, low('top.f32', np.float32), low('cover.f32', np.float32), low('foot.f32', np.float32); say('what stands near the ground')
     with open(f'{RAW}/paved.pkl', 'rb') as f: paved = [(c, shapely.from_wkb(b)) for v in pickle.load(f).values() for c, b in v]
     walk, road = (points(np.minimum(1, cells([g for c, g in paved if c == k]))) for k in (0, 1)); tag = lambda w: w.get('tags', {})
     meant = lambda t: t.get('highway') == 'steps' or t.get('barrier') in ('wall', 'retaining_wall', 'city_wall') or t.get('man_made') == 'embankment' or t.get('natural') == 'cliff'
@@ -200,7 +235,14 @@ def main():
         over = still & ((H > hi + .002) | (H < lo - .002))
         if not over.any(): break
         held[over] = np.clip(H, lo, hi)[over]; still &= ~over; G = np.where(still, H, held); H = solve(G, *trust(G), still)
-    np.save(f'{RAW}/ground.npy', H + ZERO); say('fitted')
+    say('fitted')
+
+    # the last word is the walks'. Where part of a sidewalk hangs over a moat in the scan (it is mapped to the wall's outer edge), the street's level counts;
+    # what lies under a landmark's steps, slabs and decks counts for nothing, and the land stays below them
+    way, poor = walk > .5, ins | odd | steep; level = street_level(F1, way, (road > .5) & ~poor); there = np.isfinite(level) & ~ins; aside = np.where(there, np.abs(F1 - level), 0); about = lambda C: ndi.uniform_filter(C.astype(float), 9)
+    hangs = there & (aside > .45) & (about(there & (aside < .3)) > .3 * np.maximum(about(there), 1e-6)); count = np.where(way, 3., np.where(road > .5, 1.6, .15)) * np.where(by_house, .3, 1) * np.where(steep & ~st & ~hangs, .5, 1) * ~(ins | (odd & way & ~hangs))
+    true = np.where(hangs, level, F1); count = count * (points(cover < true[:-1, :-1] + 1.5) < .5); below = np.where(cover > G0 - .02, np.maximum(0, cover - G0 - .02), np.inf)
+    H = true_walks(H, true, count, free, np.minimum(H0 + least(below), near(ndi.maximum_filter) + .1), lo); np.save(f'{RAW}/ground.npy', H + ZERO)
 
     # what came of it: how far a corner on a walk lies off the line between its neighbours
     crossed = lambda C, axis: (lambda q: q[:-1] | q[1:] if axis == 0 else q[:, :-1] | q[:, 1:])(np.pad(C, ((1, 1), (0, 0)) if axis == 0 else ((0, 0), (1, 1)))); on_walk = (walk[::D, ::D] > .4) & region & ~corners(~squares(~inside))

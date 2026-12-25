@@ -50,7 +50,12 @@ export function build(k) {
     for (const [x, t] of [[x0, -90], [x1, 90]]) { const g = f.at(x, (z0 + z1) / 2, t); g.box(0, 0.1, z1 - z0 + 0.6, 0.5, 2.85, 3.5, slab, plain); for (const e of [-1, 1]) g.box(e * (z1 - z0) / 2, 0.1, 0.3, 0.5, -1.5, 2.85, slab, { ...plain, top: false }); } }
 
   // --- the ground: paving before and under the library and through to the court; planting between the columns and the glass, down the slope
-  const drape = (x0, x1, z0, z1, nx, nz, s, up) => f.sheet(Array.from({ length: nz + 1 }, (_, j) => Array.from({ length: nx + 1 }, (_, i) => { const x = x0 + (x1 - x0) * i / nx, z = z0 + (z1 - z0) * j / nz, P = f.pt([x, 0, z]); return [x, k.ground(P[0], P[2]) - P[1] + up, z]; })), s);
+  const drape = (x0, x1, z0, z1, nx, nz, s, up) => { // a little over the land, and higher at the corners where the land would come through between them
+    const at = (i, j) => { const x = x0 + (x1 - x0) * i / nx, z = z0 + (z1 - z0) * j / nz, P = f.pt([x, 0, z]); return [x, k.ground(P[0], P[2]) - P[1], z]; }, G = Array.from({ length: nz + 1 }, (_, j) => Array.from({ length: nx + 1 }, (_, i) => at(i, j))), H = G.map(r => r.map(p => p[1] + up)), Q = [0.25, 0.5, 0.75];
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const c = [[j, i], [j, i + 1], [j + 1, i], [j + 1, i + 1]], [p, q, r, t] = c.map(([a, b]) => G[a][b][1] + up), m = Math.max(0, ...Q.flatMap(v => Q.map(u => at(i + u, j + v)[1] + 0.04 - Math.min((p * (1 - u) + q * u) * (1 - v) + (r * (1 - u) + t * u) * v, p + (t - p) * Math.min(u, v) + (u > v ? q - p : r - p) * Math.abs(u - v))))); for (const [a, b] of c) H[a][b] = Math.max(H[a][b], G[a][b][1] + up + m); }
+    f.sheet(G.map((r, j) => r.map(([x, , z], i) => [x, H[j][i], z])), s);
+    const bank = (J, I, dj, di) => f.near.sheet([J.flatMap(j => I.map(i => [G[j][i][0], H[j][i], G[j][i][2]])), J.flatMap(j => I.map(i => { const [x, y, z] = at(i + di, j + dj); return [x, y - 0.05, z]; }))], s), J = [...G.keys()], I = [...G[0].keys()]; // its outer edges slope down to the lawn
+    if (x0 < -44) bank(J, [0], 0, -0.3 * nx / (x1 - x0)); if (z0 < -55) bank([0], I, -0.3 * nz / (z1 - z0), 0); if (z1 > 55) bank([nz], I, 0.3 * nz / (z1 - z0), 0); };
   drape(-45, -38, -16.6, -7, 2, 2, paving, 0.08); drape(-38, BACK, -25, 3.6, 3, 6, paving, 0.08); drape(BACK, C[0], -15, -8.6, 3, 2, paving, 0.08); drape(-45.5, -38, -55.6, -16.6, 2, 9, bed, 0.1); drape(-38, BACK, -55.6, -25, 3, 7, bed, 0.1); drape(-45.5, -38, -7, 3.6, 2, 3, bed, 0.1); drape(-45.5, BACK, 3.6, 55.6, 5, 13, bed, 0.12);
   f.cap(rect((C[0] + C[1]) / 2, (C[2] + C[3]) / 2, C[1] - C[0], C[3] - C[2]), -0.02, paving); f.prism(rect((C[0] + C[1]) / 2 + 1.2, (C[2] + C[3]) / 2, C[1] - C[0] - 8.4, C[3] - C[2] - 6.4), -0.1, 0.08, lawn, plain);
 

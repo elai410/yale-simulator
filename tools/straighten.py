@@ -107,6 +107,3 @@ def clean(c):  # the same, looked over: a small ring that strays or crosses itse
     o = ring(c)
     if len(o) > 3 and (len(o) > 400 or shapely.LineString(o).is_simple and max(stray(o, c), stray(c, o)) < LIMIT * 1.7): return np.round(o, 3)
     return shapely.get_coordinates(L.simplify(.1))
-
-
-def cleaned(rings): return [clean(r) for r in rings]

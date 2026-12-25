@@ -1818,7 +1818,7 @@ export async function createApp(cfg) { // (cfg.build may take its time: whatever
     const fast = riding ? avatar.speed : Math.hypot(vel.x, vel.z, vy);
     speedBlur = damp(speedBlur, Math.min(1, Math.max(0, (fast - 15) / 15)) ** 1.5, 5, dt); post.uniforms.uSpeed.value = speedBlur < 0.003 ? 0 : speedBlur;
     const rf = rigFov(R);
-    cam.f = fov; smoothDamp(cam, 'f', 'fv', firstPerson ? 72 + (sprint ? 6 : 0) + 8 * rideV : rf * (aiming ? 0.8 : 1) + rf * cam.speedK * (0.04 + 0.08 * Math.min(settings.camMotion, 1)) + rf * rideK * (0.02 + 0.13 * rideV), 0.3, dt); fov = cam.f;
+    cam.f = fov; smoothDamp(cam, 'f', 'fv', firstPerson ? 72 + (sprint ? 6 : 0) + 8 * rideV : rf * (aiming ? 0.8 : 1) + rf * cam.speedK * (0.04 + 0.08 * Math.min(settings.camMotion, 1)) + rf * rideK * (0.02 + 0.13 * rideV), 0.3, dt); fov = window.triton.freeCam?.fov ?? cam.f;
     if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
     // the lens, for whoever draws depth of field or motion blur
     lens.focus = camera.position.distanceTo(U.uFocus.value); lens.fov = fov; lens.cut = cam.wasCut || !!window.triton.freeCam; lens.motion = settings.camMotion;

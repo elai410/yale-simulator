@@ -9,7 +9,7 @@ function cityThreads(files) {
   const { url, threads } = window.__city, out = {}, done = {}, near = { x: START.x, z: START.z, r: 80 }; for (const k of ['outlines', 'passages', 'extras', 'meshes', 'near', 'whole']) out[k] = new Promise(r => { done[k] = r; });
   const crew = of => { let extras = []; return m => { // what a crew of so many threads says
     if (m.meshes) for (const list of m.meshes.times) list.forEach(([n, t], i) => { if (i) performance.measure('thread ' + n, { start: list[i - 1][1] - performance.timeOrigin, end: t - performance.timeOrigin }); });
-    for (const k in m) if (k === 'extras') { extras.push(m.extras); if (extras.length === of) done.extras({ paves: extras.flatMap(e => e.paves), lights: extras.flatMap(e => e.lights), low: extras.map(e => e.low), errors: extras.flatMap(e => e.errors) }); } else done[k](m[k]);
+    for (const k in m) if (k === 'extras') { extras.push(m.extras); if (extras.length === of) done.extras({ paves: extras.flatMap(e => e.paves), lights: extras.flatMap(e => e.lights), murals: extras.flatMap(e => e.murals), low: extras.map(e => e.low), errors: extras.flatMap(e => e.errors) }); } else done[k](m[k]);
     if (m.whole) for (const o of [files, done, window.__city]) for (const k in o) delete o[k]; // that was the last of it: no second copy of the files and the city stays behind
   }; };
   const give = (to, names) => { for (const k of names) files[k].then(bytes => to({ file: k, bytes }), () => {}); }; // (a file that does not come: loader.js says so)

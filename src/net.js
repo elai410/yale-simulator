@@ -316,7 +316,7 @@ export async function multiplayer(yale, triton) {
   }
 
   // ---- each frame: the others a little behind real time, between the two samples around it; then bubbles and notes
-  const angle = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k; let frameN = 0; let maxShown = SHOWN_DEFAULT;
+  const angle = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k; let frameN = 0, madeAt = 0; let maxShown = SHOWN_DEFAULT;
   const ranked = [], nearer = (p, q) => p.dist - q.dist; // those within SHOW_RANGE, nearest first (one list, refilled every frame)
   triton.onFrame((dt, t) => {
     const now = performance.now(); send(now); frameN++;
@@ -377,6 +377,7 @@ export async function multiplayer(yale, triton) {
   });
   function show(o, dt, t) {
     if (!o.rig) {
+      if (madeAt === frameN) return; madeAt = frameN; // one newcomer a frame: a whole class arriving at once must not stop the picture
       o.rig = pool.pop() ?? remoteStudent(triton.scene, o.id, o.look);
       o.rig.setLook?.(o.look); o.rig.mesh.visible = true; // a pooled rig still wears the last player's look
     }

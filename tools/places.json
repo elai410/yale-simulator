@@ -6,7 +6,7 @@
    "name": "Asian American Cultural Center",
    "address": "295-297 Crown Street",
    "batch": 1,
-   "state": "shown",
+   "state": "approved",
    "at": [-348.5, 386],
    "ids": ["w218538620"],
    "today": "A plain grey concrete box with wide office windows and no mural.",
@@ -51,7 +51,7 @@
    "name": "La Casa Cultural",
    "address": "301 Crown Street",
    "batch": 1,
-   "state": "shown",
+   "state": "approved",
    "at": [-361.7, 376],
    "ids": ["w218538613"],
    "today": "A plain brick box with a shop door, no portico and no murals.",
@@ -92,7 +92,7 @@
    "name": "Native American Cultural Center",
    "address": "26 High Street",
    "batch": 1,
-   "state": "shown",
+   "state": "approved",
    "at": [-323.4, 391],
    "ids": ["w218538611"],
    "today": "A flat-topped brick box with plain windows, no gables and no banner.",
@@ -130,7 +130,7 @@
    "name": "Afro-American Cultural Center",
    "address": "211 Park Street",
    "batch": 1,
-   "state": "shown",
+   "state": "approved",
    "at": [-454.6, 122.7],
    "ids": ["w224889712"],
    "today": "A plain brick house with white sash windows and a green arched door.",
@@ -155,7 +155,7 @@
     {"n": "Park Street front", "from": [-480.2, 108.8, 1.7], "to": [-466, 116, 4.5]},
     {"n": "garden side", "from": [-437.7, 117.4, 1.7], "to": [-453.3, 118.7, 5], "photo": "img/vase_211ParkSt.jpg", "shot": "before 2015"},
     {"n": "entrance court", "from": [-444.2, 113.7, 1.7], "to": [-452.4, 115.2, 3.5], "photo": "img/al_afam50crop.jpg", "shot": "13 April 2022"},
-    {"n": "back end", "from": [-428.7, 128.6, 1.7], "to": [-436.6, 133.6, 3]}
+    {"n": "back end", "from": [-449.6, 141.7, 1.7], "to": [-445.6, 133.6, 2.5]}
    ],
    "seen": [
     {"url": "https://afam.yale.edu/", "date": "2025", "what": "entrance court"},
@@ -171,7 +171,7 @@
    "name": "MOTW Coffee & Pastries",
    "address": "296 Crown Street",
    "batch": 1,
-   "state": "shown",
+   "state": "approved",
    "at": [-349.5, 416.5],
    "ids": ["w962453208"],
    "today": "Ground floor of a beige building with dark red shop bands and no name.",
@@ -188,7 +188,10 @@
    "signs": [
     {"id": "motw-band", "what": "disc and \"Coffee & Pastries\" over the window", "owner": "MOTW Coffee & Pastries", "cleared": false},
     {"id": "motw-door", "what": "white disc on each door leaf", "owner": "MOTW Coffee & Pastries", "cleared": false},
-    {"id": "eighteen-high", "what": "\"EIGHTEEN HIGH\" over the lobby", "owner": "18 High (the building's owner)", "cleared": false}
+    {"id": "eighteen-high", "what": "\"EIGHTEEN HIGH\" over the lobby", "owner": "18 High (the building's owner)", "cleared": false},
+    {"id": "club-pilates", "what": "white letters and disc over the second brick bay of the block", "owner": "Club Pilates", "cleared": false},
+    {"id": "soul-sweat", "what": "sign over the next shop towards Park Street", "owner": "Soul Sweat", "cleared": false},
+    {"id": "super-sandwich", "what": "green letters over the shop after that", "owner": "Super Sandwich", "cleared": false}
    ],
    "views": [
     {"n": "front", "from": [-342.5, 409.5, 1.7], "to": [-349.5, 416.6, 3.4], "photo": "franki/febx-0.0.jpg", "shot": "11 February 2024"},
@@ -207,7 +210,7 @@
    "name": "Louis' Lunch",
    "address": "261 Crown Street",
    "batch": 1,
-   "state": "shown",
+   "state": "approved",
    "at": [-250.8, 445.6],
    "ids": ["w202233371"],
    "today": "A small glass shopfront with a dark red band.",
@@ -223,7 +226,8 @@
    ],
    "signs": [
     {"id": "louis-band", "what": "black band \"LOUIS LUNCH\" and \"EST. 1895\"", "owner": "Louis' Lunch", "cleared": false},
-    {"id": "louis-lantern", "what": "lantern sign \"LOUIS\"", "owner": "Louis' Lunch", "cleared": false}
+    {"id": "louis-lantern", "what": "lantern sign \"LOUIS\"", "owner": "Louis' Lunch", "cleared": false},
+    {"id": "louis-plate", "what": "small plate \"261-263\" on the black outer door leaf", "owner": "Louis' Lunch", "cleared": false}
    ],
    "views": [
     {"n": "front", "from": [-257.6, 457.6, 1.7], "to": [-253.8, 450, 1.9], "photo": "commons-2024-10-29-full.jpg", "shot": "29 October 2024"},
@@ -405,6 +409,22 @@
    "state": "listed",
    "at": [-288, 206],
    "note": "yew bank and rough stone bench at the terrace, steps at the north-west corner, elms, hedge along York Street, the other sculptures"
+  },
+  "kroon-pond": {
+   "name": "The pond at Kroon Hall",
+   "address": "195 Prospect Street",
+   "batch": "next",
+   "state": "listed",
+   "at": [368, -668],
+   "note": "a long basin with water plants east of the lower court (state aerial of March 2023); plain lawn in the game"
+  },
+  "sunken-courts": {
+   "name": "The sunken courts and light wells",
+   "address": "all over campus, one beside Franklin College on Prospect Walk",
+   "batch": "next",
+   "state": "listed",
+   "at": [140, -537],
+   "note": "two metres deep with pale walls round them; the 4 m ground draws them as soft bowls. find_walls() in clean_ground.py knows their lines: a low stone edge along those would make them clean"
   }
  }
 }

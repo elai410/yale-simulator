@@ -1,6 +1,6 @@
 # Yale Simulator
 
-A walkable, one-to-one, stylised Yale and New Haven in the browser: 9,800 measured buildings, the campus landmarks modelled by hand, 21,800 real
+A walkable, one-to-one, stylised Yale and New Haven in the browser: 8,500 measured buildings, the campus landmarks modelled by hand, 20,700 real
 trees, live New Haven time and weather, and other people to meet. No install, no engine: [three.js](https://threejs.org) and plain ES modules.
 
 It grew from [Stanford Simulator](https://github.com/matthewyuart/stanford-simulator) by Matthew Yu, whose engine, interface and art direction it
@@ -47,7 +47,7 @@ redrawn only when they change; the city is put together in background threads; a
 | `src/ground*.js`, `terrain.js`, `heights.js`, `world-edge.js` | the painted ground, the land, and the country out to West Rock, East Rock and the harbour |
 | `src/nature.js`, `trees.js`, `forest.js`, `sky.js`, `sky-clouds.js`, `live.js` | grass, trees, sky, clouds, the real time and weather |
 | `src/ui.js`, `hud.css`, `settings.js`, `minimap.js`, `areas.js`, `touch.js` | menus, map, place names, phones |
-| `src/player.js`, `student.js`, `scooter.js`, `figure.js`, `swim.js` | the player: how they move, the student, the Veo scooter, what both are built with |
+| `src/player.js`, `student.js`, `her-moves.js`, `scooter.js`, `figure.js`, `swim.js` | the player: how they move, the student, the Veo scooter, what both are built with |
 | `src/speed-dial.js`, `hop.js`, `tag.js` | the dial for running speed, the courtyard run, tag |
 | `src/net.js`, `chat.js`, `worker/` | playing together: the browser's half and the Cloudflare half |
 | `world/` | the globe of campus simulators |
@@ -58,6 +58,8 @@ redrawn only when they change; the city is put together in background threads; a
 ## Working on a building
 
 Every building already stands with its true outline, height and roof. A landmark file adds what the scan cannot see: portals, towers, tracery, statues.
+Narrow pieces that belong to no mapped outline (`m` and a number in the pack) wear the look of the building they run along; give one its own look, or take it out,
+by naming it in a landmark's `styles` or `gone`. A look may carry a `back`: what is different on the walls that face no street, such as plain brick without windows.
 
 ```bash
 python tools/plan.py w139753873
@@ -87,9 +89,17 @@ The first prints the list. `links` gives Street View and Mapillary at a place's 
 same spots (one place or a whole batch), beside reference photographs if you have a folder of them; such photographs are for looking at only and never
 belong in the repository.
 
+Where the survey draws a walk, a drive or a lawn wrongly, correct it in the lists `MENDED` (`tools/pack_paving.py`: walk, road, drive, lawn, foot: a paved way the survey counts as a street although only people use it, or flush: no curb here) and `BY_HAND`
+(`tools/place.mjs`: one tree, lamp, bench or bike rack moved, added or taken out), not in the packs: those are made anew every time. Then run `pack_paving.py`,
+`clean_ground.py`, `pack_terrain.py` and `node tools/place.mjs`, in that order (about seven minutes; they work on `data/raw/`, see "Making the map again").
+
+`clean_ground.py` keeps walks level where they run beside a wall or a moat, and the land below whatever a landmark lays on it: steps, slabs, decks. So run it
+again, from there on, after building something low and broad. With a copy of the packs from before, `node tools/buried.mjs <copy>` then names every landmark the land has newly come through.
+
 Signs and murals are drawn by hand as SVG files in `tools/signs/`; `python tools/signs.py` turns them into flat shapes and `src/landmarks/signs.js` puts
 them on a wall. Each belongs to somebody: until its owner has agreed (`cleared` in the register) it must not go public. `PLAIN = true` in
-`src/landmarks/signs.js` replaces every sign that is not cleared with plain lettering and leaves such murals out.
+`src/landmarks/signs.js` replaces every sign that is not cleared with plain lettering and leaves such murals out. The public repository
+holds neither the drawings that are not cleared nor what `signs.py` makes of them: there `sign-shapes.js` has only their size and plain words.
 
 ## Checks
 
@@ -117,10 +127,10 @@ for sign-in codes, your own domain) is listed at the top of `wrangler.jsonc`. No
 ## Making the map again
 
 The packs in `data/pack/` are built from public data. The scripts need `numpy`, `scipy`, `shapely`, `requests`, `DracoPy`, `matplotlib` (`tools/plan.py` draws with it) and `fonttools` (`tools/signs.py` reads paths with it); the downloads
-take about 230 MB and go to `data/raw/`.
+take about 330 MB and go to `data/raw/`.
 
-1. Download: `fetch_osm.py`, `fetch_props.py`, `fetch_terrain.py`, `fetch_buildings3d.py`, `fetch_paving.py`, `fetch_outer.py`, `fetch_outer_buildings.py`, `fetch_outer_heights.py`.
-2. Build: `pack_outer.py`, `pack_terrain.py`, `bridges.py`, `build_city.py`, `pack_paving.py`, `pack_trees.py`, `pack_furniture.py`, `pack_city.py`, `street_names.py --write`,
+1. Download: `fetch_osm.py`, `fetch_props.py`, `fetch_terrain.py`, `fetch_buildings3d.py`, `fetch_paving.py`, `fetch_outer.py`, `fetch_outer_buildings.py`, `fetch_outer_heights.py`, `fetch_green.py`.
+2. Build: `pack_outer.py`, `pack_terrain.py`, `bridges.py`, `build_city.py`, `pack_paving.py`, `pack_trees.py`, `pack_poles.py`, `pack_furniture.py`, `pack_city.py`, `street_names.py --write`,
    then `clean_ground.py` (evens out the campus's walks and lawns), `pack_terrain.py` once more, and last `node tools/place.mjs`.
 3. Check: `node tools/check_city.mjs`.
 
@@ -129,6 +139,6 @@ The origin and the extents are in `tools/campus.py`: x runs east, z south, y up,
 ## Data and licences
 
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL.
-- Heights, building shapes, trees and pavements: State of Connecticut, 2023 LiDAR and imagery survey (CC0).
+- Heights, building shapes, trees and pavements: State of Connecticut, 2023 LiDAR and imagery survey (CC0). Which trees have leaves in July: USDA National Agriculture Imagery Program, 2023 (public domain).
 - The globe's coastlines: world-atlas (`data/world/LICENSE-world-atlas`).
 - three.js r160, MIT. 3d-tiles-renderer, Apache-2.0, for a local reference view only; nothing is taken from it.

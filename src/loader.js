@@ -4,14 +4,15 @@
 //   dtm, dtm_outer  ground heights (terrain.js)      paving.tpk   streets, walks and kerb lines (ground.js)
 //   trees.tpk     every tree and bush (planting.js)  props.tpk    benches, lamps, signs, crosswalks (props.js)
 //   outer.tpk     the country round the city (world-edge.js)
+// (Not among them: the murals in full, data/murals/, which murals.js fetches when you come near their walls.)
 // onProgress(fraction 0..1) follows the bytes. performance marks and measures are prefixed 'data:'.
 
-const V = globalThis.__dataV ? `?v=${globalThis.__dataV}` : ''; // the deployed page sets this (tools/build.mjs), so data files can be cached forever
+export const V = globalThis.__dataV ? `?v=${globalThis.__dataV}` : ''; // the deployed page sets this (tools/build.mjs), so data files can be cached forever
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const mark = (n, start) => { try { start ? performance.measure(n, start) : performance.mark(n); } catch {} };
 
 // fetch with retries (a dropped connection is retried rather than silently skipped); streams bytes to onBytes
-async function fetchBytes(url, onBytes, tries = 3) {
+export async function fetchBytes(url, onBytes, tries = 3) {
   for (let i = 0; i < tries; i++) {
     try {
       const r = await fetch(url);

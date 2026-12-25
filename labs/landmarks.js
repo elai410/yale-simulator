@@ -8,11 +8,13 @@ import { packRings } from '../src/city-rings.js';
 import { addCity, removeCity, uncast } from '../src/city.js';
 import { heights } from '../src/heights.js';
 import { LANDMARKS } from '../src/landmarks/index.js';
+import { SHAPES } from '../src/landmarks/sign-shapes.js';
 import { decodeGrid, readTpk } from '../src/loader.js';
 import { styles } from '../src/style-table.js';
 
-const ROWS = 40; // styles a file may use (the table holds the measured buildings and about 160 files)
+const ROWS = 320; // styles a file may use: a mural has one for each of its colours (the table holds the measured buildings and about 20 such files)
 async function load(file) {
+  try { const m = await import(`../src/landmarks/sign-shapes.js?v=${performance.now()}`); for (const k in SHAPES) delete SHAPES[k]; Object.assign(SHAPES, m.SHAPES); } catch (e) { console.error('sign-shapes.js', e); } // the drawings may have changed too
   try { return { ...await import(`../src/landmarks/${file}.js?v=${performance.now()}`), file, hot: true }; }
   catch (e) { return { name: file, file, hot: true, build() {}, error: /Failed to fetch/.test(e) ? `src/landmarks/${file}.js is missing or does not parse (node --check it)` : String(e.stack ?? e).split('\n').slice(0, 5).join('\n') }; }
 }
@@ -47,8 +49,9 @@ export async function install(yale, { scene, world, city, walls, gp, paved, reli
   const made = new Map(), rows = new Map(), paves = new Map(), lights = new Map(), drop = l => { removeCity(l); for (const list of [world.solids, world.noCast]) for (const o of l.concat(uncast(l))) { const i = list.indexOf(o); if (i >= 0) list.splice(i, 1); } };
   const add = cs => { const l = addCity(scene, cs); world.solids.push(...l); world.noCast.push(...uncast(l)); return l; }, needs = m => JSON.stringify([m?.replaces ?? [], m?.cuts ?? [], m?.styles ?? {}]);
   yale.lab = async (file, first = null) => {
-    const m = first ?? await load(file), i = marks.findIndex(q => q.file === file), was = needs(marks[i]), t0 = performance.now(); let error = m.error; if (i >= 0) marks[i] = m; else marks.push(m);
-    if (!first && needs(m) !== was) { const c = raise(); drop(walls); walls = add(c.chunks); rings = c.rings; } // other buildings to leave out: the whole city again (a second or two)
+    const m = first ?? await load(file), own = await import(`../src/landmarks/${file}.js`).catch(() => null); let i = marks.findIndex(q => q.file === file); if (i < 0) i = marks.indexOf(own); // (own: how the file was when the page loaded, listed among the others)
+    const was = i >= 0 && marks[i].hot ? needs(marks[i]) : '', t0 = performance.now(); let error = m.error; if (i >= 0) marks[i] = m; else marks.push(m);
+    if (!first && needs(m) !== was) { const c = raise(); drop(walls); walls = add(c.chunks); rings = c.rings; yale.murals.set('', c.extras.murals); } // other buildings to leave out: the whole city again (a second or two)
     const parts = new Parts(), t1 = performance.now();
     const kit = kitFor({ mass: parts.mass, small: parts.small, rings }), top = styles.n; if (!rows.has(file)) { rows.set(file, top); styles.n += ROWS; } // rows of the style table for each, used again every time
     const keep = styles.n; styles.n = rows.get(file); try { m.build(kit); kit.close(); } catch (e) { error = String(e.stack ?? e).split('\n').slice(0, 5).join('\n'); }
@@ -56,6 +59,7 @@ export async function install(yale, { scene, world, city, walls, gp, paved, reli
     const ms = performance.now() - t1, cs = join([parts.settle().pack()]), stats = audit(cs);
     drop(made.get(file) ?? []); made.set(file, add(cs));
     if (JSON.stringify(kit.paves) !== JSON.stringify(paves.get(file) ?? [])) { paves.set(file, kit.paves); gp.repave([...paved, ...[...paves.values()].flat()]); }
+    yale.murals.set(file, kit.murals);
     if (JSON.stringify(kit.lights) !== JSON.stringify(lights.get(file) ?? [])) { lights.set(file, kit.lights); relight([...lights.values()].flat()); }
     return { name: m.name, error, ms: +ms.toFixed(1), city: +(t1 - t0).toFixed(0), ...stats, frame: kit.frames[0] ?? null };
   };

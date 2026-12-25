@@ -3,7 +3,7 @@
 // road (a crown hangs over it, its trunk does not), out of walls and off steps, clear of doors and gateways, beside a walk rather than
 // in the middle of it. The city it is checked against is the finished one, landmarks and all.
 //   node tools/place.mjs [--list]     run it after the landmarks, the paving, the trees or the furniture changed (half a minute)
-// Reads data/raw/trees.npy (pack_trees.py), furniture.json (pack_furniture.py), crossings.json (pack_city.py) and the packs.
+// Reads data/raw/trees.npy (pack_trees.py), poles.json (pack_poles.py), furniture.json (pack_furniture.py), crossings.json (pack_city.py) and the packs.
 // Writes data/pack/trees.tpk.gz and props.tpk.gz (planting.js, props.js, ground.js laneMarkings).
 import { readFileSync } from 'node:fs';
 import { cityThread } from '../src/city-build.js';
@@ -128,9 +128,9 @@ const speciesOf = (x, z, h, crown, i) => {
   if (h > 14) return slim > 0.42 ? K.oak : v < 0.32 ? K.redOak : v < 0.55 ? K.elm : v < 0.78 ? K.maple : K.oak;
   return v < 0.3 ? K.maple : v < 0.5 ? K.linden : v < 0.7 ? K.locust : K.oak;
 };
-const scan = npy('trees.npy'), furniture = json('furniture.json'), known = new Map(furniture.kinds), trees = [], bushes = [], trunks = new Map(), tk = (i, j) => i * 100003 + j;
+const scan = npy('trees.npy'), poles = new Set(json('poles.json')), furniture = json('furniture.json'), known = new Map(furniture.kinds), trees = [], bushes = [], trunks = new Map(), tk = (i, j) => i * 100003 + j;
 const byTrunk = (x, z, r) => { for (let i = Math.floor((x - r) / 4); i <= Math.floor((x + r) / 4); i++) for (let j = Math.floor((z - r) / 4); j <= Math.floor((z + r) / 4); j++) if (trunks.get(tk(i, j))?.some(([a, b]) => Math.hypot(a - x, b - z) < r)) return true; return false; };
-const tops = new Map(); for (let i = 0; i < scan.rows; i++) { const [x, z] = scan.A.subarray(i * 4, i * 4 + 2), k = tk(Math.floor(x / 8), Math.floor(z / 8)); (tops.get(k) ?? tops.set(k, []).get(k)).push([x, z]); }
+const tops = new Map(); for (let i = 0; i < scan.rows; i++) if (!poles.has(i)) { const [x, z] = scan.A.subarray(i * 4, i * 4 + 2), k = tk(Math.floor(x / 8), Math.floor(z / 8)); (tops.get(k) ?? tops.set(k, []).get(k)).push([x, z]); }
 const byTop = (x, z, r) => { let n = 0; for (let i = Math.floor((x - r) / 8); i <= Math.floor((x + r) / 8); i++) for (let j = Math.floor((z - r) / 8); j <= Math.floor((z + r) / 8); j++) for (const [a, b] of tops.get(tk(i, j)) ?? []) if (Math.hypot(a - x, b - z) < r) n++; return n > 1; }; // is another crown's top that near?
 const plant = (x, z, h, crown, kind) => { trees.push([x, z, h, crown, kind]); const k = tk(Math.floor(x / 4), Math.floor(z / 4)); (trunks.get(k) ?? trunks.set(k, []).get(k)).push([x, z]); };
 function root(x, z, h, crown, kind, what) { // its trunk where a trunk can be: the scan has the top of the crown, a few metres off as often as not
@@ -147,7 +147,7 @@ for (const [ti, xd, zd, mr] of furniture.items) if (furniture.types[ti] === 'scu
   const x = xd / 10, z = zd / 10, no = why(x, z, 0.6, 2.4); if (no) { statues.push([x, z]); note('sculpture', 'left out', no, [x, z]); } else { put('sculpture', x, z, mr / 1000); for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) { const k = tk(Math.floor((x + a) / 4), Math.floor((z + b) / 4)); (trunks.get(k) ?? trunks.set(k, []).get(k)).push([x + a, z + b]); } }
 }
 for (let i = 0; i < scan.rows; i++) {
-  const [x, z, h, crown] = scan.A.subarray(i * 4, i * 4 + 4), kind = known.has(i) ? K[MAPPED[known.get(i)]] : speciesOf(x, z, h, crown, i); if (!root(x, z, h, crown, kind, 'scanned trees')) continue;
+  const [x, z, h, crown] = scan.A.subarray(i * 4, i * 4 + 4); if (poles.has(i)) { note('scanned trees', 'left out', 'no tree', [x, z]); continue; } const kind = known.has(i) ? K[MAPPED[known.get(i)]] : speciesOf(x, z, h, crown, i); if (!root(x, z, h, crown, kind, 'scanned trees')) continue;
   if (crown < 2.5 || !woodAt(x, z)) continue; const n = hashOf(i + 0.3) < 0.3 ? 0 : hashOf(i + 0.31) < 0.6 ? 1 : 2; // undergrowth, in the woods only
   for (let j = 0; j < n; j++) { const a = hashOf(i * 7 + j) * 6.28, d = crown * (0.45 + 0.45 * hashOf(i * 13 + j)), bx = Math.round((x + Math.cos(a) * d) * 2) / 2, bz = Math.round((z + Math.sin(a) * d) * 2) / 2; if (soft(bx, bz) && !why(bx, bz, 0.4, 1.2)) bushes.push([bx, bz, hashOf(i * 5 + j) < 0.6 ? 0 : 1]); }
 }
@@ -207,6 +207,25 @@ const cross = []; for (const [x0, z0, x1, z1, ladder] of json('crossings.json'))
 }
 
 for (const k of Object.keys(tally).sort()) { const l = tally[k], d = l.filter(e => e.length > 2).map(e => e[2]).sort((a, b) => a - b); console.log(String(l.length).padStart(5), k + (d.length ? `, by ${d[d.length >> 1].toFixed(1)} m as a rule, ${d.at(-1).toFixed(1)} at most` : '')); if (LIST) console.log('       ', l.slice(0, 400).map(e => e.slice(0, 2).map(v => +v.toFixed(1)).join(',')).join('  ')); }
+
+// ---- by hand, last, so nothing else moves for it: what photos show to be elsewhere, gone or missing. [what, where it stands by now, where it should (nothing: gone)], or a tree more: [x, z, height, crown, kind]
+const BY_HAND = [
+  ['bluephone', -364.1, 389.5, -368.3, 388.7], ['lamp', -366.9, 389.7], ['tree', -370.5, 391, -369.5, 391], // La Casa: the telephone stands beside the steps, not on the ramp
+  [-357.3, 382.2, 4.3, 1.4, 'small'],
+  ['lamp', -440.4, 117, -439.2, 116.9], ['hydrant', -456, 108.6], ['tree', -448, 116], [-447.1, 116.3, 12.3, 4.4, 'linden'], // the Afro-American House: the pear before its terrace
+  ['bench', -250.1, 452.7], ['hydrant', -250.9, 455.8, -253.8, 455.5], [-262.3, 448.5, 14, 5.5, 'redOak'], ['tree', -251, 457], [-251, 457, 14.1, 5.2, 'redOak'], [-246.4, 459, 13, 5, 'redOak'], // Louis' Lunch: the big oak whose branches hang into every picture of the shop, and two at the curb
+  ['lamp', -353.2, 398.2], ['stop', -344.6, 403, -342.75, 403.85], ['tree', -352, 397, -351, 397.1], ['tree', -349, 400.5, -349.8, 402], ['tree', -357.5, 395.5, -359.4, 397.2], // the Asian American Cultural Center: nothing stands before its steps, and the stop sign beside its yard's exit
+  [-320.7, 400.8, 4.3, 1.5, 'dogwood'], [-318.7, 402, 4, 1.4, 'dogwood'], ['tree', -326.5, 413], [-326.5, 413, 6.5, 2.7, 'maple'], ['tree', -301, 426, -302, 428], // the corner of High and Crown Street
+  ['lamp', -335.4, 389], // the Native American Cultural Center: no lantern stands in the car park by its terrace
+  ['lamp', 14.7, -160.4], ['+lamp', 12, -164], ['+lamp', 21.4, -158.7], ['+lamp', 30.5, -153.6], ['+lamp', 38.9, -149], ['rack', 39.6, -150.4, 41.5, -152.3], ['hydrant', -24.2, -104.8], ['hydrant', -42.2, -580], // the way from High Street to Beinecke Plaza: four lamps along the bed, none in the middle, and the bikes on the stone; two hydrants that were there twice
+];
+for (const [what, ...at] of BY_HAND) {
+  if (typeof what === 'number') { trees.push([what, ...at.slice(0, 3), K[at[3]]]); continue; }
+  if (what === 'rack') { for (const o of [...props.get('hoop'), ...props.get('bike')]) if (Math.hypot(o[0] - at[0], o[1] - at[1]) < 3) { o[0] += at[2] - at[0]; o[1] += at[3] - at[1]; } continue; }
+  if (what[0] === '+') { props.get(what.slice(1)).push([at[0], at[1], at[2] ?? 0]); continue; }
+  const [x, z, ...to] = at, l = what === 'tree' ? trees : props.get(what) ?? [], d = l.map(o => Math.hypot(o[0] - x, o[1] - z)), i = d.indexOf(Math.min(...d)); if (!(d[i] < 2)) { if (to.length) console.log(`by hand: no ${what} at ${x}, ${z}`); continue; } // (one that shall be gone and isn't there: as it should be)
+  if (to.length) [l[i][0], l[i][1]] = to; else l.splice(i, 1);
+}
 
 // ---- the packs. Trees: half metres, tallest last, heights as steps; props: kind by kind, 5 cm steps from the map's corner, turns in 256ths, h: how far above the ground (a landmark's paving), cm
 trees.sort((a, b) => a[2] - b[2] || a[0] - b[0]); const T = f => trees.map(f), dm = T(t => Math.round(t[2] * 10));

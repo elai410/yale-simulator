@@ -16,18 +16,22 @@ import { styleOf } from './yale-styles.js';
 
 // data: world.json; heightAt(x, z): the land; marks: the landmark modules (src/landmarks/), all of them, whoever builds them
 export function cityBuilder({ data, heightAt, marks }) {
-  const n = data.buildings.length, F = () => new Float32Array(n), B = () => new Uint8Array(n), byId = new Map(data.buildings.map((b, i) => [b.id, i]));
+  const looks = Object.assign({}, ...marks.map(m => m.styles)), wears = b => looks[b.id] ?? looks[data.buildings[b.as]?.id], backs = data.buildings.flatMap((b, i) => wears(b)?.[1]?.back ? [i] : []);
+  const n = data.buildings.length, all = n + backs.length, F = () => new Float32Array(all), B = () => new Uint8Array(all), byId = new Map(data.buildings.map((b, i) => [b.id, i]));
   const kitFor = parts => landmarkKit({ parts, ground: heightAt, find: id => ({ ...data.buildings[byId.get(id)], rings: parts.rings?.get(byId.get(id)) ?? [] }) });
   return {
-    kitFor,
-    // a style for every measured building: its row in the style table is its number
+    kitFor, rows: all, // rows: how many of the style table the measured buildings take
+    // a style for every measured building: its row in the style table is its number. A strip along another building (as) wears that one's.
+    // back: { changes } in a landmark's look for a building: what those of its walls wear that face no street. It stands behind all the buildings, as if it were one more
     dress() {
-      const S = { row: new Uint16Array(n), sp: F(), ww: F(), hw: F(), eave: F(), parapet: F(), crenel: B(), street: B(), door: B() }, own = Object.assign({}, ...marks.map(m => m.styles)), top = styles.n; styles.n = 0;
-      data.buildings.forEach((b, i) => {
-        const s = styleOf(b, own[b.id]), w = s.win; S.row[i] = styles.add(s, hashOf(b.id + 'n')); S.sp[i] = Math.max(w.sp, w.w + 0.3); S.ww[i] = w.w; S.hw[i] = ['none', 'ribbon', 'curtain_wall'].includes(w.type) ? 0 : w.w / 2 + ({ tudor: 0.3, shutter: 0.48 }[w.type] ?? 0.17); S.eave[i] = s.eave; S.parapet[i] = s.parapet;
+      const S = { row: new Uint16Array(all), sp: F(), ww: F(), hw: F(), eave: F(), parapet: F(), crenel: B(), street: B(), door: B(), back: new Uint16Array(n) }, top = styles.n; styles.n = 0;
+      const put = (i, id, s) => {
+        const w = s.win; S.row[i] = styles.add(s, hashOf(id + 'n')); S.sp[i] = Math.max(w.sp, w.w + 0.3); S.ww[i] = w.w; S.hw[i] = ['none', 'ribbon', 'curtain_wall'].includes(w.type) ? 0 : w.w / 2 + ({ tudor: 0.3, shutter: 0.48 }[w.type] ?? 0.17); S.eave[i] = s.eave; S.parapet[i] = s.parapet;
         S.crenel[i] = s.crenel ? 1 : 0; S.street[i] = s.ground === 'glass' ? 3 : s.ground ? 2 : 0; S.door[i] = s.door;
-      });
-      styles.n = Math.max(top, n); return S;
+      };
+      data.buildings.forEach((b, i) => { const p = data.buildings[b.as] ?? b; put(i, p.id, styleOf(p, wears(b))); });
+      backs.forEach((i, j) => { const b = data.buildings[i], [p, o] = wears(b); S.back[i] = n + j; put(n + j, b.id, styleOf(b, [p, { ...o, ...o.back }])); });
+      styles.n = Math.max(top, all); return S;
     },
     // the measured buildings but for what landmarks take the place of. D, O: decodeCity, outlines (city-mesh.js); range, early: buildWalls
     walls(D, O, style, range, early) {
@@ -41,7 +45,7 @@ export function cityBuilder({ data, heightAt, marks }) {
     landmarks(list, rings = null) {
       const parts = new Parts(), kit = kitFor({ mass: parts.mass, small: parts.small, rings }), errors = [];
       for (const m of list) try { m.build(kit); kit.close(); } catch (e) { errors.push(`landmark failed: ${m.name}: ${e.stack ?? e}`); }
-      return { parts: parts.settle(), paves: kit.paves, lights: kit.lights, errors };
+      return { parts: parts.settle(), paves: kit.paves, lights: kit.lights, murals: kit.murals, errors };
     },
   };
 }
@@ -74,7 +78,7 @@ export const MOST = PLANS.length;
 // It gets, each as soon as it is there:
 //   { outlines }     every building's outline (packRings)
 //   { passages }     the ways through buildings: [{ o, w, line, g, top }]
-//   { extras }       from every thread once: { paves, lights, low, errors } of its landmarks
+//   { extras }       from every thread once: { paves, lights, murals, low, errors } of its landmarks
 //   { meshes }       what is drawn: { chunks, styles: [[first row, numbers]...], times }
 //   { near }         the collision index of what stands round the start, { D, src } (solid-index.js nearJobs)
 //   { whole }        the whole collision index       { failed }   what went wrong
@@ -89,11 +93,11 @@ async function run({ id, of, near, ports = [] }, file, port, all) {
   const say = (m, move = []) => port.postMessage(m, move), plan = PLANS[of - 1][id], lead = id === 0, began = performance.timeOrigin, times = [[`${id} starts`, began + performance.now()]], lap = n => times.push([`${id} ${n}`, began + performance.now()]); // (for the time line: performance.getEntriesByType('measure'))
   const others = lead ? Promise.all(ports.map(p => new Promise(r => { p.onmessage = e => r(e.data); }))) : null; // (from the start: what comes early must be heard)
   const [world, inner, outer] = await Promise.all(['world', 'inner', 'outer'].map(file)); lap('files');
-  const data = JSON.parse(new TextDecoder().decode(world)), land = heights({ inner: decodeGrid(inner), outer: decodeGrid(outer) }), C = cityBuilder({ data, heightAt: land.heightAt, marks: all }), n = data.buildings.length;
+  const data = JSON.parse(new TextDecoder().decode(world)), land = heights({ inner: decodeGrid(inner), outer: decodeGrid(outer) }), C = cityBuilder({ data, heightAt: land.heightAt, marks: all }), n = C.rows;
   const first = n + Math.floor((styles.cap - n) / of) * id, packs = [], rows = []; // first: where its own rows of the style table begin, behind those of the measured buildings
   const free = all.filter(m => !m.measured), mine = lead ? all.filter(m => m.measured || plan.marks) : plan.marks ? free.filter((m, i) => i % plan.marks[1] === plan.marks[0]) : [];
   const make = rings => {
-    if (!mine.length) return say({ extras: { paves: [], lights: [], low: new Float32Array(0), errors: [] } });
+    if (!mine.length) return say({ extras: { paves: [], lights: [], murals: [], low: new Float32Array(0), errors: [] } });
     styles.n = first; const { parts, ...rest } = C.landmarks(mine, rings), low = lowFaces(parts, land.heightAt); rows.push([first, styles.data.slice(first * ROW, styles.n * ROW)]); packs.push(...parts.pack()); lap('landmarks');
     say({ extras: { ...rest, low } }, [low.buffer]);
   };

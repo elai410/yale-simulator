@@ -6,6 +6,7 @@ import { pediment } from './green-churches.js';
 import { frame, slab } from './trinity-green.js';
 
 export const name = 'Union and New Haven Trust Building', replaces = ['w216882328'];
+export const styles = { m6312: ['limestone', { wall: '#d3ccbf', mat: 'plain', trim: '#d3ccbf', roof: '#d9d6cf', roofMat: 'flat', win: { type: 'none' }, base: null, cornice: null, door: 0 }] }; // the white shed in the car park behind
 const PL = { plain: true }, NT = { plain: true, top: false }, TRIM = 16;
 
 export function build(k) {

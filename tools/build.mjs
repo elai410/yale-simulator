@@ -27,6 +27,12 @@ const torn = packs.filter(([f, b]) => manifest.files[f]?.bytes !== b.length).map
 if (!packs.length || torn.length) { console.error('data/pack/manifest.json does not match these packs (run their tools/pack_*.py again):', torn); process.exit(1); }
 const dataHash = createHash('sha256');
 for (const [f, b] of [...packs, ['manifest.json', Buffer.from(JSON.stringify({ files: Object.fromEntries(packs.map(([f, b]) => [f, { bytes: b.length }])) }))]]) { dataHash.update(f).update(b); put('data/pack/' + f, b); }
+// the murals in full, which the game fetches near their walls (src/murals.js); while signs are plain (src/landmarks/signs.js) only those whose owners have agreed
+const { PLAIN } = await import('../src/landmarks/signs.js'), { SHAPES } = await import('../src/landmarks/sign-shapes.js');
+for (const [id, s] of Object.entries(SHAPES)) if (s.near && (!PLAIN || s.cleared)) {
+  const f = `data/murals/${id}.tpk.gz`, b = fs.existsSync(at(f)) ? fs.readFileSync(at(f)) : Buffer.alloc(0); if (hash(b) !== s.near.v) { console.error(`${f} is not the one src/landmarks/sign-shapes.js speaks of: run tools/signs.py`); process.exit(1); }
+  dataHash.update(f).update(b); put(f, b);
+}
 const dataV = dataHash.digest('hex').slice(0, 10);
 
 // ---- code
@@ -37,6 +43,7 @@ const resolver = {
     b.onResolve({ filter: /^three\/(addons|examples\/jsm)\// }, a => ({ path: at('vendor/three/addons', a.path.replace(/^three\/(addons|examples\/jsm)\//, '')) }));
     b.onResolve({ filter: /labs\// }, a => ({ path: a.path, namespace: 'local-only' })); // the public build never contains labs/
     b.onResolve({ filter: /^\.{1,2}\/[^?]+\.js\?/ }, a => ({ path: path.resolve(a.resolveDir, a.path.replace(/\?.*$/, '')) })); // './parts.js?v=2' gets a fresh copy into an open tab: here it is the file itself, once
+    if (PLAIN) b.onLoad({ filter: /sign-shapes\.js$/ }, () => ({ contents: 'export const SHAPES = ' + JSON.stringify(Object.fromEntries(Object.entries(SHAPES).map(([id, { parts, near, ...s }]) => [id, s.cleared ? { ...s, parts, near } : s]))), loader: 'js' })); // a drawing whose owner has not agreed is not even in the public files
     b.onLoad({ filter: /.*/, namespace: 'local-only' }, () => ({ contents: 'export const devTools = () => {}, city = () => {}, install = () => {};', loader: 'js' }));
   },
 };
@@ -105,6 +112,8 @@ put('_headers', `/*
   Cache-Control: public, max-age=31536000, immutable
 /data/pack/*
   Cache-Control: public, max-age=31536000, immutable
+/data/murals/*
+  Cache-Control: public, max-age=31536000, immutable
 /data/world/campuses.json
   Cache-Control: public, max-age=300
 /og/*
@@ -117,7 +126,7 @@ put('index.html', html);
 const walk = p => fs.readdirSync(p, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(p, e.name)) : [path.join(p, e.name)]);
 for (const f of walk(OUT)) if (!wrote.has(inside(OUT, f))) fs.rmSync(f, { force: true, maxRetries: 10, retryDelay: 100 });
 const files = walk(OUT).map(f => inside(OUT, f));
-const ALLOWED = /^(index\.html|world\/index\.html|data\/world\/(land-50m|campuses)\.json|_headers|robots\.txt|og\/preview\.(jpg|mp4)|assets\/[\w.-]+-[\w]+\.(js|css)|data\/pack\/[\w.-]+)$/;
+const ALLOWED = /^(index\.html|world\/index\.html|data\/world\/(land-50m|campuses)\.json|_headers|robots\.txt|og\/preview\.(jpg|mp4)|assets\/[\w.-]+-[\w]+\.(js|css)|data\/pack\/[\w.-]+|data\/murals\/[\w.-]+\.tpk\.gz)$/;
 const BANNED = /grasslab|treelab|fountainlab|GoogleCloudAuth|tiles3d|3d-tiles|__foliage|__fountains|skyPanel|node --check it/;
 const bad = files.filter(f => !ALLOWED.test(f) || (/\.(js|css|html)$/.test(f) && BANNED.test(fs.readFileSync(path.join(OUT, f), 'utf8'))));
 if (bad.length) { console.error('LOCAL-ONLY CONTENT IN dist/:', bad); fs.rmSync(OUT, { recursive: true, force: true }); process.exit(1); }

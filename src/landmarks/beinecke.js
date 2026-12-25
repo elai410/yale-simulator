@@ -4,6 +4,8 @@
 // Isamu Noguchi sank into the plaza: a pyramid (the earth), a ring on edge (the sun), a cube on one corner (chance). The same module
 // paves the whole square. Sizes come off the 2023 laser scan and photographs, corrected for perspective.
 import { ngon, offset, rect } from '../landmark-kit.js';
+import { rail } from './arts-parts.js';
+import { land } from './hillhouse-parts.js';
 
 export const name = 'Beinecke Library and Hewitt Quadrangle', replaces = ['w114134159'];
 const B = 2.6416, H = B / 2, FLOOR = 0.17, RISE = 0.137, TERRACE = FLOOR + 3 * RISE; // the module; the plaza, and the terrace three steps up before Commons
@@ -72,10 +74,25 @@ export function build(k) {
   for (const i of [0, 1]) { const p = bend(i), q = bend(i + 1); n.prism([[SX, p[0][1]], ...p, ...[...q].reverse(), [SX, q[0][1]]], -1.5, FLOOR + (i + 1) * RISE, pale[i], solid); }
   { const p = [[SX, -27.7], ...bend(2)]; for (let i = 0; i + 1 < p.length; i++) n.wall(p[i], p[i + 1], -1.5, TERRACE, pale[0], solid); tile([...p, [86.5, EZ], [86.5, -31.6], [79.4, -38.8], [SX, -38.8]], TERRACE); tile([[14, N], [SX, N], [SX, -38.8], [14, -38.8]], TERRACE); n.wall([14, -38.8], [14, N], -1.5, TERRACE, pale[0], solid); }
   f.pave([[W, S], [WAY, S], [WAY, S1 + 1], [LAWN, S1 + 1], [LAWN, 19.4], [U, 19.4], [U, 9.6], [LAWN, 9.6], [LAWN, -6.6], [62, -6.6], [62, b], [86, b], [86.5, -31.6], [79.4, -38.8], [14, -38.8], [14, N], [W, N]], '#a9acad');
-  const block = (x, z, w, d, y, s = granite) => n.box(x, z, w, d, -1.5, y, s, solid); // low granite walls towards the streets; the one on the north is a broad bench, with gratings in it
-  block(W - 0.28, 0.35, 0.56, S - N + 1.3, 1.45); block((W + WAY) / 2, S + 0.3, WAY - W, 0.6, 1.2); block(76.4, EZ + 0.3, 20.2, 0.6, 1.2); block(68.8, -33.3, 13, 0.7, TERRACE + 0.6);
-  block((W + SX) / 2, N - 1.9, SX - W, 3.8, 1.3); block(SX - 1.1, -27.1, 2.2, 3, 1.31); for (const x of [30, 35]) n.box(x, N - 1.7, 3, 1, 1.2, 1.36, dark, solid);
-  n.box(WAY - 1.6, S + 0.62, 0.9, 0.06, 0.45, 1.02, dark, solid); for (const x of [45.6, 48.1]) n.cyl(x, 28.4, 0.12, -0.5, 0.95, dark, { n: 8 }); for (const [x, z] of [[17, 25.4], [20.5, 25.4], [28.5, -25.2], [32, -25.2]]) n.loft(rect(x, z, 1.5, 0.5), 0, rect(x, z, 1.95, 0.8), FLOOR + 0.42, granite, { ...flat, top: true }); // the library's name; bollards; benches
+  // the way in from High Street: six steps down, slabs along the bed under Book and Snake's garden, its low wall and hedge
+  const iron = st('#3b3a38'), leaf = st('#688f54'), CAP = 1.75; // CAP: the top of the walls round the square
+  { const L = -32.4, R = -37.9, lime = st('#dfd9cd'), bed = [[11, -43.3], [12.3, -41.4], [14.7, -41.3], [14.7, -38.8], [14, -38.8], [14, R], [-17, R]];
+    tile([[-17, L], [14, L], [14, R], [-17, R]], TERRACE); tile([[14.7, -38.8], [16.5, -38.8], [16.35, -41.35], [14.7, -41.3]], TERRACE); tile([[12.3, -41.4], [16.35, -41.35], [16.2, -43.3], [11, -43.3]], TERRACE); for (let i = 1; i < bed.length; i++) n.wall(bed[i - 1], bed[i], -1.5, TERRACE, pale[0], solid);
+    n.at(-21.6, (L + R) / 2, 90, TERRACE).steps(0, 0, L - R, 6, pale[2], { rise: 0.163, run: 0.767 }); for (const z of [L - 0.1, R + 0.25]) rail(n, [-21.8, TERRACE + 0.98, z], [-16.8, TERRACE, z], iron);
+    { const y = TERRACE + 6 * 0.163, Z = [L, L - 1.4, L - 2.8, L - 4.2, R], e = Math.max(...Z.flatMap(z => [-25, -24.4, -23.8, -23.2].map(x => land(f, x, z)))) + 0.012, slab = p => n.face(p, pale[1], { out: UP, flags: F.PLAIN | F.ROUND, uv: p.map((_, i) => [160.3 + (i % 3 ? 1 : 0), 9, 9, 0]) });
+      slab([[-25, e, L], [-21.6, y, L], [-21.6, y, R], [-25, e, R]]); for (let i = 1; i < 5; i++) slab([[-25.3, land(f, -25.3, Z[i - 1]) + 0.004, Z[i - 1]], [-25, e, Z[i - 1]], [-25, e, Z[i]], [-25.3, land(f, -25.3, Z[i]) + 0.004, Z[i]]]);
+      n.wall([-21.6, R], [-25, R], -1, e, pale[0], solid); n.wall([-25, L], [-23.6, L], -1, e, pale[0], solid); } // level from the walk to the first step
+    f.pave([[-23.9, L + 0.3], [14, L + 0.3], [14, -38.8], [16.5, -38.8], [16.2, -43.3], ...bed.slice(0, 6), [-21.2, R], [-23.9, -37.6]], '#a9acad'); f.pave([[-22.5, R], ...bed.slice(0, 6).reverse(), [-22.5, -43.3]], '#7d6353');
+    n.box(-7.7, -43.5, 33.4, 0.34, -1, 2.82, lime, { ...solid, top: false }); n.box(-7.7, -43.5, 33.5, 0.46, 2.7, 2.84, lime, solid); n.box(-22.6, -41.1, 0.3, 4.7, -1, 2.3, lime, solid); n.loft(rect(-7.7, -44.15, 33, 1.1), 1.6, rect(-7.7, -44.15, 33, 1), 3.3, leaf, { ...flat, top: true });
+    for (const [x, z, r, h] of [[-18.2, -41.1, 1.25, 1.7], [-14.1, -40.9, 1.35, 1.6], [-10.3, -40.4, 1.3, 1.8], [-6.7, -40.6, 1.2, 1.55], [-2.3, -40.9, 1.4, 1.7]]) n.lathe(x, z, [[r * 0.8, -0.3], [r, 0.55], [r * 0.92, h * 0.68], [r * 0.6, h * 0.95], [0, h + 0.1]], leaf, { ...flat, n: 9 }); n.loft(rect(7.2, -41, 8.8, 1.7), -0.3, rect(7.2, -41, 8.6, 1.4), 1.5, leaf, { ...flat, top: true }); } // round yews and a clipped hedge
+  // the walls round it, all as high as a person: broad ones of granite with wells that light the rooms below, and towards Rose Walk two narrow ones with a hedge between them
+  const block = (x0, x1, z0, z1, y = CAP, s = granite, y0 = -1.5) => n.box((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, y0, y, s, solid), well = (...r) => block(...r, CAP + 0.012, dark, CAP - 0.1);
+  block(W, SX, -30.8, N); block(SX - 2.7, SX, N, -25); tile([[W, -30.8], [14, -30.8], [14, -32.4], [W, -32.4]], TERRACE); well(28.5, 31.5, -30.3, -29.2); well(33.5, 36.5, -30.3, -29.2); f.pave([[W, -32.4], [14, -32.4], [14, N], [W, N]], '#a9acad');
+  block(-23.6, -23.28, -32.4, 30.6); block(W - 0.56, W, -32.4, 30.6); block(-23.28, W - 0.56, -32.4, -32.1); block(-23.28, W - 0.56, 30.3, 30.6); n.loft(rect(-22.57, -0.75, 1.42, 62.1), 1, rect(-22.57, -0.75, 1.3, 62), 1.95, leaf, { ...flat, top: true });
+  block(W, -17.9, 28.8, 30.6); well(-20.9, -18.3, 29.1, 30.3); block(-14.4, SX, 28.8, 30.6); block(SX - 2.7, SX, 24.9, 28.8); well(-14, -9.6, 29.1, 30.3); well(2.5, 14.2, 29.1, 30.3);
+  n.at(-16.15, 30.5, 180, FLOOR).steps(0, 0, 3.5, 3, pale[2], { rise: 0.14, run: 0.5 }); block(-17.9, -14.4, 30.5, 31.6, FLOOR + 0.42, pale[1]); // steps up to Alexander Walk
+  n.box(76.4, EZ + 0.3, 20.2, 0.6, -1.5, 1.2, granite, solid); n.box(68.8, -33.3, 13, 0.7, -1.5, TERRACE + 0.6, granite, solid);
+  n.box(SX - 1.3, 30.63, 0.9, 0.06, 0.95, 1.52, dark, solid); for (const x of [45.6, 48.1]) n.cyl(x, 28.4, 0.12, -0.5, 0.95, dark, { n: 8 }); for (const [x, z] of [[17, 25.4], [20.5, 25.4], [28.5, -25.2], [32, -25.2]]) n.loft(rect(x, z, 1.5, 0.5), 0, rect(x, z, 1.95, 0.8), FLOOR + 0.42, granite, { ...flat, top: true }); // the library's name; bollards; benches
 
   // ---- what stands on it. The Ledyard flagstaff: a green bronze foot on stepped stone
   const tan = st('#cabda4'), bronze = st('#7fa898'), pole = st('#515b55'), gilt = st('#c6a458'), red = st('#ae493b'), blue = st('#46536e'), [px, pz] = [54.4, -21];

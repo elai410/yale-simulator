@@ -22,8 +22,8 @@ export function build(k) {
 
   // ---- the wall on College Street: [z, the inner edge of the pavement] ----
   const kerb = [[-97, 13.12], [-90, 12.98], [-70, 12.76], [-60, 12.62], [-50, 12.38], [-14, 12.34]], IN = 9.5, T = 0.38;
-  for (const [a, b] of [[-97, -81.7], [-78.3, -46.5], [-46.5, -14]]) { const n = Math.ceil((b - a) / 7), f = start(12, (a + b) / 2), Q = Array.from({ length: n + 1 }, (_, i) => { const z = a + (b - a) * i / n, x = lerp(kerb, z); return [x, Math.max(land(10, z), land(x, z) + 0.45), z]; });
-    for (let i = 0; i < n; i++) { const [[x, y, z], [X, Y, Z]] = [Q[i], Q[i + 1]], g = land(IN, z) + 0.04, G = land(IN, Z) + 0.04, top = [[x + 0.04, y + 0.08, z], [X + 0.04, Y + 0.08, Z], [X - T, Y + 0.08, Z], [x - T, y + 0.08, z]];
+  for (const [a, b] of [[-97, -81.7], [-78.3, -46.5], [-46.5, -14]]) { const n = Math.ceil((b - a) / 3.5), f = start(12, (a + b) / 2), Q = Array.from({ length: n + 1 }, (_, i) => { const z = a + (b - a) * i / n, x = lerp(kerb, z); return [x, Math.max(land(10, z) + 0.02, land(x, z) + 0.45), z]; });
+    for (let i = 0; i < n; i++) { const [[x, y, z], [X, Y, Z]] = [Q[i], Q[i + 1]], g = land(IN, z) + 0.06, G = land(IN, Z) + 0.06, top = [[x + 0.04, y + 0.08, z], [X + 0.04, Y + 0.08, Z], [X - T, Y + 0.08, Z], [x - T, y + 0.08, z]];
       f.face([[x, y - 1.6, z], [X, Y - 1.6, Z], [X, Y, Z], [x, y, z]], stone, { flags: PLAIN, out: [1, 0, 0] }); f.face(top, cope, { flags: PLAIN, out: [0, 1, 0] }); f.face([[x + 0.04, y - 0.06, z], [X + 0.04, Y - 0.06, Z], top[1], top[0]], cope, { flags: TRIM, out: [1, 0, 0] }); f.face([top[3], top[2], [X - T, Y - 0.1, Z], [x - T, y - 0.1, z]], cope, { flags: TRIM, out: [-1, 0, 0] });
       f.face([[x - T, y, z], [X - T, Y, Z], [IN, G, Z], [IN, g, z]], ivy, { flags: PLAIN, out: [0, 1, 0] }); }
     for (const [[x, y, z], t] of [[Q[0], -1], [Q[n], 1]]) if (Math.abs(z + 46.5) > 1) { const m = z - t * T / 2, w = x + 0.04 - IN; f.box(IN + w / 2, m, w, T, y - 1.6, y + 0.08, stone, { plain: true, roof: cope }); } // its ends turn back to the hall

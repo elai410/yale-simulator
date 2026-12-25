@@ -54,6 +54,11 @@ const PLACES = [
   { n: 'Silliman College', s: 'Opened 1940', b: ['Silliman College'], hull: 1, w: 6, i: 1 },
   { n: 'Timothy Dwight College', s: 'Opened 1935', b: ['Timothy Dwight College'], hull: 1, w: 6, i: 1 },
   { n: 'Trumbull College', s: 'Opened 1933', b: ['Trumbull College'], hull: 1, w: 6, i: 1 },
+  // the cultural centers
+  { n: 'Afro-American Cultural Center', s: 'The House, since 1969', p: [-463, 99, -426, 118, -439, 144, -476, 126], i: 1 },
+  { n: 'La Casa Cultural', s: 'Julia de Burgos, since 1977', p: [-365, 360, -350, 369, -364, 395, -379, 386], i: 1 },
+  { n: 'Asian American Cultural Center', s: 'Founded 1981', p: [-350, 371, -335, 379, -348, 403, -363, 395], i: 1 },
+  { n: 'Native American Cultural Center', s: 'Established 1993', p: [-330, 378, -308, 390, -318, 408, -340, 395], i: 1 },
   // the arts, and the tombs of the societies
   { n: 'Yale University Art Gallery', s: 'Louis Kahn, 1953', b: ['Yale University Art Gallery'], w: 9, i: 1 },
   { n: 'Yale Center for British Art', s: 'Louis Kahn, 1977', b: ['Yale Center for British Art'], w: 6, i: 1 },
@@ -82,6 +87,7 @@ const PLACES = [
   { n: 'Civil War Monument', s: 'Dedicated 1905', c: [-324, -91, 8] },
   { n: "Toad's Place", s: 'Opened 1975', c: [-187, -113, 11] },
   { n: "Louis' Lunch", s: 'Since 1895', c: [-252, 447, 9] },
+  { n: 'MOTW Coffee', s: 'Opened 2024', p: [-350, 409, -340, 415, -344, 423, -355, 417] },
   { n: 'Frank Pepe', s: 'Apizza since 1925', c: [874, 837, 11] },
   { n: "Sally's Apizza", s: 'Since 1938', c: [613, 827, 11] },
   { n: 'Modern Apizza', s: 'Since 1934', c: [1219, -370, 11] },

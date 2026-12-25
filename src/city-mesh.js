@@ -122,11 +122,12 @@ export function triangulate(R, X, Z, emit) {
         if (x >= mx - 1e-6 && x < bx) { bx = x; at = X[a] > X[b] ? i : (i + 1) % P.length; }
       }
       if (at < 0) continue;
-      let best = at, bt = Infinity; const v = P[at]; // any corner inside the triangle (hole corner, hit, outline corner) hides that one: take the flattest
-      for (let i = 0; i < P.length; i++) {
+      const open = i => { const a = P[i ? i - 1 : P.length - 1], q = P[i], b = P[(i + 1) % P.length], l = turn(X, Z, a, q, m), r = turn(X, Z, q, b, m); return turn(X, Z, a, q, b) >= 0 ? l >= 0 && r >= 0 : l > 0 || r > 0; }; // (a corner bridges touch is there more than once: does this one's angle open towards the hole?)
+      const v = P[at]; if (!open(at)) { const i = P.findIndex((q, i) => X[q] === X[v] && Z[q] === Z[v] && open(i)); if (i >= 0) at = i; } let best = at, bt = Infinity; // any corner inside the triangle (hole corner, hit, outline corner) hides that one: take the flattest
+      if (Z[v] !== mz) for (let i = 0; i < P.length; i++) {
         const q = P[i]; if ((X[q] === X[v] && Z[q] === Z[v]) || X[q] < mx) continue;
         const c0 = (bx - mx) * (Z[q] - mz), c1 = (X[v] - bx) * (Z[q] - mz) - (Z[v] - mz) * (X[q] - bx), c2 = (mx - X[v]) * (Z[q] - Z[v]) - (mz - Z[v]) * (X[q] - X[v]);
-        if ((c0 >= 0 && c1 >= 0 && c2 >= 0) || (c0 <= 0 && c1 <= 0 && c2 <= 0)) { const tan = Math.abs(Z[q] - mz) / Math.max(1e-6, X[q] - mx); if (tan < bt) { bt = tan; best = i; } }
+        if ((c0 >= 0 && c1 >= 0 && c2 >= 0) || (c0 <= 0 && c1 <= 0 && c2 <= 0)) { const tan = Math.abs(Z[q] - mz) / Math.max(1e-6, X[q] - mx); if (tan < bt && open(i)) { bt = tan; best = i; } }
       }
       P = [...P.slice(0, best + 1), ...h.slice(k), ...h.slice(0, k + 1), ...P.slice(best)];
     }
@@ -262,8 +263,10 @@ export function buildWalls(D, O, { ground, base, style, roads, gates, skip = nul
   const RC = 24, rh = new Map(), rk = (i, j) => i * 100003 + j;
   for (const s of roads) for (let i = Math.floor((Math.min(s[0], s[2]) - 12) / RC); i <= Math.floor((Math.max(s[0], s[2]) + 12) / RC); i++) for (let j = Math.floor((Math.min(s[1], s[3]) - 12) / RC); j <= Math.floor((Math.max(s[1], s[3]) + 12) / RC); j++) { const k = rk(i, j); rh.has(k) ? rh.get(k).push(s) : rh.set(k, [s]); }
   const toStreet = (x, z) => { let d = Infinity; for (const [ax, az, bx, bz, hw] of rh.get(rk(Math.floor(x / RC), Math.floor(z / RC))) ?? []) { const ex = bx - ax, ez = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1))); d = Math.min(d, Math.hypot(x - ax - ex * t, z - az - ez * t) - hw); } return d; };
+  const before = r => { const e = r.s, m = r.L / 2, x = X[EA[e]] + DX[e] * m, z = Z[EA[e]] + DZ[e] * m; let d = Infinity; for (const q of [3, 7, 12]) d = Math.min(d, toStreet(x + DZ[e] * q, z - DX[e] * q) + (q > 7 ? 5 : 0)); return d; }; // how far off the street is that a facade's middle looks at
+  for (const r of runs) r.look = style.back?.[r.o] && before(r) > 8 ? style.back[r.o] : r.o; // whose numbers in style it goes by: some buildings have a plainer back
   for (const r of runs) { // how many bays of windows a facade holds (n), and where the first begins (from): in its middle, or as near to it as leaves no window cut in two where the wall steps up or down
-    const o = r.o, sp = style.sp[o], ww = style.ww[o], hw = style.hw?.[o]; r.n = Math.floor((r.L - 1) / sp); if (r.n < 1) r.n = r.L > ww + 0.9 ? 1 : 0; r.from = (r.L - r.n * sp) / 2; if (!r.n || !hw) continue; // (hw: from a window's middle to the outside of its frame)
+    const o = r.o, q = r.look, sp = style.sp[q], ww = style.ww[q], hw = style.hw?.[q]; r.n = Math.floor((r.L - 1) / sp); if (r.n < 1) r.n = r.L > ww + 0.9 ? 1 : 0; r.from = (r.L - r.n * sp) / 2; if (!r.n || !hw) continue; // (hw: from a window's middle to the outside of its frame)
     const steps = []; for (let e = r.s, f = next[e], g = 0; f >= 0 && g < 4000; e = f, f = next[e], g++) { const h = Math.abs(Y[EB[e]] - Y[EA[f]]) + Math.abs((seen[e] === 1 ? base[o] : Y[EA[mate[e]]]) - (seen[f] === 1 ? base[o] : Y[EB[mate[f]]])); if (h > 0.6) steps.push(at[f], h); }
     if (!steps.length) continue; const n0 = r.n, cut = (n, from) => { let c = 0; for (let j = 0; j < steps.length; j += 2) { const t = steps[j] - from; if (t > 0 && t < n * sp) c += steps[j + 1] * Math.max(0, hw - Math.abs(t % sp - sp / 2)); } return c; }; let best = cut(n0, r.from) / 2; if (!best) continue; // (it moves only for half of it at least)
     for (let n = n0; n > 0 && n > n0 - 2; n--) { const mid = (r.L - n * sp) / 2, play = Math.min(sp / 2, mid + (sp - ww) / 2 - 0.3), m = Math.ceil(play / 0.12); // (one bay less moves them all by half a bay, and keeps the middle)
@@ -273,8 +276,7 @@ export function buildWalls(D, O, { ground, base, style, roads, gates, skip = nul
   const step = (r, s) => { const e = outside(r, s), o = r.o; if (e < 0) return null; const t = s - at[e], h = ground(X[EA[e]] + DX[e] * t + DZ[e] * 0.6, Z[EA[e]] + DZ[e] * t - DX[e] * 0.6) - base[o]; return h > -2.3 && h < 1.8 && (h < 0.4 || h + 2.5 < Math.min(Y[EA[e]], Y[EB[e]]) - base[o]) ? h : null; }; // the ground there over the building's own, if a door can stand on it
   const front = new Map();
   for (const r of runs) {
-    const o = r.o; if (r.out < 2.6 || !(style.street[o] || style.door[o])) continue;
-    const e = r.s, m = r.L / 2, x = X[EA[e]] + DX[e] * m, z = Z[EA[e]] + DZ[e] * m, nx = DZ[e], nz = -DX[e]; let d = Infinity; for (const q of [3, 7, 12]) d = Math.min(d, toStreet(x + nx * q, z + nz * q) + (q > 7 ? 5 : 0));
+    const o = r.o; if (r.out < 2.6 || r.look !== o || !(style.street[o] || style.door[o])) continue; const m = r.L / 2, d = before(r);
     if (style.street[o] && d < 6) r.flags |= F.STREET | F.DOOR;
     if (style.door[o] === 1) { const s = (d < 8 ? 100 : 0) - d * (d < 60 ? 1 : 0) + r.out - (step(r, m) === null ? 60 : 0), w = front.get(o); if (!w || s > w[0]) front.set(o, [s, r]); }
     if (style.door[o] === 2 && r.out > 11) r.flags |= F.DOOR;
@@ -365,18 +367,18 @@ export function buildWalls(D, O, { ground, base, style, roads, gates, skip = nul
     // walls, eaves, parapets
     for (let e = modelEdge[m]; e < modelEdge[m + 1]; e++) {
       if (!seen[e]) continue;
-      const a = EA[e], b = EB[e], o = own[EC[e]], g = base[o], R = runs[run[e]], sp = style.sp[o], nx = DZ[e], nz = -DX[e], L = len[e], inner = seen[e] === 2, up = OFF[e] < 0 ? style.parapet[o] : 0;
+      const a = EA[e], b = EB[e], o = own[EC[e]], g = base[o], R = runs[run[e]], row = rows[R.look], sp = style.sp[R.look], nx = DZ[e], nz = -DX[e], L = len[e], inner = seen[e] === 2, up = OFF[e] < 0 ? style.parapet[o] : 0;
       let xa = X[a], za = Z[a], xb = X[b], zb = Z[b], ta = Y[a] + up, tb = Y[b] + up, ba, bb, p0 = at[e], p1 = p0 + L;
       if (inner) { const f = mate[e]; ba = Y[EB[f]]; bb = Y[EA[f]]; } else { ba = gAt(a) - 1; bb = gAt(b) - 1; }
       const span = R.n * sp, u0 = p0 - R.from;
       const low = Math.max(ba, bb) - g + (inner ? 0.55 : 1.7), slope = (tb - ta) / L, flags = R.flags & (inner ? 0 : ~0);
       if (inner && (ta < ba || tb < bb)) { // the two roofs cross: a triangle on the side where this one is higher
-        const da = ta - ba, db = tb - bb, t = da / (da - db), x = xa + (xb - xa) * t, z = za + (zb - za) * t, y = ta + (tb - ta) * t; M.face(nx, 0, nz, rows[o], F.PLAIN);
+        const da = ta - ba, db = tb - bb, t = da / (da - db), x = xa + (xb - xa) * t, z = za + (zb - za) * t, y = ta + (tb - ta) * t; M.face(nx, 0, nz, row, F.PLAIN);
         if (da > 0) M.tri(M.v(x, y, z, u0, y - g, y - g), M.v(xa, ba, za, u0, ba - g, ta - g), M.v(xa, ta, za, u0, ta - g, ta - g)); else M.tri(M.v(xb, bb, zb, u0, bb - g, tb - g), M.v(x, y, z, u0, y - g, y - g), M.v(xb, tb, zb, u0, tb - g, tb - g));
       } else if (!R.open || inner) {
         let s = 0; for (const [to, door] of inner || !R.doors?.length ? [[Infinity, 0]] : R.doors) { // whole, or a piece for each height its doors are at
           const t = Math.min(L, to - p0); if (t <= s + 1e-3) continue; const f0 = s / L, f1 = t / L, X0 = xa + (xb - xa) * f0, Z0 = za + (zb - za) * f0, X1 = xa + (xb - xa) * f1, Z1 = za + (zb - za) * f1, y0 = ba + (bb - ba) * f0, y1 = ba + (bb - ba) * f1, T0 = ta + (tb - ta) * f0, T1 = ta + (tb - ta) * f1;
-          M.face(nx, 0, nz, rows[o], flags | door, slope, low); M.quad(M.v(X1, y1, Z1, u0 + t, y1 - g, T1 - g, span), M.v(X0, y0, Z0, u0 + s, y0 - g, T0 - g, span), M.v(X0, T0, Z0, u0 + s, T0 - g, T0 - g, span), M.v(X1, T1, Z1, u0 + t, T1 - g, T1 - g, span)); s = t;
+          M.face(nx, 0, nz, row, flags | door, slope, low); M.quad(M.v(X1, y1, Z1, u0 + t, y1 - g, T1 - g, span), M.v(X0, y0, Z0, u0 + s, y0 - g, T0 - g, span), M.v(X0, T0, Z0, u0 + s, T0 - g, T0 - g, span), M.v(X1, T1, Z1, u0 + t, T1 - g, T1 - g, span)); s = t;
         }
       } else { // a gateway somewhere in this facade: cut the wall at the arch, and keep whole windows off it
         const cuts = [p0, p1], shift = R.from;
@@ -386,24 +388,24 @@ export function buildWalls(D, O, { ground, base, style, roads, gates, skip = nul
           const s0 = Math.max(p0, cuts[i]), s1 = Math.min(p1, cuts[i + 1]); if (s1 - s0 < 1e-3) continue;
           const f0 = (s0 - p0) / L, f1 = (s1 - p0) / L, mid = (s0 + s1) / 2; let y0 = ba + (bb - ba) * f0, y1 = ba + (bb - ba) * f1, lo = low;
           for (const q of R.open) { if (mid > q.l && mid < q.r) lo = Math.max(lo, q.g + q.spring + q.rise + 0.35 - g); if (Math.abs(mid - q.c) < q.hw) { const h = s => q.g + q.spring + q.rise * arch((s - q.c) / q.hw); y0 = h(s0); y1 = h(s1); } }
-          M.face(nx, 0, nz, rows[o], flags, slope, lo);
+          M.face(nx, 0, nz, row, flags, slope, lo);
           const X0 = xa + (xb - xa) * f0, Z0 = za + (zb - za) * f0, X1 = xa + (xb - xa) * f1, Z1 = za + (zb - za) * f1, T0 = ta + (tb - ta) * f0, T1 = ta + (tb - ta) * f1, U0 = u0 + s0 - p0, U1 = u0 + s1 - p0;
           M.quad(M.v(X1, y1, Z1, U1, y1 - g, T1 - g, span), M.v(X0, y0, Z0, U0, y0 - g, T0 - g, span), M.v(X0, T0, Z0, U0, T0 - g, T0 - g, span), M.v(X1, T1, Z1, U1, T1 - g, T1 - g, span));
         }
       }
       if (OFF[e] > 0) { // the eave: one face from the roof's edge back to the wall, lit like an upright board
-        const i = a * 3, j = b * 3, ya = Y[a] + MV[i + 1], yb = Y[b] + MV[j + 1]; S.face(nx * 0.97, -0.24, nz * 0.97, rows[o], F.TRIM);
+        const i = a * 3, j = b * 3, ya = Y[a] + MV[i + 1], yb = Y[b] + MV[j + 1]; S.face(nx * 0.97, -0.24, nz * 0.97, row, F.TRIM);
         const b0 = S.v(xb, yb - FASCIA, zb), a0 = S.v(xa, ya - FASCIA, za), a1 = S.v(xa + MV[i], ya, za + MV[i + 2]), b1 = S.v(xb + MV[j], yb, zb + MV[j + 2]); S.facing(b0, a0, a1); S.facing(b0, a1, b1);
       } else if (up) { // the parapet: its top, and its back above the roof
         const ax = xa + IN[a * 2], az = za + IN[a * 2 + 1], bx = xb + IN[b * 2], bz = zb + IN[b * 2 + 1], ov = 0.06;
-        S.face(0, 1, 0, rows[o], F.TRIM); S.quad(S.v(xb + nx * ov, tb + 0.02, zb + nz * ov), S.v(xa + nx * ov, ta + 0.02, za + nz * ov), S.v(ax, ta + 0.02, az), S.v(bx, tb + 0.02, bz));
-        S.face(-nx, 0, -nz, rows[o], F.PLAIN); S.quad(S.v(ax, ta - up - 0.05, az, 0, 9, 9), S.v(bx, tb - up - 0.05, bz, 0, 9, 9), S.v(bx, tb, bz, 0, 9, 9), S.v(ax, ta, az, 0, 9, 9));
+        S.face(0, 1, 0, row, F.TRIM); S.quad(S.v(xb + nx * ov, tb + 0.02, zb + nz * ov), S.v(xa + nx * ov, ta + 0.02, za + nz * ov), S.v(ax, ta + 0.02, az), S.v(bx, tb + 0.02, bz));
+        S.face(-nx, 0, -nz, row, F.PLAIN); S.quad(S.v(ax, ta - up - 0.05, az, 0, 9, 9), S.v(bx, tb - up - 0.05, bz, 0, 9, 9), S.v(bx, tb, bz, 0, 9, 9), S.v(ax, ta, az, 0, 9, 9));
         if (style.crenel[o] && L > 1.4) { // battlements
           const n = Math.max(1, Math.round(L / 1.7)), step = L / n, hw = step * 0.29, h = 0.62, th = COPING - 0.02;
           for (let q = 0; q < n; q++) { const c = (q + 0.5) * step, mx = xa + DX[e] * c, mz = za + DZ[e] * c, y = ta + (tb - ta) * c / L, P = (s, d, v) => [mx + DX[e] * hw * s - nx * d, y + v, mz + DZ[e] * hw * s - nz * d];
-            const w4 = [[0, 9, 9], [0, 9, 9], [0, 9, 9], [0, 9, 9]]; S.face(nx, 0, nz, rows[o], F.PLAIN); S.flat([P(-1, 0, 0), P(1, 0, 0), P(1, 0, h), P(-1, 0, h)], w4); S.face(-nx, 0, -nz, rows[o], F.PLAIN); S.flat([P(-1, th, 0), P(1, th, 0), P(1, th, h), P(-1, th, h)], w4);
-            for (const s of [-1, 1]) { S.face(DX[e] * s, 0, DZ[e] * s, rows[o], F.PLAIN); S.flat([P(s, 0, 0), P(s, th, 0), P(s, th, h), P(s, 0, h)], w4); }
-            S.face(0, 1, 0, rows[o], F.TRIM); S.flat([P(-1.08, -0.04, h), P(1.08, -0.04, h), P(1.08, th + 0.04, h), P(-1.08, th + 0.04, h)]); }
+            const w4 = [[0, 9, 9], [0, 9, 9], [0, 9, 9], [0, 9, 9]]; S.face(nx, 0, nz, row, F.PLAIN); S.flat([P(-1, 0, 0), P(1, 0, 0), P(1, 0, h), P(-1, 0, h)], w4); S.face(-nx, 0, -nz, row, F.PLAIN); S.flat([P(-1, th, 0), P(1, th, 0), P(1, th, h), P(-1, th, h)], w4);
+            for (const s of [-1, 1]) { S.face(DX[e] * s, 0, DZ[e] * s, row, F.PLAIN); S.flat([P(s, 0, 0), P(s, th, 0), P(s, th, h), P(s, 0, h)], w4); }
+            S.face(0, 1, 0, row, F.TRIM); S.flat([P(-1.08, -0.04, h), P(1.08, -0.04, h), P(1.08, th + 0.04, h), P(-1.08, th + 0.04, h)]); }
         }
       }
     }

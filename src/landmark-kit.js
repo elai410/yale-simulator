@@ -182,7 +182,7 @@ class Frame {
 export function landmarkKit({ parts, ground, find }) {
   const defs = [], cache = new Map(), frames = [], boxes = [], unders = []; let home = [0, 0];
   const k = {
-    lights: [], paves: [], boxes, unders, frames, ground, find, F,
+    lights: [], paves: [], murals: [], boxes, unders, frames, ground, find, F,
     part: small => small ? parts.small(...home) : parts.mass(...home),
     home(x, z) { home = [x, z]; }, // the chunk everything made next goes to
     at(x, z, deg = 0, y = ground(x, z)) { const a = deg * RAD; frames.push({ x, y, z, deg }); return new Frame(k, Math.cos(a), Math.sin(a), x, y, z, false); },

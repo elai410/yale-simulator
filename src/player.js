@@ -3,7 +3,8 @@
 // procedurally every frame.
 import * as THREE from 'three';
 import { V3, Q, PI, clamp, smooth, damp, lerp, v } from './figure.js';
-import { POSE_BONES, LEG, ARM, HIPS_Y, SPINE, CHEST, SHOULDER, storedLook, buildStudent } from './student.js';
+import { POSE_BONES, LEG, ARM, HIPS_Y, SPINE, CHEST, HIS, storedLook, buildStudent } from './student.js';
+import { herMoves } from './her-moves.js';
 import { WR, HUB, buildScooter } from './scooter.js';
 export { avatarMat } from './figure.js';
 export { DEFAULT_LOOK, parseLook } from './student.js';
@@ -11,7 +12,7 @@ export { DEFAULT_LOOK, parseLook } from './student.js';
 // ---------------------------------------------------------------- posing
 const _E = new THREE.Euler();
 const qe = (q, x, y, z, o = 'XYZ') => q.setFromEuler(_E.set(x, y, z, o));
-const newPose = () => ({ q: POSE_BONES.map(() => new Q()), hp: v(0, 0.95, 0), x: new Float32Array(4) });
+const newPose = () => ({ q: POSE_BONES.map(() => new Q()), hp: v(0, 0.95, 0) });
 function blendPose(out, a, b, w) {
   for (let i = 0; i < out.q.length; i++) out.q[i].copy(a.q[i]).slerp(b.q[i], w);
   out.hp.lerpVectors(a.hp, b.hp, w);
@@ -60,13 +61,14 @@ export function remoteStudent(scene, seed, look) {
     // mode (net.js MODE, sent in the position's flags): 0 on the ground, 1 in the air. vy: their vertical speed. The pose
     // eases from one to the next, so a late or missing update never pops.
     update(dt, t, x, y, z, yaw, speed, mode = 0, vy = 0) {
+      wear(st);
       phase = strideClock(Lg, speed, dt);
-      if (mode === 1) poseAir(T2, vy, t); else poseLoco(T2, phase, speed, t);
+      if (mode === 1) poseAir(T2, vy, t); else poseLoco(T2, phase, speed, t, Lg.G);
       if (mode !== was) { was = mode; ease = 0; }
       ease = Math.min(1, ease + dt * 7);
       if (ease >= 1) blendPose(P, T2, T2, 0); else blendPose(P, P, T2, Math.min(1, dt * 14));
       for (let i = 0; i < bones.length; i++) bones[i].quaternion.copy(P.q[i]);
-      st.B.hips.position.copy(P.hp); st.cloth(P, dt, speed, mode === 1 ? vy : 0, yaw);
+      st.B.hips.position.copy(P.hp); fists(st.B, loose(st, speed)); st.cloth(P, dt, speed, mode === 1 ? vy : 0, yaw);
       st.mesh.position.set(x, y, z); st.mesh.rotation.y = yaw;
     },
   };
@@ -79,6 +81,7 @@ export function createAvatar({ scene, ground, spotFree = () => true, seed = 11, 
   const bones = POSE_BONES.map(n => B[n]);
 
   // state
+  let tip = 0; // how steeply her standing feet lie
   let mode = 'foot', m = 0, walkUp = 0, walkT = 0.2, stuck = 0, clear = STAND, standW = 0, wantOff = false, pos = null, footFacing = 0;
   const bike = { x: 0, z: 0, y: 0, hf: 0, hr: 0, hopY: 0, hopV: 0, yaw: 0, pitch: 0, roll: bk.parkRoll, steer: 0.18, wheel: 0, kick: 1, v: 0, tuck: 0, pop: 1 };
   const startPos = v(), startV = v(), walkV = v(), riderPos = v(), riderQ = new Q(), qY = new Q(), tmp = v(), tmp2 = v();
@@ -91,7 +94,6 @@ export function createAvatar({ scene, ground, spotFree = () => true, seed = 11, 
   // down), ground, up (coming up); w, yaw: where it stands, in the world; a: where a step began, scooter-local (x, y, z of the
   // ball of the foot, then its turn and how far the heel is up); p: where it is now, likewise; down: how much of the weight is on it.
   let side = 1; const free = { at: 'ground', u: 0, w: v(), yaw: 0, a: v(), aTurn: 0, aHeel: 0, vz: 0, p: v(), turn: 0, heel: 0, down: 1, downWas: 1 };
-  let fist = 0; // the hands: 0 open, 1 closed round the grips
   const spring = { o: 0, v: 0, y: 0, vy: 0 }; // the knees: how far the hips lag behind the deck's ups and downs
   const offAt = v(STAND, 0, 0); // where you stand beside it, before getting on and once off (scooter-local)
 
@@ -313,7 +315,7 @@ export function createAvatar({ scene, ground, spotFree = () => true, seed = 11, 
     // After the world's collision pushed `pos` around: carry the scooter with it, bounce off hard hits, settle on the
     // ground, then pose scooter + rider. `s`: { pos, prePos, vel, facing, lean, speed, sprint }
     update(dt, t, s) {
-      pos = s.pos;
+      wear(st); pos = s.pos;
       if (mode === 'ride') {
         fwdOf(bike.yaw, tmp);
         const cx = pos.x - s.prePos.x, cz = pos.z - s.prePos.z, back = -(cx * tmp.x + cz * tmp.z);
@@ -412,22 +414,27 @@ export function createAvatar({ scene, ground, spotFree = () => true, seed = 11, 
 
       if (mode === 'foot') {
         // the pose for what the body is doing, then eased toward (fast, so cycles keep their snap; slower right after a change)
-        poseFoot(target, { fm, F, ph: phase, sp, t, vy: s.vy ?? 0, edge: (F.ledgeY ?? 0) - pos.y });
+        poseFoot(target, { fm, F, ph: phase, sp, t, vy: s.vy ?? 0, edge: (F.ledgeY ?? 0) - pos.y, G: Lg.G });
         standW = Math.max(0, standW - dt / 0.3);
         if (standW > 0) blendPose(target, target, stand, smooth(0, 1, standW));
-        const rate = fm === 'roll' ? 30 : modeT < 0.25 ? 11 : 24;
-        blendPose(out, out, target, 1 - Math.exp(-rate * dt));
+        const rate = fm === 'roll' ? 30 : modeT < 0.25 ? 11 : st.her && fm === 'ground' ? 24 / (1.0001 - smooth(0.25, 0.7, modeT)) : 24; // (her steps are made for the ground they cover: a lag would let a planted foot slide)
+        const k = 1 - Math.exp(-rate * dt); if (k && rate > 24 && fm !== 'roll') for (const b of ARMS) target.q[b].slerp(out.q[b], 1 - (1 - Math.exp(-24 * dt)) / k);
+        blendPose(out, out, target, k);
       } else {
         solve(ride, on, t);
         if (mode === 'mount' && m < 0.5) { // out of the walk, hands to the bar
-          poseLoco(loco, phase, sp, t); blendPose(target, loco, ride, smooth(0.3, 1, walkUp));
+          poseLoco(loco, phase, sp, t, Lg.G); blendPose(target, loco, ride, smooth(0.3, 1, walkUp));
           blendPose(out, out, target, 1 - (1 - smooth(0, 0.5, m)) * Math.exp(-(modeT < 0.2 ? 12 : 24) * dt));
         } else blendPose(out, ride, ride, 0);
       }
       for (let i = 0; i < bones.length; i++) bones[i].quaternion.copy(out.q[i]);
-      { const f = mode === 'foot' ? smooth(0, 1, standW) : mode === 'mount' ? smooth(0.5, 1, walkUp) : 1; if (f !== fist) { fist = f; B.handL.scale.set(lerp(1, FIST.x, f), lerp(1, FIST.y, f), 1); B.handR.scale.copy(B.handL.scale); } }
+      if (st.her) { // standing on a slope her feet lie along it, or the toe of a slim shoe would go under (what rises more steeply is a step or a kerb: there they stay level)
+        const k = fm === 'ground' && sp < 0.3 ? (ground(pos.x + fx * 0.15, pos.z + fz * 0.15, pos.y) - pos.y) / 0.15 : 0; tip = damp(tip, Math.abs(k) < 0.3 ? k : 0, 10, dt);
+        if (Math.abs(tip) > 0.005) for (const b of [B.footL, B.footR]) b.quaternion.multiply(_qa.setFromAxisAngle(_x.set(1, 0, 0), -Math.atan(tip)));
+      }
+      fists(B, mode === 'foot' ? Math.max(smooth(0, 1, standW), loose(st, sp)) : mode === 'mount' ? Math.max(smooth(0.5, 1, walkUp), loose(st, startV.length())) : 1);
       B.hips.position.copy(out.hp);
-      st.cloth(out, dt, mode === 'foot' ? Math.hypot(s.vel.x, s.vel.z) : Math.abs(bike.v), mode === 'foot' && fm === 'air' ? s.vy ?? 0 : 0, mode === 'foot' ? s.facing : bike.yaw); // skirt and hair
+      st.cloth(out, dt, mode === 'foot' ? Math.hypot(s.vel.x, s.vel.z) : Math.abs(bike.v), mode === 'foot' && fm === 'air' ? s.vy ?? 0 : 0, mode === 'foot' ? s.facing : bike.yaw + turned); // skirt and hair
       st.mesh.position.copy(riderPos); st.mesh.quaternion.copy(riderQ);
       st.mesh.updateMatrixWorld(true);
 
@@ -454,15 +461,15 @@ const POLE_EDGE_L = v(0.8, -0.2, -0.4).normalize(), POLE_EDGE_R = v(-0.8, -0.2, 
 // Indices into POSE_BONES. Bones hang along local -Y and face +Z; +X rotation swings a limb back (or bends a knee),
 // +Z raises the left arm outward (-Z the right one).
 const HIPS = 0, SPN = 1, HEAD = 2, UA = 3, FA = 4, TH = 7, SH = 8, FT = 9, CHS = 13, NECK = 14, HAND = 15;
-const ua = k => UA + k * 2, fa = k => FA + k * 2, th = k => TH + k * 3, sh = k => SH + k * 3, ft = k => FT + k * 3, hand = k => HAND + k;
+const ARMS = [UA, FA, UA + 2, FA + 2, HAND, HAND + 1], ua = k => UA + k * 2, fa = k => FA + k * 2, th = k => TH + k * 3, sh = k => SH + k * 3, ft = k => FT + k * 3, hand = k => HAND + k;
 
 // ---------------------------------------------------------------- motion data
 // SOURCE. The tables below are clips of the "starter man" in blendi's oil-paint demo (https://patch.gg/blendi/oil-paint,
-// commit f376c6e; code MIT, character and clips CC0 1.0): `Walk`, `Jump_Start`, `Jump_Loop`, `Jump_Land` from
+// commit f376c6e; code MIT, character and clips CC0 1.0): `Walk` from
 // Quaternius' Universal Animation Library (CC0); `Run` and `AM_Idle` Patch's own (CC0). A small script read them out
 // of public/figure/starter-man-clips.glb: for each key it poses the demo's skeleton and writes down, per POSE_BONES
-// bone, the rotation that puts our segment along theirs (Euler XYZ, degrees, three per key), the hips' place (hp, mm)
-// and the toes' bend (toe: L,R degrees). Trunk, hips and arms are theirs at 0.9 size. The legs are ours (an ankle
+// bone, the rotation that puts our segment along theirs (Euler XYZ, degrees, three per key), the hips' place (hp, mm).
+// Trunk, hips and arms are theirs at 0.9 size. The legs are ours (an ankle
 // 8 cm up, not their 15): each ankle is placed where it would ride inside their foot and the knee is solved as a pure
 // hinge between hip and ankle, folding the way their knee points (so a knee can only fold backwards). Loops start
 // at the left foot's strike. Baked in, as the demo's animator does at run time (src/figure/animator.js):
@@ -486,9 +493,8 @@ const ua = k => UA + k * 2, fa = k => FA + k * 2, th = k => TH + k * 3, sh = k =
 //     foot down 17% of the cycle, the rest flight. People: toe-off at 36-39% (Novacheck, "The biomechanics of
 //     running", Gait & Posture 7, 1998), knee about 25 at the strike and 90 in swing (secondary summary,
 //     taylorfrancis.com 9780203488300 ch. 34): so a light, quick runner's, with a high heel.
-const IDLE = { n: 12, loop: true, T: 3.5, stride: 0, st: null,
+const IDLE = { n: 12, T: 3.5, stride: 0, st: null,
   hp: [-32,950,-17, -8,951,-4, 33,947,15, 57,948,23, 53,945,25, 29,946,21, -2,947,9, -26,949,-10, -35,949,-18, -34,950,-18, -33,951,-17, -33,950,-17],
-  toe: [-1,-4, -1,-4, -1,-5, -1,-26, -1,-4, -2,-2, -2,-2, -1,-2, -1,-3, -1,-3, -1,-3, -1,-3],
   hips: [1,-3,1, 1,-1,2, 2,3,2, 2,6,1, 2,5,2, 2,2,4, 2,0,3, 0,-5,2, 1,-6,2, 1,-5,1, 0,-4,1, 0,-4,1],
   torso: [-5,3,3, -5,3,2, -5,2,1, -4,0,0, -3,1,-2, -3,2,-4, -3,2,-4, -2,4,-2, -4,5,-1, -5,4,1, -5,3,2, -5,3,2],
   head: [-2,0,-1, -4,0,0, -4,0,-1, -4,0,1, -4,0,-3, -3,0,-1, -4,0,-2, -3,0,1, -5,0,-2, -3,0,-2, -2,0,-1, -2,0,-1],
@@ -509,9 +515,8 @@ const IDLE = { n: 12, loop: true, T: 3.5, stride: 0, st: null,
 };
 // WALK: real motion capture. CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu, free to use), subject 07,
 // trial 12 "brisk walk": one stride (0.89 s, 135 steps/min), retargeted to these legs, knees hinging straight ahead.
-const WALK = { n: 40, loop: true, T: 1, stride: 1.710, st: [0, 0.62, 0.5, 0.62],
+const WALK = { n: 40, T: 1, stride: 1.710, st: [0, 0.62, 0.5, 0.62],
   hp: [-11,871,36,-4,870,40,1,871,42,6,874,43,11,881,42,13,887,37,14,895,31,14,900,26,16,902,22,18,903,20,19,901,17,20,899,13,22,897,10,23,895,8,24,891,5,24,887,5,24,882,5,24,875,5,24,869,7,22,863,12,20,862,18,17,860,21,12,862,24,7,867,25,1,873,24,-4,881,21,-5,886,16,-7,890,11,-8,893,7,-10,894,4,-10,895,4,-11,895,4,-12,895,3,-14,894,3,-15,892,3,-15,892,5,-14,889,9,-16,884,12,-17,878,20,-16,874,29],
-  toe: [-15,1,-12,-3,-4,5,-2,5,-2,5,0,5,-2,-2,-2,-6,-2,-10,-4,-7,-2,-11,-2,-16,0,-14,-3,-10,-5,-12,-3,-16,-8,-14,-4,-16,-4,-12,-15,-18,-17,-17,-17,-12,-14,-7,2,-3,0,-1,-7,2,-7,3,-12,5,-11,4,-6,5,-5,2,-6,1,-14,0,-17,-2,-16,1,-15,-3,-13,-1,-11,-1,-16,4,-14,5],
   hips: [-0.4,-6.7,-0.4,-0.4,-6,-0.9,-0.7,-5.7,-1.1,-0.7,-5.5,-1.2,-0.7,-5.9,-0.7,-0.8,-6,0,-0.6,-5.8,0.6,-0.3,-5,1.2,-0.3,-3.8,1.5,-0.4,-2.2,1.6,-0.6,-0.3,1.4,-0.4,0.8,1.2,-0.3,1.9,0.7,-0.2,2.8,0.5,-0.2,3.8,0.3,-0.3,5,-0.2,-0.4,6.3,-0.8,-0.6,6.8,-1.1,-0.5,7.1,-1.1,-1,6.7,-0.4,-1.3,6.4,0,-1.3,5.7,0.9,-1,4.8,1.2,-0.7,4.7,0.9,-0.4,5,0.8,-0.2,4.5,-0.2,0.1,3.8,-0.8,0.7,3.4,-1.1,1.1,2.9,-1.4,1.4,2.3,-1.4,1.3,1.6,-0.9,1.6,0.7,-0.6,1.9,-0.3,-0.5,1.8,-1.7,-0.3,1.7,-2.9,0.2,1.7,-4.3,0.4,1.2,-5.5,0.7,0.8,-6.4,0.6,0.1,-6.6,0.3,-0.6,-6.6,0.1],
   torso: [2.7,5.3,2,2.8,4.7,1.1,3,4.4,0.4,3.4,3.9,-0.4,3.4,3.7,-1.1,3.7,3.1,-1.6,3.7,2.8,-1.8,3.4,2.2,-1.7,3.5,1.3,-1.6,3.3,0.3,-1.5,3.3,-1.2,-1.3,3.1,-2,-1.3,2.8,-2.9,-1.2,2.7,-3.5,-1.4,2.6,-4.1,-1.7,2.9,-4.7,-1.9,2.9,-5.5,-1.8,2.9,-5.7,-1.7,2.8,-5.9,-1.6,2.8,-5.7,-1.7,2.8,-5.7,-1.9,2.8,-5,-1.8,2.9,-4.5,-1.1,3,-4.3,-0.2,3.2,-3.7,0.3,3.2,-3.1,1.3,2.9,-2,1.3,2.6,-1.4,1.4,2.7,-0.5,1.5,2.6,0.2,1.5,2.7,1.1,1.3,2.6,1.8,1.3,2.6,2.6,1.6,2.7,3.4,1.9,2.8,4.1,2,2.8,4.6,2.1,2.9,5.2,2,3,5.5,2.3,3.1,5.6,2.6,2.9,5.5,2.6],
   head: [-0.2,0,0,-0.2,0,0.5,0.1,0,0.8,0.2,0,0.6,0,-0.1,0.5,-0.1,-0.1,0.5,0.1,-0.3,0.2,0.1,-0.3,-0.1,0.7,-0.2,0.1,0.3,-0.2,-0.2,0.7,-0.2,-0.8,1,-0.3,-0.7,0.9,-0.3,-1,1.4,-0.5,-1.4,1.4,-0.7,-1.3,1,-0.7,-1.4,1.3,-0.6,-1,0.7,-0.3,-0.7,1.2,-0.3,-1.4,1.8,-0.1,-1.6,0,0,0,1.3,0,-1.4,1.5,0,-1.6,0.8,0.2,-1.1,-0.5,0.1,0.1,-0.6,0.2,0.2,-0.7,0.3,0.5,-0.7,0.3,0.6,-1,0.4,1.4,-0.8,0.5,2.2,-1.1,0.4,1.6,-1.1,0.5,2.1,-1.2,0.5,1.6,-1.7,0.5,1.7,-1.3,0.4,1.1,-1,0.4,0.4,-2,0.2,0.1,-1.1,0.1,-0.1,-0.7,0.1,-0.3,-0.8,0,-0.5],
@@ -530,9 +535,8 @@ const WALK = { n: 40, loop: true, T: 1, stride: 1.710, st: [0, 0.62, 0.5, 0.62],
   handL: [-7.4,1,-4,-7.1,1,-5,-6.8,0.9,-5.7,-7,1,-6.1,-7,1.3,-6.9,-7.8,1.3,-5.9,-8.3,1.5,-5.5,-7.5,1.4,-4.7,-7.3,1.4,-4.1,-7.1,1.5,-3.5,-6.7,1.3,-2.7,-6.1,1.3,-2.3,-8.8,0.3,-0.4,-9.8,-0.4,0.4,-8.6,0.1,-0.1,-9.8,-0.2,0.2,-10,-1.7,1.5,-10.3,-2.8,2.3,-10.3,-3.2,2.4,-10.5,-3.9,2.8,-10.4,-4.6,3.2,-11,-4.3,2.9,-11,-3.9,2.6,-11.1,-3.2,2.1,-10.8,-2.3,1.6,-10.3,-1.4,1,-10.4,-1.3,1,-10.5,-0.9,0.7,-10,-0.8,0.7,-9.6,-0.4,0.4,-9.7,0.2,-0.2,-9.8,0.5,-0.5,-8.6,0.8,-1,-8.5,1.5,-2,-8.9,1.6,-2.3,-9.2,1.7,-2.8,-9.9,1.3,-2.3,-9.1,1.3,-2.8,-8.3,1.4,-3.7,-7.7,1.2,-3.9],
   handR: [3.3,9.7,-9.2,2.4,8.8,-7.9,4.1,9.8,-9.3,2.8,10.4,-9.6,4.2,9.7,-10.1,4.4,9.1,-10.2,4.5,8.7,-10.6,4.9,8,-10.7,4.6,7.1,-10.5,4.2,6.3,-10.2,3.9,5.5,-9.8,3.6,5,-9.9,5.7,3.7,-9,2.9,3.9,-9.4,3.8,3,-8.6,4.6,3.6,-10.1,5.1,3.1,-10.2,4.1,2.5,-9.4,2.7,2.2,-9.1,1.8,1.8,-9.2,2.7,1.4,-9.3,1.9,1.3,-9.5,1.4,1.3,-9.4,2.3,1.4,-9.9,2.5,1.6,-9.7,0.7,1.8,-8.5,0.5,2.2,-9.2,1.3,2.5,-8.9,1.8,2.9,-8.6,3,3.6,-9.2,3.8,4.4,-9.5,4.7,5.2,-9.2,4.7,5.8,-8.9,5.4,6.7,-9.1,4.5,7.4,-8.7,4.8,8.1,-8.7,4.3,8.7,-8.6,4.6,9.5,-9,3.6,9.6,-8.6,3.1,9.8,-8.8],
 };
-const JOG = { n: 20, loop: true, T: 0.667, stride: 1.86, st: [0, 0.188, 0.5, 0.183],
+const JOG = { n: 20, T: 0.667, stride: 1.86, st: [0, 0.188, 0.5, 0.183],
   hp: [-12,921,-2, -4,933,-7, 6,944,-11, 16,943,-12, 23,954,-10, 27,966,-9, 29,973,-7, 28,973,-3, 23,965,2, 17,950,5, 11,925,4, 4,932,0, -6,938,-4, -17,933,-6, -25,949,-8, -29,962,-9, -30,968,-9, -27,967,-6, -23,959,-2, -18,944,0],
-  toe: [-12,9, -14,6, -16,3, -16,0, -13,-2, -7,-4, -1,-6, 5,-7, 9,-7, 11,-8, 12,-10, 11,-12, 10,-15, 7,-15, 4,-11, 2,-5, -1,2, -3,7, -6,10, -9,10],
   hips: [-2,-14,-1, -4,-7,-2, -5,2,-4, -3,9,-5, 0,15,-5, 3,19,-6, 4,21,-5, 4,19,-5, 3,15,-4, 2,10,-3, 0,5,-3, -2,0,-2, -4,-7,0, -3,-15,2, -1,-21,3, 1,-24,3, 3,-25,3, 3,-23,3, 2,-21,2, 0,-19,1],
   torso: [5,8,-4, 7,4,-2, 7,-1,0, 6,-7,2, 4,-11,3, 2,-15,4, 1,-17,4, 1,-16,5, 2,-14,5, 3,-11,4, 4,-7,4, 5,-3,2, 7,1,0, 6,7,-2, 5,11,-4, 3,14,-5, 2,15,-5, 1,15,-5, 2,14,-5, 4,12,-5],
   head: [-16,-1,-1, -17,-1,0, -17,-1,0, -15,-1,1, -13,-1,2, -11,-1,3, -10,-1,4, -10,-1,5, -10,-1,4, -11,-1,3, -13,-1,1, -15,-1,0, -16,-1,-2, -15,-1,-3, -13,-1,-4, -12,-1,-4, -11,-1,-3, -11,-1,-3, -12,-1,-2, -14,-1,-1],
@@ -551,9 +555,8 @@ const JOG = { n: 20, loop: true, T: 0.667, stride: 1.86, st: [0, 0.188, 0.5, 0.1
   handL: [-5,6,-1, -2,6,-3, 2,5,-6, 5,5,-9, 7,4,-11, 8,3,-10, 7,3,-9, 6,3,-10, 3,3,-11, 0,4,-13, -4,5,-13, -7,7,-12, -9,7,-10, -10,7,-7, -8,6,-4, -6,6,-2, -5,6,0, -5,6,1, -5,6,1, -6,6,1],
   handR: [4,-8,13, 1,-9,10, -1,-10,7, -3,-10,4, -5,-10,3, -7,-10,3, -9,-10,2, -10,-10,2, -10,-10,2, -9,-10,2, -8,-10,2, -5,-10,3, -2,-9,5, 0,-9,8, 0,-9,10, 1,-9,12, 2,-9,14, 5,-8,15, 7,-7,15, 6,-8,15],
 };
-const RUN = { n: 20, loop: true, T: 0.667, stride: 3.311, st: [0, 0.167, 0.5, 0.163],
+const RUN = { n: 20, T: 0.667, stride: 3.311, st: [0, 0.167, 0.5, 0.163],
   hp: [-11,916,-3, -2,936,-8, 8,944,-12, 17,943,-12, 24,956,-10, 28,967,-9, 29,974,-6, 27,972,-2, 22,963,3, 16,946,6, 10,920,4, 2,934,0, -8,936,-5, -19,932,-6, -26,951,-8, -30,964,-9, -30,968,-9, -27,966,-6, -22,957,-2, -17,941,0],
-  toe: [-12,9, -15,6, -16,3, -16,0, -12,-3, -6,-5, 0,-6, 6,-7, 9,-7, 12,-8, 12,-10, 11,-13, 9,-15, 7,-15, 4,-11, 1,-4, -1,3, -4,8, -6,10, -9,10],
   hips: [-3,-13,-1, -5,-5,-2, -5,3,-4, -3,11,-5, 1,16,-5, 3,20,-6, 4,21,-5, 4,19,-5, 3,14,-4, 2,9,-3, 0,4,-3, -2,-1,-2, -4,-8,0, -3,-16,2, -1,-22,3, 1,-24,3, 3,-25,3, 3,-23,3, 2,-21,1, 0,-18,0],
   torso: [9,8,-4, 10,3,-2, 11,-2,0, 9,-7,3, 7,-12,4, 6,-15,5, 5,-17,5, 5,-16,5, 5,-14,5, 6,-11,5, 8,-7,4, 9,-2,2, 10,2,-1, 9,7,-3, 8,12,-5, 6,14,-6, 5,15,-6, 5,15,-6, 6,14,-6, 7,11,-5],
   head: [-16,-1,-1, -17,-1,0, -16,-1,0, -14,-1,1, -12,-1,2, -11,-1,4, -10,-1,4, -10,-1,5, -10,-1,4, -11,-1,3, -13,-1,1, -16,-1,-1, -16,-1,-3, -15,-1,-4, -13,-1,-4, -12,-1,-4, -11,-1,-3, -12,-1,-3, -12,-1,-2, -14,-1,-1],
@@ -572,71 +575,8 @@ const RUN = { n: 20, loop: true, T: 0.667, stride: 3.311, st: [0, 0.167, 0.5, 0.
   handL: [-5,6,-1, -2,6,-3, 2,5,-6, 6,5,-10, 8,4,-11, 8,3,-10, 7,3,-9, 6,3,-10, 3,3,-11, -1,4,-13, -4,6,-13, -7,7,-12, -10,7,-9, -10,7,-6, -8,6,-4, -6,6,-1, -5,6,0, -5,6,1, -5,6,1, -6,6,1],
   handR: [4,-9,13, 1,-10,10, -2,-10,6, -4,-10,4, -5,-10,3, -7,-10,2, -9,-10,2, -10,-10,2, -10,-10,2, -9,-10,2, -7,-10,2, -5,-10,3, -2,-9,6, 0,-9,8, 0,-9,10, 1,-9,12, 3,-9,14, 5,-8,15, 7,-7,15, 6,-8,15],
 };
-const JUMP_UP = { n: 8, loop: false, T: 1.333, stride: 0, st: null,
-  hp: [-14,563,-111, -34,918,-31, -39,925,-33, -37,923,-37, -34,919,-43, -32,915,-50, -30,913,-56, -29,911,-58],
-  toe: [0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0],
-  hips: [6,-13,1, -25,-15,-9, -32,-17,-13, -31,-16,-12, -26,-14,-11, -21,-13,-9, -17,-12,-8, -15,-11,-8],
-  torso: [25,1,1, 10,0,1, 30,-2,0, 31,-2,0, 28,-2,1, 24,-2,2, 20,-2,2, 18,-2,3],
-  head: [-15,9,-2, 9,10,-3, 9,12,-8, 7,11,-8, 10,11,-8, 12,10,-8, 15,9,-7, 16,9,-7],
-  uArmL: [-39,-5,25, 30,-13,32, -2,11,66, -25,19,77, -19,16,77, -9,13,75, 0,9,73, 5,8,72],
-  fArmL: [-32,0,0, -51,0,0, -44,0,0, -33,0,0, -30,0,0, -29,0,0, -28,0,0, -28,0,0],
-  uArmR: [-29,7,-37, 52,12,-55, -7,-12,-94, -23,-12,-101, -17,-13,-98, -8,-15,-92, 3,-15,-84, 9,-14,-80],
-  fArmR: [-44,0,0, -69,0,0, -64,0,0, -54,0,0, -44,0,0, -36,0,0, -30,0,0, -28,0,0],
-  thighL: [-79.4,-7.5,19, -25.4,5.9,33.2, -14.7,8.9,54.3, -17.4,13.7,50, -23.1,16.1,47.6, -28.9,16.8,46.6, -33.7,16.7,46.1, -35.8,16.4,45.9],
-  shinL: [102.5,0,0, 108.1,0,0, 133.2,0,0, 124.6,0,0, 116.2,0,0, 110.7,0,0, 108,0,0, 107.3,0,0],
-  footL: [-27.6,-8.6,-12.3, 8.1,-19.7,-10.2, -29.2,-33.3,-24.3, -32.6,-24.2,-24.6, -26.4,-21.7,-20.9, -24.5,-20.4,-19.1, -25.3,-19.6,-18.5, -26.1,-19.2,-18.4],
-  thighR: [-59.7,-14.4,-44.5, -3.1,-37.5,-20.3, -51.1,-26.6,-35.5, -36.1,-31.1,-32.2, -20.1,-36.3,-24.5, -6.7,-39.4,-14.8, -0.6,-40.1,-8.4, 0,-40.1,-6.8],
-  shinR: [108.9,0,0, 56,0,0, 113.7,0,0, 95.8,0,0, 73.2,0,0, 51.8,0,0, 39.4,0,0, 36.6,0,0],
-  footR: [-58.2,13.3,16.1, 26.9,21.7,-7.9, -18.7,24.2,-3.2, -24,27.7,1.8, -6.4,27.3,-2.4, 14,23.8,-7, 23.4,21,-7.6, 25.1,20.1,-7.3],
-  chest: [25,1,1, 10,0,1, 30,-2,0, 31,-2,0, 28,-2,1, 24,-2,2, 20,-2,2, 18,-2,3],
-  neck: [-22,-1,-1, 7,2,-1, -7,5,0, -9,5,0, -8,4,-1, -5,4,-1, -3,3,-1, -2,3,-1],
-  handL: [-12,0,-3, -11,27,0, -4,39,-6, -4,25,-7, -4,25,-7, -4,26,-7, -4,27,-7, -4,27,-7],
-  handR: [-13,-1,5, -16,-30,-2, -14,-15,3, -10,3,-4, -11,2,-2, -12,-2,1, -13,-6,4, -14,-8,5],
-};
-const JUMP_AIR = { n: 8, loop: true, T: 2.5, stride: 0, st: null,
-  hp: [-29,911,-58, -26,911,-58, -22,911,-57, -19,911,-56, -19,911,-56, -23,911,-57, -27,911,-57, -30,911,-58],
-  toe: [0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0],
-  hips: [-15,-11,-8, -15,-13,-6, -15,-13,-3, -15,-12,0, -15,-10,0, -15,-8,-2, -15,-8,-5, -15,-9,-7],
-  torso: [18,-2,3, 18,-3,2, 18,-3,2, 18,-3,1, 18,-3,1, 18,-3,2, 18,-2,2, 18,-2,3],
-  head: [16,9,-7, 17,9,-8, 18,8,-9, 19,8,-10, 18,8,-9, 17,9,-8, 16,9,-7, 15,9,-7],
-  uArmL: [5,8,72, 4,8,72, 4,8,72, 4,6,71, 3,4,71, 4,3,71, 4,4,72, 5,6,72],
-  fArmL: [-28,0,0, -24,0,0, -20,0,0, -21,0,0, -24,0,0, -29,0,0, -32,0,0, -31,0,0],
-  uArmR: [9,-14,-80, 8,-13,-80, 7,-14,-80, 7,-16,-79, 7,-17,-78, 8,-18,-78, 9,-17,-78, 9,-15,-79],
-  fArmR: [-28,0,0, -30,0,0, -34,0,0, -38,0,0, -40,0,0, -38,0,0, -34,0,0, -30,0,0],
-  thighL: [-35.8,16.4,45.9, -33.7,21.1,42.6, -31.4,25.6,38.6, -30.3,27.8,36.1, -31.9,26.3,37.4, -34.7,21.9,41.1, -36.7,16.9,45, -37,14.5,47],
-  shinL: [107.3,0,0, 103,0,0, 98.5,0,0, 96.3,0,0, 98.5,0,0, 103.2,0,0, 107.6,0,0, 109.4,0,0],
-  footL: [-26.1,-19.2,-18.4, -24.5,-17.3,-17.8, -22.4,-16.6,-16.4, -21.1,-17.5,-14.9, -21.7,-19.2,-14.3, -23.5,-21.1,-14.7, -25.4,-22,-16.2, -26.5,-21.3,-17.8],
-  thighR: [0,-40.1,-6.8, -1.7,-39.4,-9.7, -8.3,-38.6,-16.5, -14.9,-37.1,-22.4, -17.7,-36.6,-24, -15.8,-38,-21, -10,-39.8,-15, -3.5,-40.6,-9],
-  shinR: [36.6,0,0, 35.6,0,0, 41.2,0,0, 48.7,0,0, 53.7,0,0, 53.8,0,0, 49.1,0,0, 42.3,0,0],
-  footR: [25.1,20.1,-7.3, 26.1,21,-8, 23.7,21.6,-8.1, 19.9,21.4,-7.2, 17,20.4,-6.1, 16.4,19.4,-5.4, 18.3,19,-5.5, 21.9,19.4,-6.4],
-  chest: [18,-2,3, 18,-3,2, 18,-3,2, 18,-3,1, 18,-3,1, 18,-3,2, 18,-2,2, 18,-2,3],
-  neck: [-2,3,-1, -2,3,-2, -2,3,-2, -2,2,-2, -2,3,-1, -2,3,-1, -2,3,-1, -2,3,-1],
-  handL: [-4,27,-7, -4,27,-7, -4,27,-7, -4,27,-7, -4,27,-7, -4,27,-7, -4,27,-7, -4,27,-7],
-  handR: [-14,-8,5, -14,-8,5, -14,-8,5, -14,-8,5, -14,-8,5, -14,-8,5, -14,-8,5, -14,-8,5],
-};
-const JUMP_LAND = { n: 10, loop: false, T: 0.95, stride: 0, st: null,
-  hp: [-29,961,-45, -14,553,-111, -12,469,-110, -10,534,-106, -9,639,-100, -8,746,-92, -7,834,-83, -7,891,-73, -7,910,-64, -7,912,-56],
-  toe: [-30,-26, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0],
-  hips: [-4,-13,-6, 6,-13,1, 15,-13,3, 18,-13,4, 17,-13,4, 15,-13,3, 11,-13,3, 7,-13,2, 3,-13,1, 0,-13,0],
-  torso: [14,-2,3, 16,1,1, 20,1,1, 24,1,1, 27,1,0, 27,1,1, 25,1,1, 22,1,1, 18,1,1, 13,0,1],
-  head: [23,9,-9, 21,7,-6, 5,8,-5, 2,8,-5, 4,8,-5, 8,8,-5, 14,8,-6, 20,8,-6, 22,9,-5, 19,10,-4],
-  uArmL: [1,9,71, -30,3,47, -47,0,31, -54,-10,22, -57,-16,18, -52,-18,17, -44,-19,17, -33,-19,17, -21,-18,17, -9,-18,17],
-  fArmL: [-32,0,0, -22,0,0, -24,0,0, -35,0,0, -47,0,0, -51,0,0, -50,0,0, -47,0,0, -43,0,0, -39,0,0],
-  uArmR: [6,-12,-75, -8,-15,-71, -24,-6,-61, -37,3,-47, -44,7,-38, -42,8,-34, -35,8,-32, -24,8,-30, -12,8,-29, 0,8,-28],
-  fArmR: [-40,0,0, -42,0,0, -44,0,0, -44,0,0, -44,0,0, -44,0,0, -44,0,0, -44,0,0, -44,0,0, -44,0,0],
-  thighL: [-35.6,26.7,30.6, -81.2,-8.2,18.8, -98.9,-14.2,16.3, -94.5,-10.3,16.9, -82.2,-4,17.7, -67.3,1.9,17.4, -51.4,7.2,16.2, -36.5,11.8,14.5, -29,14,14, -24.7,14.2,13.8],
-  shinL: [34.2,0,0, 103.9,0,0, 115.5,0,0, 106.8,0,0, 90.9,0,0, 71.6,0,0, 51,0,0, 32,0,0, 26.2,0,0, 26.1,0,0],
-  footL: [29.7,-28.4,12.7, -27.8,-8.6,-12.6, -28.8,-7.6,-18.9, -28,-6.8,-18.4, -24.8,-6.9,-15.6, -19.1,-7.4,-13.2, -11.7,-8.2,-11.3, -4.1,-9.6,-9.8, -2.3,-10.9,-8.6, -3,-10.9,-8],
-  thighR: [-5.4,-43.9,-15.4, -60.2,-13.1,-43.5, -67.6,-1.2,-32, -67.9,-5.2,-31.5, -61.6,-12.2,-30.6, -51.1,-19.8,-28.9, -38.2,-27.4,-26.1, -24.7,-34.9,-22.4, -17.5,-40.4,-21.9, -14.4,-43.6,-23.5],
-  shinR: [27.8,0,0, 110.5,0,0, 122.9,0,0, 113.4,0,0, 96.2,0,0, 75.9,0,0, 54.7,0,0, 34.9,0,0, 27,0,0, 25.8,0,0],
-  footR: [7.1,19.9,4.4, -59,11.9,16.2, -64.5,-2.5,17.9, -59.3,-1.6,16, -51,-0.1,13.5, -41.3,2.2,12.1, -31.2,5.1,11.6, -22,8.8,11.8, -18.7,13,12.6, -18.7,16.3,13.5],
-  chest: [14,-2,3, 16,1,1, 20,1,1, 24,1,1, 27,1,0, 27,1,1, 25,1,1, 22,1,1, 18,1,1, 13,0,1],
-  neck: [2,3,-1, -13,-1,-1, -17,-1,-1, -22,-1,-1, -24,-1,-1, -24,-1,-1, -22,-1,-1, -19,-1,-1, -15,-1,-1, -10,-1,-2],
-  handL: [-4,27,-7, -4,13,-8, -6,10,-7, -9,11,-5, -11,6,-3, -12,3,-2, -12,3,-2, -12,2,-2, -12,2,-3, -12,1,-3],
-  handR: [-14,-8,5, -14,-4,5, -13,-1,5, -12,-4,2, -12,-10,0, -12,-11,-1, -12,-11,-1, -12,-9,0, -12,-7,1, -13,-5,3],
-};
-const CLIPS = [IDLE, WALK, JOG, RUN, JUMP_UP, JUMP_AIR, JUMP_LAND];
-{ // tables -> quaternions (signs kept continuous along each bone's track), metres, radians
+const CLIPS = [IDLE, WALK, JOG, RUN];
+{ // tables -> quaternions (signs kept continuous along each bone's track), metres
   const e = new THREE.Euler(), k = new Q(), D = PI / 180, NB = POSE_BONES.length;
   for (const c of CLIPS) {
     c.q = new Float32Array(c.n * NB * 4);
@@ -648,14 +588,14 @@ const CLIPS = [IDLE, WALK, JOG, RUN, JUMP_UP, JUMP_AIR, JUMP_LAND];
         c.q.set([px = k.x, py = k.y, pz = k.z, pw = k.w], (i * NB + b) * 4);
       }
     });
-    c.p = Float32Array.from(c.hp, x => x / 1000); c.t = Float32Array.from(c.toe, x => x * D);
+    c.p = Float32Array.from(c.hp, x => x / 1000);
   }
 }
-// A clip at u (0..1 through it; loops wrap, the others hold their ends): Catmull-Rom through the keys.
+// A clip at u (0..1 through it, round and round): Catmull-Rom through the keys.
 function sampleClip(c, u, P) {
-  const n = c.n, NB = POSE_BONES.length, q = c.q, hp = c.p;
-  const f = c.loop ? (u - Math.floor(u)) * n : clamp(u, 0, 1) * (n - 1), i1 = Math.min(Math.floor(f), c.loop ? n - 1 : n - 2), t = f - i1, t2 = t * t, t3 = t2 * t;
-  const ix = j => c.loop ? ((j % n) + n) % n : clamp(j, 0, n - 1), i0 = ix(i1 - 1), i2 = ix(i1 + 1), i3 = ix(i1 + 2);
+  const n = c.n, NB = POSE_BONES.length, q = c.q ?? c.make(), hp = c.p;
+  const f = (u - Math.floor(u)) * n, i1 = Math.min(Math.floor(f), n - 1), t = f - i1, t2 = t * t, t3 = t2 * t;
+  const i0 = (i1 + n - 1) % n, i2 = (i1 + 1) % n, i3 = (i1 + 2) % n;
   const w0 = -0.5 * t3 + t2 - 0.5 * t, w1 = 1.5 * t3 - 2.5 * t2 + 1, w2 = -1.5 * t3 + 2 * t2 + 0.5 * t, w3 = 0.5 * t3 - 0.5 * t2;
   for (let b = 0; b < NB; b++) {
     const a = (i0 * NB + b) * 4, o = (i1 * NB + b) * 4, d = (i2 * NB + b) * 4, g = (i3 * NB + b) * 4;
@@ -664,7 +604,6 @@ function sampleClip(c, u, P) {
     P.q[b].set(q[a] * s0 + q[o] * w1 + q[d] * s2 + q[g] * s3, q[a + 1] * s0 + q[o + 1] * w1 + q[d + 1] * s2 + q[g + 1] * s3, q[a + 2] * s0 + q[o + 2] * w1 + q[d + 2] * s2 + q[g + 2] * s3, q[a + 3] * s0 + q[o + 3] * w1 + q[d + 3] * s2 + q[g + 3] * s3).normalize();
   }
   P.hp.set(hp[i0 * 3] * w0 + hp[i1 * 3] * w1 + hp[i2 * 3] * w2 + hp[i3 * 3] * w3, hp[i0 * 3 + 1] * w0 + hp[i1 * 3 + 1] * w1 + hp[i2 * 3 + 1] * w2 + hp[i3 * 3 + 1] * w3, hp[i0 * 3 + 2] * w0 + hp[i1 * 3 + 2] * w1 + hp[i2 * 3 + 2] * w2 + hp[i3 * 3 + 2] * w3);
-  P.x[0] = c.t[i1 * 2] + (c.t[i2 * 2] - c.t[i1 * 2]) * t; P.x[1] = c.t[i1 * 2 + 1] + (c.t[i2 * 2 + 1] - c.t[i1 * 2 + 1]) * t;
   return P;
 }
 
@@ -708,45 +647,54 @@ function sampleClip(c, u, P) {
 // At the default speed the arms and trunk are the relaxed Walk's (in step: both loops start at the left foot's
 // strike), giving way to the Run's driving arms with speed.
 const CADENCE = [[2.6, 1.4], [4.8, 1.5], [9.75, 1.667], [16, 1.833], [28.5, 2.5]]; // strides per second (x120 = steps per minute); past 16 m/s: the speed dial turned up
-const WALK_AT = 2.0, JOG_AT = 2.6, LOOPS = [IDLE, WALK, JOG, RUN];
+const WALK_AT = 2.0, JOG_AT = 2.6, HIS_MOVES = { loops: [IDLE, WALK, JOG, RUN], from: [WALK_AT, WALK_AT, JOG_AT], cadence: CADENCE };
+// Who is being posed, set at the top of each update: where the shoulders and hips are (student.js: HIS, HERS) and which clips play: the ones above, or for a
+// girl her own (her-moves.js), which have a fifth: her Run is the easy one of the default pace, whole at 4.8 m/s, and gives way to the Sprint from 5.5 to 8.5.
+let BODY = HIS, MOVES = HIS_MOVES, HER_MOVES = null;
+const fists = (B, f) => { B.handL.scale.set(lerp(1, BODY.fist[0], f), lerp(1, BODY.fist[1], f), 1); B.handR.scale.copy(B.handL.scale); }, loose = (st, speed) => st.build === HIS ? 0 : 0.85 * smooth(1.9, 3.4, speed); // hands closed round a grip (1), or loosely as she runs
+const wear = st => { BODY = st.build; (HER_MOVES ??= herMoves(ik2)).more(); MOVES = st.her ? HER_MOVES : HIS_MOVES; };
+const near = (was = 0, to, by) => clamp(to, was - by, was + by);
 function gaitOf(sp, G, dt = -1) {
-  const w = G.w ?? (G.w = [0, 0, 0, 0]);
-  const bl = G.bl = dt >= 0 && G.bl !== undefined ? damp(G.bl, sp, 6, dt) : sp; // the speed the mix is for: it follows the real one with a lag
-  w[0] = w[1] = w[2] = w[3] = 0;
-  const run = bl <= WALK_AT ? 0 : smooth(WALK_AT, JOG_AT, bl), walk = bl <= WALK_AT ? smooth(0, WALK_AT, bl) : 1 - run;
+  const w = G.w ?? (G.w = [0, 0, 0, 0, 0]), { loops: { 1: WALK, 2: JOG, 3: RUN, 4: SPRINT }, from: { 0: WALKS, 1: WALK_AT, 2: JOG_AT }, cadence: CADENCE } = MOVES, d = SPRINT && dt >= 0 ? dt : 9;
+  const bl = G.bl = !SPRINT && dt >= 0 && G.bl !== undefined ? damp(G.bl, sp, 6, dt) : sp; // the speed the mix is for: it follows the real one with a lag
+  const go = G.go = near(G.go, smooth(SPRINT ? 0.02 : 0, WALKS, bl), 12 * d), run = G.run = near(G.run, SPRINT ? G.on = bl > JOG_AT - 0.1 ? 1 : bl < WALK_AT + 0.1 ? 0 : G.on ?? 0 : smooth(WALK_AT, JOG_AT, bl), 5 * d), walk = (1 - run) * go; // (hers: she either walks or runs, and takes a few frames to go from one to the other, or from standing: arms and legs would snap)
   let i = 0; while (i < CADENCE.length - 2 && bl > CADENCE[i + 1][0]) i++;
   const cad = lerp(CADENCE[i][1], CADENCE[i + 1][1], clamp((bl - CADENCE[i][0]) / (CADENCE[i + 1][0] - CADENCE[i][0]), 0, 1));
   const rs = Math.max(bl, JOG_AT) / cad, mv = walk + run;            // the running stride at this speed
-  const h = clamp((rs - JOG.stride) / (RUN.stride - JOG.stride), 0, 1); // up to the Run's own stride (3.31 m, at 5.3 m/s): the mix of Jog and Run that has that stride
-  w[0] = 1 - walk - run; w[1] = walk; w[2] = run * (1 - h); w[3] = run * h;
+  const h = G.h = near(G.h, clamp((rs - JOG.stride) / (RUN.stride - JOG.stride), 0, 1), 12 * d); // up to the Run's own stride (3.31 m, at 5.3 m/s): the mix of Jog and Run that has that stride
+  w[0] = 1 - walk - run; w[1] = walk; w[2] = run * (1 - h); w[4] = SPRINT ? run * h * (G.far = near(G.far, smooth(5.5, 8.5, bl), 12 * d)) : 0; w[3] = run * h - w[4];
   const stride = mv > 0 ? (walk * WALK.stride + run * rs) / mv : WALK.stride;
-  const s = RUN.st[1], k = Math.min(1, RUN.stride / rs);              // past it: stance as a share of the clip's own (a sprint: shorter, the flight longer)
-  G.sp = sp; G.cyc = sp > 0.02 ? Math.min(sp / stride, Math.max(2.1, cad)) : 0; G.stride = stride; G.mv = smooth(0.15, 1.0, sp);
-  G.k = mv > 0 ? (walk + run * k) / mv : 1; G.relax = 1 - smooth(JOG_AT, 6.5, bl); G.beta = lerp(WALK.st[1], s * k, mv > 0 ? run / mv : 0);
+  const k = Math.min(1, RUN.stride / rs);                            // past it: stance as a share of the clip's own (a sprint: shorter, the flight longer)
+  G.cyc = sp > 0.02 ? Math.min(sp / stride, Math.max(2.1, cad)) : 0;
+  G.k = mv > 0 ? (walk + run * k) / mv : 1; G.relax = 1 - smooth(JOG_AT, 6.5, bl);
   return G;
 }
 // advance the clip phase: stance parts (the first RUN.st[1] after each strike, at 0 and 0.5) take k of their share of the cycle
 function stepPhase(Lg, dt) {
-  const G = Lg.G, s = RUN.st[1], u = Lg.ph, st = u < s || (u >= 0.5 && u < 0.5 + s);
-  Lg.ph = (u + G.cyc * dt * (st ? 1 / G.k : (0.5 - s) / (0.5 - s * G.k))) % 1;
+  const G = Lg.G, s = MOVES.loops[3].st[1], u = Lg.ph, go = G.cyc * dt;
+  if (MOVES === HIS_MOVES) { const st = u < s || (u >= 0.5 && u < 0.5 + s); Lg.ph = (u + go * (st ? 1 / G.k : (0.5 - s) / (0.5 - s * G.k))) % 1; return; }
+  const d = s * G.k, h = u % 0.5, T = (u - h + (h < s ? h * G.k : d + (h - s) * (0.5 - d) / (0.5 - s)) + go) % 1, q = T % 0.5; // (hers: to even time and back, so that a frame in which a foot lands or leaves plays each part at its own rate: a sprint would jerk)
+  Lg.ph = T - q + (q < d ? q / G.k : s + (q - d) * (0.5 - s) / (0.5 - d));
 }
-const makeLegs = () => ({ ph: 0, live: false, drop: 0, G: gaitOf(0, {}), feet: [0, 1].map(() => ({ w: v(), off: 0, a: v(), q: new Q(), lock: false, lw: v(), dl: v() })) });
 
 // Standing, walking, running, sprinting: the clips mixed for this speed, at this phase (0..1). t: seconds, for the idle.
 const _mixP = newPose(), _relP = newPose(), _G = {};
+const SPLAY = [1, -1].map(s => new Q().setFromAxisAngle(v(0, 0, 1), s * 0.023)); // a girl in trousers and sneakers: they are wider than stockings and slim shoes, so her legs are that much further apart
 const RELAX = [[UA, 0.8], [FA, 0.8], [UA + 2, 0.8], [FA + 2, 0.8], [HAND, 0.8], [HAND + 1, 0.8], [SPN, 0.5], [CHS, 0.5], [NECK, 0.5], [HEAD, 0.5]];
 function clipLoco(P, ph, sp, t, G = null) {
   if (!G) G = gaitOf(sp, _G);
   const w = G.w, u = ph - Math.floor(ph);
-  let acc = 0, walked = false;
-  for (let j = 0; j < 4; j++) {
+  // (her jog keeps a foot down longer than her run: mixed, both are played so that it lands and leaves together, or the planted foot would sink and slide)
+  const J = MOVES.loops[2], R = MOVES.loops[3], a = w[2] * J.stride, b = w[3] * R.stride, down = MOVES !== HIS_MOVES && a * b > 0 ? (a * J.st[1] + b * R.st[1]) / (a + b) : 0, half = u % 0.5;
+  let acc = 0;
+  for (let j = 0; j < 5; j++) {
     if (w[j] <= 0) continue;
     const dst = acc > 0 ? _mixP : P;
-    sampleClip(LOOPS[j], j ? u : t / IDLE.T, dst);
-    if (!j) dst.x[0] = dst.x[1] = 0;
+    const C = MOVES.loops[j]; sampleClip(C, !j ? t / C.T : down && j > 1 ? u - half + (half < down ? half * C.st[1] / down : 0.5 - (0.5 - half) * (0.5 - C.st[1]) / (0.5 - down)) : u, dst);
     if (acc > 0) blendPose(P, P, _mixP, w[j] / (acc + w[j]));
-    acc += w[j]; walked ||= j === 1;
+    acc += w[j];
   }
+  if (MOVES !== HIS_MOVES) { if (BODY === HIS) for (const k of [0, 1]) P.q[th(k)].premultiply(SPLAY[k]); return P; } // (what follows eases his; hers are made that way)
   const rl = G.relax * (w[2] + w[3]);                                // the running gait at an easy pace: the Walk's loose arms and upright trunk
   if (rl > 0.01) { sampleClip(WALK, u, _relP); for (const [b, k] of RELAX) P.q[b].slerp(_relP.q[b], rl * k); }
   // the default pace (4.8 m/s) as an easy, contained jog: arms carried close with a small swing, knees that lift and
@@ -766,9 +714,10 @@ const _xAxis = new V3(1, 0, 0), _calmArm = [new Q().setFromEuler(new THREE.Euler
 
 // Standing, walking, running: real clips (above), mixed by speed. ph is the step clock in radians (one stride per 2 pi):
 // the avatar advances it by the ground covered (strideClock), so the feet keep their places.
-function poseLoco(P, ph, sp, t) { return clipLoco(P, ph / (2 * PI), sp, t); }
+function poseLoco(P, ph, sp, t, G) { return clipLoco(P, ph / (2 * PI), sp, t, MOVES !== HIS_MOVES && G); } // G: her step clock's own mix (strideClock)
 // the step clock: one stride per 2 pi, advanced at speed / stride (stance and flight each at their own rate)
 function strideClock(Lg, sp, dt, back = false) {
+  if (MOVES !== HIS_MOVES && Lg.G.w[0] > 0.9 && sp > Lg.G.bl) Lg.ph = 0.75; // she stands on her right leg: whenever she sets off, the left foot steps first, from where it is
   gaitOf(sp, Lg.G, dt);
   if (back) Lg.ph = ((Lg.ph - Lg.G.cyc * dt) % 1 + 1) % 1; else stepPhase(Lg, dt);
   return Lg.ph * 2 * PI;
@@ -847,11 +796,11 @@ function poseClimb(P, t, edge, climb) {
 const _rest = newPose(), _tuck = newPose(), _crouch = newPose();
 
 // Everything on foot: picks and mixes the poses above for the mover's state (kit.js fx).
-function poseFoot(P, { fm, F, ph, sp, t, vy, edge }) {
+function poseFoot(P, { fm, F, ph, sp, t, vy, edge, G }) {
   if (fm === 'roll') return poseRoll(P, F.roll ?? 0);
   if (fm === 'climb') return poseClimb(P, t, edge, F.climb ?? 0);
   if (fm === 'air') return poseAir(P, vy, t);
-  poseLoco(P, ph, sp, t);
+  poseLoco(P, ph, sp, t, G);
   if (F.land > 0.02) { // a squash on landing; a heavy one (a big fall) goes down on one knee and a hand
     const L = F.land, heavy = L > 0.55;
     poseCrouch(_crouch, Math.min(1, L * (heavy ? 1.1 : 0.7)));
@@ -867,27 +816,25 @@ function shoulderOf(P, k, out) {
   _qt.copy(P.q[HIPS]).multiply(P.q[SPN]);
   out.set(0, SPINE, 0).applyQuaternion(P.q[HIPS]).add(P.hp).add(_j.set(0, CHEST, 0).applyQuaternion(_qt));
   _qt.multiply(P.q[CHS]);
-  return out.add(_j.set(k ? -SHOULDER[0] : SHOULDER[0], SHOULDER[1], 0).applyQuaternion(_qt));
+  return out.add(_j.set(k ? -BODY.shoulder[0] : BODY.shoulder[0], BODY.shoulder[1], 0).applyQuaternion(_qt));
 }
 function armIK(P, k, target, pole) {
   shoulderOf(P, k, _sh);
   ik2(_sh, target, pole, ARM[0], ARM[1], _qt, P.q[ua(k)], P.q[fa(k)], -1);
 }
-function armsIK(P, tL, tR, poleL, poleR) { armIK(P, 0, tL, poleL); armIK(P, 1, tR, poleR); }
 
 // On the scooter, or beside it with the hands on its bar: pelvis, trunk and head as asked, then each leg to its foot and each
 // arm to its grip (IK). S is all in the rider's root space: `hip` (the pelvis), its pitch, yaw and roll; `bend`, `turn` and `tip` of
 // the trunk over it; `look` and `level` of the head; per side the ankle and the wrist (p), how they are turned (q), where the knee points.
 const RIDER = { hip: v(), pitch: 0, yaw: 0, roll: 0, bend: 0, turn: 0, tip: 0, look: 0, level: 0, foot: [0, 1].map(() => ({ p: v(), q: new Q(), knee: v() })), hand: [0, 1].map(() => ({ p: v(), q: new Q() })) };
 const _gs = v(), _gw = v(), REACH = (LEG[0] + LEG[1]) * 0.985, STRETCH = (ARM[0] + ARM[1]) * 0.99;
-const FIST = v(1.9, 0.68, 1); // a hand is flat, its fingers straight: closed round a grip it is this much thicker and shorter
-const PALM = v(0, 0.848, 0.5299), FINGERS = v(0, -0.5299, 0.848), HAND_AT = PALM.clone().multiplyScalar(0.0133 * FIST.x).addScaledVector(FINGERS, -0.048); // on a grip: out of the back of the hand, along it; the wrist from the grip's middle
+const PALM = v(0, 0.848, 0.5299), FINGERS = v(0, -0.5299, 0.848), HAND_AT = PALM.clone().multiplyScalar(0.0133 * HIS.fist[0]).addScaledVector(FINGERS, -0.048); // on a grip: out of the back of the hand, along it; the wrist from the grip's middle
 const HAND_Q = [1, -1].map(s => new Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(PALM.clone().multiplyScalar(s), FINGERS.clone().negate(), v(-s, 0, 0))));
 function poseRide(P, S) {
   const Qh = qe(P.q[HIPS], S.pitch, S.yaw, S.roll, 'YXZ'); P.hp.copy(S.hip);
   let low = 0; // the pelvis comes down until both legs reach: a foot never leaves its place
   for (let k = 0; k < 2; k++) {
-    const j = _j.set(k ? -0.095 : 0.095, -0.05, 0).applyQuaternion(Qh).add(P.hp), f = S.foot[k].p, h2 = (j.x - f.x) ** 2 + (j.z - f.z) ** 2;
+    const j = _j.set(k ? -BODY.hip : BODY.hip, -0.05, 0).applyQuaternion(Qh).add(P.hp), f = S.foot[k].p, h2 = (j.x - f.x) ** 2 + (j.z - f.z) ** 2;
     low = Math.max(low, j.y - f.y - Math.sqrt(Math.max(0.05, REACH * REACH - h2)));
   }
   P.hp.y -= low;
@@ -900,7 +847,7 @@ function poseRide(P, S) {
   qe(P.q[NECK], up * 0.4, yaw * 0.4, S.level * 0.4); qe(P.q[HEAD], up * 0.6, yaw * 0.6, S.level * 0.6);
   for (let k = 0; k < 2; k++) {
     const F = S.foot[k], H = S.hand[k];
-    ik2(_j.set(k ? -0.095 : 0.095, -0.05, 0).applyQuaternion(Qh).add(P.hp), F.p, F.knee, LEG[0], LEG[1], Qh, P.q[th(k)], P.q[sh(k)], 1, _wl);
+    ik2(_j.set(k ? -BODY.hip : BODY.hip, -0.05, 0).applyQuaternion(Qh).add(P.hp), F.p, F.knee, LEG[0], LEG[1], Qh, P.q[th(k)], P.q[sh(k)], 1, _wl);
     P.q[ft(k)].copy(_wl).invert().multiply(F.q);
     shoulderOf(P, k, _sh); ik2(_sh, H.p, k ? POLE_EL_R : POLE_EL_L, ARM[0], ARM[1], _qt, P.q[ua(k)], P.q[fa(k)], -1, _wl);
     P.q[hand(k)].copy(_wl).invert().multiply(H.q);

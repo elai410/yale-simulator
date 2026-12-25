@@ -1,7 +1,8 @@
 # Buildings, names and streets for the browser.   python tools/pack_city.py
 #   data/pack/city.tpk.gz    the measured building shapes (tools/build_city.py), heights relative to the game's zero
-#   data/pack/world.json.gz  what each building is, streets with lanes, crosswalks, lawns, courts, woods, map origin
+#   data/pack/world.json.gz  what each building is (as: a strip along another one, by its number in this list), streets with lanes, crosswalks, lawns, courts, woods, map origin
 import glob, json, math, pickle, re, time
+from collections import Counter, defaultdict
 import numpy as np
 import shapely
 import osm
@@ -51,25 +52,51 @@ def seated(x, z, ax, az, l, w, y0, shp, cells, K):  # the part of a box that a r
     return (x + ax * l * s - az * w * t, z + az * l * s + ax * w * t, l1, w1) if min(l1, w1) > .22 else None
 
 
+# Whose each roof face of a model is. What no mapped outline covers is mostly the edge of a building beside it, drawn a little larger by one of the two surveys: such a strip is a part of
+# that building, not a house of its own. -> a name for every face, {name of a strip: the mapped building it runs along}.   E: every side of a face -> the face, P: the points (1 / XY m)
+def whose(name, cells, K, P, E):
+    who = [w or name for *_, w in cells]; left = {i for i, w in enumerate(who) if w == name}; up = {i: i for i in left}
+    if not left or len(left) == len(cells): return who, {}
+    def root(i):
+        while up[i] != i: i = up[i]
+        return i
+    for (p, q), i in E.items():
+        if i in left and E.get((q, p)) in left: up[root(i)] = root(E[q, p])
+    if name in HANDS: up = dict.fromkeys(left, min(left))  # (a landmark speaks of all its pieces at once)
+    size, rim = Counter(), defaultdict(Counter)
+    for i, (rs, *_) in enumerate(cells): r = K[rs[0]]; size[root(i) if i in left else who[i]] += abs(np.sum(r[:, 0] * np.roll(r[:, 2], -1) - np.roll(r[:, 0], -1) * r[:, 2])) / 2
+    for (p, q), i in E.items():
+        if i in left and E.get((q, p)) not in left: j = E.get((q, p)); rim[root(i)][None if j is None else who[j]] += math.hypot(*(P[p] - P[q])) / XY
+    groups = defaultdict(list)
+    for r, sides in rim.items():
+        round_ = sum(sides.values()); sides.pop(None, None); to = max(sides, key=sides.get, default=None); wide = 2 * size[r] / round_
+        groups[to if to and (wide < 2 or wide < 4.5 and sides[to] > .3 * round_ and size[r] < .5 * size[to]) else None].append(r)
+    along = {}
+    for n, (to, rs) in enumerate(sorted(groups.items(), key=lambda g: -sum(size[r] for r in g[1]))):
+        for i in left:
+            if root(i) in rs: who[i] = f'{name}-{n + 1}' if n else name
+        if to: along[f'{name}-{n + 1}' if n else name] = to
+    return who, along
+
+
 def city(BLD):
     C = pickle.load(open(f'{RAW}/city.pkl', 'rb')); obs = {i: (t, g) for i, t, g in osm.buildings()}
     campus = [g for _, g in osm.areas(lambda t: t.get('amenity') == 'university' or 'Yale' in t.get('operator', '') and 'building' not in t)]
-    near = shapely.STRtree(campus); index, seen = {}, []; cx0, cz0 = CORE['x0'], CORE['z0']
+    near = shapely.STRtree(campus); index, strips = {}, {}; cx0, cz0 = CORE['x0'], CORE['z0']
     C.sort(key=lambda b: (lambda q: (q[0] // 250, (q[1] // 250) * (1 - 2 * (int(q[0] // 250) & 1)), q[0] // 40, q[1]))(b['corners'][:, [0, 2]].mean(0)))   # neighbours together: smaller steps, and the browser fills one chunk after another
     M = {k: [] for k in 'mp mc px pz ph cy own rn rl ri fo fk fx fz fa fl fw f0 f1 fr'.split()}; prev = np.zeros(2, int); pf = np.zeros(2, int); po = 0; pfo = 0
     for m, b in enumerate(C):
         K, cells = b['corners'], b['cells']
         if not cells: continue
-        # one building entry for each (mapped building, or this model where nothing is mapped)
-        own = []
-        for rs, nn, who in cells:
-            key = who or f'm{b["f"]}'
+        # points (x, z), each with its heights; corners renumbered point by point
+        P, inv = np.unique(np.round(K[:, [0, 2]] * XY).astype(int), axis=0, return_inverse=True); inv = inv.ravel(); order = np.lexsort((K[:, 1], inv)); H = np.round((K[:, 1] - ZERO) * YU).astype(int)
+        E = {(inv[r[i - 1]], inv[r[i]]): n for n, (rs, *_) in enumerate(cells) for r in rs for i in range(len(r))}
+        # one building entry for each (mapped building, or what of this model is not mapped)
+        own = []; names, along = whose(f'm{b["f"]}', cells, K, P, E); strips.update(along)
+        for (rs, nn, _), key in zip(cells, names):
             if key not in index: index[key] = len(BLD); BLD.append({'id': key, 'a': 0, 's': 0, 'top': -9, 'pts': [], 'ev': []})
             e = BLD[index[key]]; own.append(index[key]); r = K[rs[0]]; ar = abs(np.sum(r[:, 0] * np.roll(r[:, 2], -1) - np.roll(r[:, 0], -1) * r[:, 2])) / 2
             e['a'] += ar; e['s'] += ar * (abs(nn[1]) < .96); e['top'] = max(e['top'], float(np.median(r[:, 1]))); e['pts'].append(r[:, [0, 2]])
-        # points (x, z), each with its heights; corners renumbered point by point
-        P, inv = np.unique(np.round(K[:, [0, 2]] * XY).astype(int), axis=0, return_inverse=True); inv = inv.ravel(); order = np.lexsort((K[:, 1], inv)); H = np.round((K[:, 1] - ZERO) * YU).astype(int)
-        E = {(inv[r[i - 1]], inv[r[i]]) for rs, *_ in cells for r in rs for i in range(len(r))}
         for (rs, *_), o in zip(cells, own):  # outside walls: how high they stand, by length
             for r in rs:
                 for i in range(len(r)):
@@ -115,6 +142,9 @@ def city(BLD):
         if lv and int(lv[0]): e['l'] = int(lv[0])
         if s > .45: e['p'] = 1  # pitched roof
         if 'school' in (t.get('building'), t.get('amenity')) or re.search(r'School|Academy', t.get('name', '')): e['c'] = 1  # a school
+    for s, to in strips.items():
+        e, b = BLD[index[s]], BLD[index[to]]; e['as'] = index[to]; up = e['g'] - b['g']
+        if abs(up) < 1.5: e.update(g=b['g'], h=round(e['h'] + up, 1), e=round(e['e'] + up, 1))  # (the floors run on round the corner)
     ty = dict(mp='u16', mc='u16', px='i32', pz='i32', ph='u8', cy='i16', own='i16', rn='u8', rl='u16', ri='u16', fo='i16', fk='u8', fx='i32', fz='i32', fa='u8', fl='u8', fw='u8', f0='i16', f1='i16', fr='u8')
     # corner numbers count up almost in order: store each as its distance from the highest number seen so far
     ri, out, at = M['ri'], [], 0; rl = iter(M['rl']); rn = iter(M['rn'])
@@ -125,7 +155,7 @@ def city(BLD):
                 for _ in range(next(rl)): v = ri[at]; at += 1; out.append(v - hi); hi = max(hi, v + 1)
     M['ri'] = out; ty['ri'] = 'i16'
     write('city.tpk.gz', tpk({'xy': XY, 'yu': YU, 'fu': 20}, [(k, M[k], ty[k]) for k in M]))
-    print(f"{len(M['mp'])} models, {len(BLD)} buildings, {len(M['px'])} points, {len(M['cy'])} corners, {len(M['own'])} roof faces, {len(M['fk'])} dormers and chimneys ({LOST[1]} of {LOST[0]} left out, {LOST[2]} trimmed); kinds", dict(zip(*np.unique([e['k'] for e in BLD], return_counts=True))))
+    print(f"{len(M['mp'])} models, {len(BLD)} buildings ({len(strips)} are strips along another), {len(M['px'])} points, {len(M['cy'])} corners, {len(M['own'])} roof faces, {len(M['fk'])} dormers and chimneys ({LOST[1]} of {LOST[0]} left out, {LOST[2]} trimmed); kinds", dict(zip(*np.unique([e['k'] for e in BLD], return_counts=True))))
 
 
 def streets():

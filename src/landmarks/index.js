@@ -1,11 +1,14 @@
 // Every hand-made landmark. A module exports:
 //   name        for messages
 //   replaces    OSM ids of measured buildings it draws itself: ['w114134159']
+//   gone        those of them that never were buildings (a lorry the laser saw): their outlines are left out too
 //   cuts        rings of world [x, z] whose measured roofs (and the walls under them) it takes the place of
 //   styles      what measured buildings near it are made of: { w139753873: ['brownstone', { wall: '#8f6a55' }] } (yale-styles.js)
 //   build(k)    makes it, with the kit in ../landmark-kit.js. harkness.js is the example; tools/plan.py measures, tools/shoot.mjs shows it
 //   measured    true: build() reads the surveyed outlines (k.find)
 // The city's threads share them out (src/city-build.js), so none may count on another having been built before it.
+import * as aacc from './aacc.js';
+import * as afamHouse from './afam-house.js';
 import * as artGallery from './art-gallery.js';
 import * as battell from './battell.js';
 import * as beinecke from './beinecke.js';
@@ -52,14 +55,18 @@ import * as humanities from './humanities.js';
 import * as ingalls from './ingalls.js';
 import * as kline from './kline.js';
 import * as kroon from './kroon.js';
+import * as laCasa from './la-casa.js';
 import * as laboratories from './laboratories.js';
 import * as lanmanWright from './lanman-wright.js';
 import * as lawSchool from './law-school.js';
 import * as linslyChittenden from './linsly-chittenden.js';
+import * as louisLunch from './louis-lunch.js';
 import * as marshHall from './marsh-hall.js';
 import * as medical from './medical.js';
 import * as morseStiles from './morse-stiles.js';
+import * as motw from './motw.js';
 import * as murrayFranklin from './murray-franklin.js';
+import * as nacc from './nacc.js';
 import * as oldCampus from './old-campus.js';
 import * as oldCampusStatues from './old-campus-statues.js';
 import * as osborn from './osborn.js';
@@ -91,13 +98,13 @@ import * as woodbridge from './woodbridge.js';
 import * as yorkTowers from './york-towers.js';
 
 export const LANDMARKS = [
-  artGallery, battell, beinecke, berkeleyWlh, bicentennial, bingham, branfordSaybrook, bridges, britishArt, broadway,
-  cemetery, chapelSquare, chapelYork, christChurch, churchStreet, cityHall, civic, connecticut, countyCourthouse, crossCampus,
-  davenportPierson, divinity, downtown, durfeeWelch, dwight, elmStreet, engineering, evansHall, farnamLawrance, federalCourthouse,
-  federalPlaza, gardenSculptures, green, greenChurches, greenFence, greenHall, hallOfRecords, harkness, hillhouse, hillhouseEast, hospital,
-  houses, humanities, ingalls, kline, kroon, laboratories, lanmanWright, lawSchool, linslyChittenden, marshHall,
-  medical, morseStiles, murrayFranklin, oldCampus, oldCampusStatues, osborn, payneWhitney, peabody, phelps, powerPlant,
-  publicLibrary, rudolph, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys, stations, sterling,
-  streetHall, tombs, trinityGreen, trumbullJeHopper, trustTower, unitedChurch, universityTheatre, vanderbilt, weirHall, wolfsHead,
-  woodbridge, yorkTowers,
+  aacc, afamHouse, artGallery, battell, beinecke, berkeleyWlh, bicentennial, bingham, branfordSaybrook, bridges, britishArt,
+  broadway, cemetery, chapelSquare, chapelYork, christChurch, churchStreet, cityHall, civic, connecticut, countyCourthouse,
+  crossCampus, davenportPierson, divinity, downtown, durfeeWelch, dwight, elmStreet, engineering, evansHall, farnamLawrance,
+  federalCourthouse, federalPlaza, gardenSculptures, green, greenChurches, greenFence, greenHall, hallOfRecords, harkness, hillhouse,
+  hillhouseEast, hospital, houses, humanities, ingalls, kline, kroon, laCasa, laboratories, lanmanWright, lawSchool,
+  linslyChittenden, louisLunch, marshHall, medical, morseStiles, motw, murrayFranklin, nacc, oldCampus, oldCampusStatues, osborn,
+  payneWhitney, peabody, phelps, powerPlant, publicLibrary, rudolph, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys,
+  stations, sterling, streetHall, tombs, trinityGreen, trumbullJeHopper, trustTower, unitedChurch, universityTheatre, vanderbilt,
+  weirHall, wolfsHead, woodbridge, yorkTowers,
 ];

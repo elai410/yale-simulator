@@ -185,8 +185,9 @@ void main(){
 const NEAR = 320, NEAR_FADE = 60, WIDE_TAN = 0.77;
 export const uClock = { value: new THREE.Vector2(0.3, 0.5) }; // hour and minute hand, in turns (yale.js)
 const uNearPart = { value: new THREE.Vector2(NEAR - NEAR_FADE, NEAR) }, uStyles = { value: styleTex };
-const make = (defines = {}) => new THREE.ShaderMaterial({ defines, uniforms: { ...U, uStyles, uNearPart, uClock }, vertexShader: VS, fragmentShader: FS });
+const make = (defines = {}, own = {}) => new THREE.ShaderMaterial({ defines, uniforms: { ...U, uStyles, uNearPart, uClock, ...own }, vertexShader: VS, fragmentShader: FS });
 export const cityMat = make({ WALLS: 1 }), partMat = make({ NEAR_PART: 1 }), partWallMat = make({ NEAR_PART: 1, WALLS: 1 }); // the last: near-only parts with windowed walls (city-mesh.js leaves none there; the landmark lab may)
+export const uPicture = { value: new THREE.Vector2(50, 65) }, pictureMat = make({ NEAR_PART: 1 }, { uNearPart: uPicture }); // the murals in full (murals.js): small parts with a shorter reach. The same shader as partMat, so nothing new to compile
 // The blocks around you are drawn twice: first only where their surfaces are (corners alone, no paint), so that stone, windows and light are not worked out for
 // what a wall hides anyway. It saves a small graphics chip a tenth to a quarter of the picture's time, a big one up to a seventh. The first pass lies a hair
 // behind the second, should a card round the two differently; it needs surfaces without holes, so the small parts (they dither out) are not in it.
@@ -194,8 +195,8 @@ export const firstMat = new THREE.ShaderMaterial({ vertexShader: 'invariant gl_P
   fragmentShader: 'void main(){ gl_FragColor = vec4(1.0); }', colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
 
 function freeArray() { this.array = null; } // BufferAttribute.onUpload: the graphics card's copy is the only one needed
-export function partMesh(c, keep = false) { // one chunk of city-mesh.js as a mesh. keep: somebody still reads its places and triangles here
-  const g = new THREE.BufferGeometry(), A = (name, a, n, norm = false) => g.setAttribute(name, new THREE.BufferAttribute(a, n, norm)), mat = !c.part ? cityMat : c.walled ?? walled(c.S) ? partWallMat : partMat;
+export function partMesh(c, keep = false, own = null) { // one chunk of city-mesh.js as a mesh. keep: somebody still reads its places and triangles here; own: another material
+  const g = new THREE.BufferGeometry(), A = (name, a, n, norm = false) => g.setAttribute(name, new THREE.BufferAttribute(a, n, norm)), mat = own ?? (!c.part ? cityMat : c.walled ?? walled(c.S) ? partWallMat : partMat);
   A('position', c.P, 3); A('normal', c.N, 4, true); A('aW', c.W, 4); A('aS', c.S, 2); A('aT', c.T, 2); g.setIndex(new THREE.BufferAttribute(c.I, 1)); for (const k of ['normal', 'aW', 'aS', 'aT']) g.attributes[k].onUpload(freeArray);
   if (c.box) g.boundingBox = new THREE.Box3(new THREE.Vector3(...c.box.slice(0, 3)), new THREE.Vector3(...c.box.slice(3))); else g.computeBoundingBox(); g.boundingSphere = g.boundingBox.getBoundingSphere(new THREE.Sphere());
   if (!keep) { g.attributes.position.onUpload(freeArray); g.index.onUpload(freeArray); }
@@ -212,8 +213,9 @@ export function addCity(scene, chunks, from = null) { // from: where you start (
 }
 export const uncast = meshes => meshes.map(m => m.userData.first ?? m); // what of it throws no shadow of its own: the small parts, and the blocks' first pass
 export function removeCity(meshes) { for (const m of meshes) { for (const l of [nearParts, blocks]) { const i = l.indexOf(m); if (i >= 0) l.splice(i, 1); } m.userData.first?.removeFromParent(); m.removeFromParent(); m.geometry.dispose(); } } // labs/landmarks.js
+export const lens = camera => Math.max(1, WIDE_TAN / Math.tan(camera.fov * Math.PI / 360)); // how much further a long lens sees small things
 export function updateParts(camera, renderer) {
-  const far = NEAR * Math.max(1, WIDE_TAN / Math.tan(camera.fov * Math.PI / 360)), P = camera.position, soon = []; uNearPart.value.set(far - NEAR_FADE, far);
+  const far = NEAR * lens(camera), P = camera.position, soon = []; uNearPart.value.set(far - NEAR_FADE, far);
   // near before far, by hand: three.js goes by a block's middle, and the middle of the one you stand in is as often as not behind you, so it came last
   for (const m of blocks) { const d = m.geometry.boundingBox.distanceToPoint(P); m.renderOrder = -2 + d * 1e-4; m.userData.first.visible = !renderer.tiled && d < CLOSE * far / NEAR; }
   for (const m of nearParts) { const d = m.geometry.boundingBox.distanceToPoint(P); m.renderOrder = -1 + d * 1e-4; m.visible = d < far; if (m.userData.waits && d < far + AHEAD) soon.push([d, m]); }

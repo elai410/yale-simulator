@@ -8,6 +8,7 @@ import { balustrade, block, edges, land } from './hillhouse-parts.js';
 const COS = Math.cos(Math.PI / 8), bare = { plain: true, top: false }, plain = { plain: true }, none = { type: 'none' };
 export const name = "St Mary's Church", replaces = ['w217270627'];
 export const styles = {
+  m4810: ['gothic', { wall: '#827b74', mat: 'ashlar', trim: '#aba295', roof: '#77787c', roofMat: 'slate', glass: '#3b3a3d', win: { type: 'lancet', w: 1, h: 2.6, sp: 3.4, sill: 2.2 }, floorH: 9, base: { h: 0.9, col: '#746d67' }, crenel: 0, door: 0 }], // the low rooms round the apse
   w225322474: ['brownstone', { wall: '#7f625a', mat: 'ashlar', trim: '#8d7168', roof: '#6d6a6b', roofMat: 'slate', base: { h: 1.6, col: '#75594f' }, cornice: { h: 0.5, col: '#866a60' }, floorH: 4.5, win: { type: 'grid', w: 1.5, h: 2.5, sp: 3.1, sill: 1.1 } }], // Collection of Musical Instruments
   w217270626: ['brownstone', { wall: '#7d5f55', mat: 'ashlar', trim: '#917468', roof: '#68686c', roofMat: 'slate', base: { h: 1.2, col: '#72574d' }, floorH: 3.9, win: { type: 'grid', w: 1.35, h: 2.2, sp: 2.9, sill: 0.95 } }], // Warner House
 };

@@ -6,6 +6,7 @@ import { pediment } from './green-churches.js';
 import { arc, frame, slab } from './trinity-green.js';
 
 export const name = 'Federal Courthouse', replaces = ['w218096767'];
+export const styles = { m4820: ['limestone', { wall: '#cdc8c1', trim: '#d6d1ca', roof: '#5b5c60', roofMat: 'flat', win: { type: 'none' }, base: null, cornice: null, door: 0 }] }; // the low passage along the back
 const PL = { plain: true }, NT = { plain: true, top: false }, TRIM = 16;
 
 export function build(k) {

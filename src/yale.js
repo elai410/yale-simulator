@@ -21,6 +21,7 @@ import { terrain } from './terrain.js';
 import { addSeg, collide, segs, setSolid, solidFrom, solidIndex, walkOverlay } from './solid.js';
 import { unpackRings } from './city-rings.js';
 import { addCity, cityMat, setStyles, uClock, uncast, updateParts } from './city.js';
+import { muralsOn } from './murals.js';
 import { curbLayer, groundData, groundMat, groundPaint, groundWays, laneMarkings, paintTimes, turfField } from './ground.js';
 import { groundMesh } from './ground-mesh.js';
 import { onPage, paintThread } from './paint-thread.js';
@@ -65,7 +66,7 @@ await createApp({
     groundData({ B, world: data, paving: PACK.paving }); stage('groundData');
 
     // the ground's paint, once it is known where walks pass through buildings and what the landmarks have round them; kerbs and lane markings
-    const passages = await city.passages, { paves, lights, low, errors } = await city.extras; for (const e of errors) console.error(e); stage('landmarksWait');
+    const passages = await city.passages, { paves, lights, murals: painted, low, errors } = await city.extras; for (const e of errors) console.error(e); stage('landmarksWait');
     const courts = [...BEDS.map(b => ({ r: pts(b), col: '#8f897e' })), ...paves], turfFar = { value: new V3(0, 0, 1e6) }; groundWays(passages, courts); painter.tell({ gates: passages, plazas: courts }); // nature.js turfFar: where the outer blade ring is
     const gp = groundPaint(renderer, painter), gm = groundMat(gp, turfFar); gp.noGrass(low); gp.settle(lab ? START : TITLE); ground.paint(gm); stage('groundPaint'); // (asked for now: the painter works on it while the rest is built)
     const tops = deckTops(heightAt), deck = new THREE.Mesh(new THREE.BufferGeometry(), gm), deckAt = deckHeight(heightAt), street = (x, z) => deckAt(x, z, 0, 0, true) ?? heightAt(x, z), ways = slack => ({ low: street, high: (x, z, dx, dz) => deckAt(x, z, 0, 0, true) === null ? deckAt(x, z, dx, dz, false, slack) : null }); // the roads that leave the ground (street: what stands in a street stands on its deck; ways: for kerbs and lines, which may run along a highway)
@@ -87,7 +88,7 @@ await createApp({
 
     // the buildings themselves
     const { chunks, styles } = await city.meshes; stage('cityWait');
-    if (styles) setStyles(styles); const walls = addCity(scene, chunks, lab ? null : START); layers.buildings = walls; world.noCast.push(...uncast(walls)); stage('cityMeshes');
+    if (styles) setStyles(styles); const walls = addCity(scene, chunks, lab ? null : START); layers.buildings = walls; world.noCast.push(...uncast(walls)); const murals = muralsOn({ scene, renderer, noCast: world.noCast }); murals.set('', painted); stage('cityMeshes');
 
     // collision: every drawn building triangle. Walls stop you by their real height, roofs, ledges and stairs hold you up, rays
     // (camera, web) find real geometry. Feet and wheels pass their current height (y): they stand on whatever is within a step of it.
@@ -120,7 +121,7 @@ await createApp({
       trees.refresh(st.pos); props(st.pos); ground.update(st.pos); if (lab || window.triton.title !== true) gp.update(st.pos); lanes.userData.update(st.pos); curbs.update(st.pos, !ready); ready = true;
       warm();
     };
-    world.beforeRender = (cam, pos) => { trees.cull(cam, pos, world.sunCentre); updateParts(cam, renderer); edge.update(cam); }; // kit.js: once per frame, after the camera is placed
+    world.beforeRender = (cam, pos) => { trees.cull(cam, pos, world.sunCentre); updateParts(cam, renderer); murals.update(cam); edge.update(cam); }; // kit.js: once per frame, after the camera is placed
     world.canopyScene = trees.canopy; // kit.js renderShadows: the crowns' canopy map (komorebi)
     world.shadowPass = on => { trees.shadowPass(on); props.shadowPass(on); }; // kit.js renderShadows, around the sun's depth pass
     // Quality detail (0.45 low .. 1 high): grass density, full-tree and far-blob ranges, prop draw distances.
@@ -132,7 +133,7 @@ await createApp({
       water.setLow(k < 0.5); // Low: flat colour and the foam line
     };
     world.relight = () => { for (let i = 0; i < trees.atlas.rows; i++) setTimeout(() => trees.atlas.rebake(i), i * 20); }; // time of day: impostors re-baked a row at a time when the sun moves
-    const yale = window.yale = { water, solid: SOLID, segs, collide, layers, paintTimes, painted: () => gp.painted(yale.pos), data, B, heightAt, walk, originGround: GI.origin_ground, trees, props, curbs, city: { mat: cityMat, tunnels: passages }, proj, pos: null,
+    const yale = window.yale = { water, solid: SOLID, segs, collide, layers, paintTimes, painted: () => gp.painted(yale.pos), data, B, heightAt, walk, originGround: GI.origin_ground, trees, props, curbs, murals, city: { mat: cityMat, tunnels: passages }, proj, pos: null,
       go(x, z) { this.pos.set(x, heightAt(x, z), z); } };
     if (lab) yale.labDone = lab.install(yale, { scene, world, city, walls, gp, paved: courts, relight: props.relight });
     return world;
