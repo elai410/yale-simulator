@@ -291,9 +291,47 @@
    "name": "Yale Bookstore",
    "address": "77 Broadway",
    "batch": 2,
-   "state": "listed",
+   "state": "built",
    "at": [-320, -192],
-   "ids": ["w213227600"]
+   "ids": ["w213227600"],
+   "file": "yale-bookstore.js",
+   "note": "Saarinen's co-op of 1961-62 with a glass corner of 2011; the most important shop on Broadway",
+   "today": "Until December 2026 a plain stone box with made-up shop windows and a brown strip, no corner door.",
+   "real": [
+    "the same rubble concrete as Morse and Stiles, in great plain blocks that jut out over set-back shop windows",
+    "toward Apple a glass corner in dark blue steel under a smooth tan stucco band, on a cream base",
+    "glass double doors in the slanting side, under a flat dark blue awning that folds round the corner on steel rods",
+    "raised letters on the stucco, a thin rail above them, a tall dark blue banner on the first stone pier",
+    "along the passage glass under stucco; the peaked glass roof there is gone since 2011"
+   ],
+   "ask": [
+    {"q": "What does the end away from Apple look like: is there a second, glass entrance (planned in 2013)?", "view": "front from the north-west"},
+    {"q": "How many shop windows are there under the stone blocks, and what is in them?", "view": "stone front"},
+    {"q": "Is the glass wall along the passage still as it was in 2011?", "view": "passage to Apple"},
+    {"q": "What do the back toward Stiles and the roof look like?", "view": "back toward Stiles"}
+   ],
+   "unverified": ["north-west end", "back", "roof", "the fifth block, farthest from Apple", "number and division of the shop windows", "the passage side after 2011", "anything changed since the newest photograph (listed September 2023)"],
+   "signs": [
+    {"what": "\"THE YALE BOOKSTORE\" on the awning and the banner (plain letters; the crest on the banner left out)", "owner": "Yale University / Barnes & Noble College", "cleared": false},
+    {"what": "\"BARNES & NOBLE\" on the stucco (plain letters)", "owner": "Barnes & Noble College", "cleared": false}
+   ],
+   "views": [
+    {"n": "whole front", "from": [-309.1, -126.7, 1.7], "to": [-314.8, -164, 4], "photo": "yam-2011-apple.jpg", "shot": "November 2011"},
+    {"n": "corner door", "from": [-309.3, -147.6, 1.6], "to": [-315.1, -163.7, 2.8], "photo": "loc8-c.jpg", "shot": "listed September 2023"},
+    {"n": "corner close up", "from": [-310.9, -151.5, 1.6], "to": [-312.4, -162.1, 3.4], "photo": "flickr-14115148561.jpg", "shot": "April 2014"},
+    {"n": "stone front", "from": [-324.7, -144.9, 1.7], "to": [-322.6, -173.1, 3.2], "photo": "hri-77-photo-1980.png", "shot": "June 1980"},
+    {"n": "passage to Apple", "from": [-314.5, -152.9, 1.7], "to": [-292.9, -172.2, 2.6], "photo": "flickr-429625764.jpg", "shot": "March 2007"},
+    {"n": "front from the north-west", "from": [-361.4, -203, 1.7], "to": [-330.4, -182.2, 3.2]},
+    {"n": "back toward Stiles", "from": [-317.2, -225.1, 1.7], "to": [-317.5, -211.7, 3]}
+   ],
+   "seen": [
+    {"url": "https://www.loc8nearme.com/connecticut/new-haven/yale-university-bookstore/2916108/", "date": "2023-09-22", "what": "corner door and front along the sidewalk, listed then; the corner close up, listed 2022-08-31"},
+    {"url": "https://www.flickr.com/photos/39908901@N06/14115148561", "date": "2014-04-06", "what": "awning, banner, letters, rail"},
+    {"url": "https://yalealumnimagazine.com/articles/3286-apple-picking-time", "date": "2011-11", "what": "whole front with the new corner"},
+    {"url": "https://www.newhavenindependent.org/2011/04/27/yale_readies_for_apple_with_4-8_m", "date": "2011-04-27", "what": "the old arcade and the plan for the corner"},
+    {"url": "https://www.flickr.com/photos/53647921@N00/429625764", "date": "2007-03-13", "what": "the passage, still under its glass roof"},
+    {"url": "https://newhavenmodern.org/all-buildings", "date": "1980-06-17", "what": "inventory form: materials, sizes, the stone front"}
+   ]
   },
   "apple": {
    "name": "Apple",

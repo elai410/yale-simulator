@@ -36,8 +36,12 @@ try {
     const m = {}; for (const p of performance.getEntriesByType('measure')) m[p.name.replace('load:', '')] = Math.round(p.duration);
     return { gpu: e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : '?', stages: m, solidTris: S.solid?.tris, quality: T.quality?.() ?? T.Q?.name ?? null };
   });
-  await page.evaluate(() => { triton.ui?.play?.(); document.body.classList.add('in-game'); }).catch(() => {});
-  await page.waitForTimeout(1500);
+  // Into the game, and only then on: the menu (ui.js) loads after the world, and while the title is up its flyover takes the camera back at every
+  // frame, so each view would show and time the flyover instead. Play counts once the mode has changed and the frozen title picture has faded.
+  // (A menu that takes too long is dropped: index.html then removes the title, and the game is already on.)
+  const within = { timeout: +arg('limit', 90) * 1000, polling: 100 };
+  await page.waitForFunction(() => !!triton.ui || !document.getElementById('title'), null, within).catch(() => { throw Error('the menu never came up'); });
+  if (await page.evaluate(() => { triton.ui?.play(); return !!triton.ui; })) await page.waitForFunction(() => triton.ui.mode === 'play' && getComputedStyle(document.querySelector('.title-still')).opacity === '0', null, within).catch(() => { throw Error('still on the title screen after Play'); });
   if (quality) await page.evaluate(q => triton.setQuality(q), quality);
   if (hour !== null) await page.evaluate(h => (triton.tod?.set ?? triton.setHour ?? (() => {}))(h), +hour);
   if (typeof arg('eval', null) === 'string') out.eval = await page.evaluate(arg('eval'));
