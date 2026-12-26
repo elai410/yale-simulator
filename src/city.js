@@ -82,6 +82,13 @@ void main(){
   if (smoothstep(uNearPart.x, uNearPart.y, cd) > bayer(gl_FragCoord.xy)) discard;
   #endif
   int fl = int(vC.w + 0.5) | int(vD.x + 0.5) << 8; vec3 n = normalize(vC.xyz), em = vec3(0.0), col; float open = 0.0, sh = shadowAtN(vWorld, n); vec4 tr = look(1); // (the sun's shadow, looked up once)
+  #ifdef NEAR_PART
+  if ((fl & ${F.PANE}) == ${F.PANE}) { // clear glass: drawn only where it mirrors the sky, at a slant and in one slim painted glint on some panes
+    float slant = 1.0 - abs(dot(normalize(cameraPosition - vWorld), n)), p = vW.x / vD.y, h = h21(vec2(floor(p), 3.0)), y = vW.y / vW.z * 2.0 - 1.0;
+    if (slant < 0.76 && (h > 0.4 || abs(fract(p) - 0.3 - h - 0.04 * y) > 0.045 * (1.0 - y * y))) discard;
+    gl_FragColor = vec4(applyFogE(mix(look(2).rgb * (1.0 - 0.8 * uNight), uSkyMid, 0.45 + 0.4 * vW.y / vW.z), vec3(0.0), vWorld), 1.0); return;
+  }
+  #endif
   if ((fl & ${F.ROOF}) != 0) col = roofPaint(look(3).rgb, (fl & ${F.FLAT | F.ROUND}) != 0 ? 0.0 : tr.w, n, fp);
   else if ((fl & ${F.TRIM}) != 0) col = tr.rgb;
   else {

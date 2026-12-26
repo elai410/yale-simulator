@@ -8,7 +8,8 @@
 
 // ONE: the face is a single opening (landmark-kit.js open). ROUND: a curved surface, u is the way round it. GLOW: shines at night.
 // A wall with doors (DOOR) has four more bits above these: how high over the building's ground its doorstep is, in quarter metres from -2 (city.js).
-export const F = { ROOF: 1, DORMER: 2, PLAIN: 4, STREET: 8, TRIM: 16, DOOR: 32, FLAT: 64, TUNNEL: 128, CHIMNEY: 256, ONE: 512, ROUND: 1024, GLOW: 2048 };
+// PANE: clear glass you look through (a landmark's small parts only): u along it, v up, span: how wide one pane is.
+export const F = { ROOF: 1, DORMER: 2, PLAIN: 4, STREET: 8, TRIM: 16, DOOR: 32, FLAT: 64, TUNNEL: 128, CHIMNEY: 256, ONE: 512, ROUND: 1024, GLOW: 2048, PANE: 4 | 128 | 2048 };
 const MASS = 400, PART = 250; // chunk sizes (m): the massing, always drawn; small parts, drawn near
 const FASCIA = 0.3, COPING = 0.32, SHARED = 0.03;
 const NOWALL = F.PLAIN | F.DORMER | F.ONE | F.ROOF | F.TRIM; // faces with one of these are not laid out with windows
