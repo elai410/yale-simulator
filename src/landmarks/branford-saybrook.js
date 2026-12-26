@@ -2,6 +2,7 @@
 // The measured walls and roofs stay. Added: the Memorial Gateway on High Street, Wrexham Tower (after St Giles, Wrexham), Saybrook's
 // arcade on Elm Street and its hall windows, gate porches, oriels, and the forest of chimneys. Heights are off the 2023 laser scan.
 import { ngon, offset, rect } from '../landmark-kit.js';
+import { BRICK } from './branford-courts.js';
 import { BLINDS, DORMERS } from './college-roofs.js';
 import { archRing, block, chimney, doorway, dormers, downpipe, gardenWall, gatehouse, gateway, grille, ironGate, lantern, lead, noDoor, oakLeaves, onLand, oriel, passage, place, saint, shield } from './college-parts.js';
 
@@ -19,12 +20,12 @@ const SAYBROOK = [[-44.5, -10.7, 23.2], [-41.7, -4.2, 21.6], [-42.3, 8.4, 21.8],
 export function build(k) {
   const P = k.F.PLAIN, base = { wall: '#b6a68b', trim: '#d5c8ae', roof: '#7a7168', glass: '#3c4552', doorCol: '#96592f', base: null, crenel: 0, win: { type: 'none' } }, S = (o = {}, win) => k.style('gothic', { ...base, ...o, ...(win && { win: { w: 2, h: 5, sp: 9, sill: 1, type: win } }) });
   const stone = S(), lime = S({ wall: '#cbbea4', mat: 'ashlar' }), soot = S({ wall: '#6f6558', trim: '#8f8372' }), grey = S({ wall: '#bdb09a', mat: 'ashlar', trim: '#cfc4ae' }), warm = S({ wall: '#c2b190', mat: 'ashlar', trim: '#d0c1a1' });
-  const tudor = S({}, 'tudor'), tracery = S({}, 'tracery'), leaded = S({}, 'arched'), louvre = S({ doorCol: '#76857a' }, 'louvre'), niche = S({ doorCol: '#857a67', trim: '#cbbea4' }, 'door'), oak = S({}, 'door'), dark = S({ doorCol: '#35312e' }, 'door'), wall = k.style('gothic', look), LIGHTS = [[0.95, 1.75], [4.3, 1.75], [7.65, 1.75]];
+  const tudor = S({}, 'tudor'), tracery = S({}, 'tracery'), leaded = S({}, 'arched'), louvre = S({ doorCol: '#76857a' }, 'louvre'), niche = S({ doorCol: '#857a67', trim: '#cbbea4' }, 'door'), oak = S({}, 'door'), dark = S({ doorCol: '#35312e' }, 'door'), wall = k.style('gothic', look), brick = k.style('brickGothic', { ...BRICK, win: { type: 'none' } }), LIGHTS = [[0.95, 1.75], [4.3, 1.75], [7.65, 1.75]];
 
   // ---- Branford
   k.home(-216, 99); const B = k.at(...BR, 2);
   for (const [x, z, y] of BRANFORD) chimney(B, x, z, 1.05, 1.7, y - 9, y, stone, { top: soot });
-  dormers(B, DORMERS.branford, stone, tudor, { chimneys: BRANFORD, blinds: BLINDS.branford });
+  dormers(B, DORMERS.branford, stone, tudor, { chimneys: BRANFORD, blinds: BLINDS.branford, front: (x, z) => x > 18 && z > 12 ? brick : stone }); // (Linonia Court is of brick)
   // York and High Streets: canted bays under the gables, a low granite wall along the pavement
   for (const [x, z, y, n] of [[-51.4, -27.35, 10.4, 3], [-51.46, -6.94, 10.4, 3], [-50.66, 6.72, 7.2, 2]]) oriel(B.at(x, z, -90), 0, 0, 3.2, 0.95, -1.5, y, LIGHTS.slice(0, n), lime, tudor, { foot: 0 });
   for (const [x, z, a] of [[-51.44, -20.55, -90], [-50.71, 16.92, -90], [51.37, 24, 90], [51.61, -23.46, 90]]) noDoor(B, x, z, a, wall); block(B, -41.15, -26.85, 0.12, 3.3, 7.2, 10.5, stone, 'r'); // (and no window half behind the porch's battlements)
@@ -34,7 +35,7 @@ export function build(k) {
   // the stair turret on York Street's gate tower
   { const t = B.at(-45.95, 2.65), r = rect(0, 0, 4.6, 3.7); t.prism(r, 17.2, 20.7, stone, { plain: true }); t.near.band(r, 20.4, 0.25, 0.12, lime); t.parapet(r, 20.7, 0.6, stone, { crenel: 1.2, merlon: 0.55 }); for (const a of [0, 90, 180, 270]) t.near.at(0, 0, a).open(0, 18.2, a % 180 ? 2.3 : 1.85, 0.5, 1.5, leaded, { rise: 0.45, m: 0.14 }); }
   // the ways through: under the gate tower between the two courts, to the south court, out to Library Walk
-  gateway(B, -0.41, 13.86, 0, lime, { W: 5.4, H: 3.86, dep: 0.2 }); gateway(B, -0.78, 2.54, 180, lime, { W: 5.4, H: 3.86, dep: 0.2 }); gateway(B, 33.35, 14.17, 0, lime, { W: 4.4, over: 0.38, dep: 0.2 }); gateway(B, 33.55, 4.84, 180, lime, { W: 4.4, over: 0.42, dep: 0.2 });
+  gateway(B, -0.41, 13.86, 0, lime, { W: 5.4, H: 3.86, dep: 0.2 }); gateway(B, -0.78, 2.54, 180, lime, { W: 5.4, H: 3.86, dep: 0.2 }); gateway(B, 33.35, 14.17, 0, lime, { ring: true }); gateway(B, 33.55, 4.84, 180, lime, { W: 4.4, over: 0.42, dep: 0.2 });
   gateway(B, -39.44, 36.85, 0, lime, { W: 4.4, over: 0.3, orders: 1, arms: 0 }); for (const [x, z] of [[38.8, 26.35], [-38.62, 27.35]]) gateway(B, x, z, 180, lime, { ring: true });
   // the gabled porch in the corner of Branford Court: the passage to Saybrook on its south side, iron gates in the great arch of its gable
   gateway(B, -32.93, -28.35, 0, lime, { W: 4.6, H: 4.3 }); { const q = onLand(B, -30.34, -31.05, 90); doorway(q, 2.3, 1.85, 1.75, lime, dark, { W: 4.5, H: 3.96, dep: 0.2 }); grille(q, 2.3, 1.85, 1.75, 0.12); }
