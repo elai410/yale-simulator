@@ -1,10 +1,10 @@
 // The two courts of Saybrook College: Saybrook Court towards York Street, its paths crossing in a round of flagstones beside a raised terrace,
 // and Killingworth Court towards High Street, a lawn that lies lower than the walks above it, behind walls of rubble. After photographs of
-// 2010 to 2025, the state's aerial photos of 2019 and 2023 and its laser scan. The walls round them are in branford-saybrook.js, whose
-// Saybrook frame this is: x towards High Street, z away from Elm Street, y = 0 at 1.9 m. Trees and lamps stand in the packs.
+// 2010 to 2025, the state's aerial photos of 2019 and 2023 and its laser scan. The walls round them are in branford-saybrook.js (what stands
+// out from them on the courts' side is here), whose Saybrook frame this is: x towards High Street, z away from Elm Street, y = 0 at 1.9 m. Trees and lamps stand in the packs.
 import { ngon, offset, rect } from '../landmark-kit.js';
 import { inRing } from '../util.js';
-import { block, doorway, iron, onLand } from './college-parts.js';
+import { block, doorway, downpipe, iron, lantern, onLand, oriel, shield } from './college-parts.js';
 
 export const name = 'Courts of Saybrook';
 const FLAG = '#c3beb2', SLABS = ['#cfcabd', '#c8c4b9', '#d3cdbf', '#c5c2b9', '#cbc5b6'], MULCH = '#7b6553';
@@ -20,6 +20,7 @@ const TERRACE = [[-9.75, -7], [-5.95, -7], [-5.95, -4.75], [-4.25, -4.75], [-4.2
 export function build(k) {
   const F = k.F, T = { flags: F.TRIM }, Y = k.at(-182.71, 38.68, -28.42, 1.9), n = Y.near, plain = c => k.style('limestone', { wall: c, mat: 'plain', trim: c, roof: c, roofMat: 'flat', base: null, cornice: null, win: { type: 'none' } });
   const stone = k.style('gothic', { wall: '#b6a68b', trim: '#d5c8ae', roof: '#7a7168', base: null, crenel: 0, win: { type: 'none' } }), lime = k.style('gothic', { wall: '#cbbea4', mat: 'ashlar', trim: '#cbbea4', base: null, crenel: 0, win: { type: 'none' } }), oak = k.style('gothic', { wall: '#b6a68b', trim: '#d5c8ae', doorCol: '#96592f', base: null, crenel: 0, win: { type: 'door', w: 2, h: 5, sp: 9 } });
+  const tudor = k.style('gothic', { wall: '#b6a68b', trim: '#d5c8ae', glass: '#3c4552', base: null, crenel: 0, win: { type: 'tudor', w: 2, h: 5, sp: 9, sill: 1 } });
   const slab = SLABS.map(plain), cope = plain('#bfb9ab'), kerb = plain('#8d8f8a'), leaf = plain('#5f7f4a'), light = plain('#6f8f52'), ivy = plain('#5d7c40'), white = plain('#eceadb'), teak = plain('#a08c70'), red = plain('#a9573a'), steel = plain('#7f858a'), rope = plain('#ece6d6'), mill = plain('#b9a78c'), I = iron(k), tulips = ['#d9402f', '#ee8ea4', '#f4ecdd'].map(plain);
   const land = (x, z) => { const p = Y.pt([x, 0, z]); return k.ground(p[0], p[2]) - Y.y; }, on = (x, z, turn = 0) => onLand(Y, x, z, turn).near;
   const lie = (ring, s, h = 0.03) => n.face(ring.map(([x, z]) => [x, land(x, z) + h, z]), s, { ...T, out: [0, 1, 0] });
@@ -45,6 +46,10 @@ export function build(k) {
   const bench = (x, z, turn, w = 1.8) => { const f = on(x, z, turn); block(f, 0, 0.02, w, 0.5, 0.4, 0.46, teak, 'fbtlru'); block(f, 0, -0.27, w, 0.05, 0.84, 0.93, teak, 'fbt'); for (let i = 0; i < 7; i++) block(f, (i - 3) * w / 7.4, -0.27, w * 0.07, 0.04, 0.46, 0.84, teak, 'fb'); for (const t of [-1, 1]) { block(f, t * (w / 2 - 0.04), 0, 0.07, 0.56, 0.62, 0.68, teak, 'fblrt'); for (const q of [-0.26, 0.24]) block(f, t * (w / 2 - 0.04), q, 0.07, 0.07, -0.2, q < 0 ? 0.93 : 0.62, teak); } };
   const raised = (ring, s) => { Y.prism(ring, -1.4, UP, stone, { plain: true, top: false }); Y.cap(ring, UP, s, { flags: F.TRIM }); };
 
+  // a battlement of three merlons, and a canted bay window under one
+  const battled = (f, x, z, w, d, y) => { block(f, x, z, w, d, y, y + 0.3, lime, 'fblrt', F.TRIM); for (const i of [-1, 0, 1]) block(f, x + i * w * 0.38, z, w * 0.24, d, y + 0.3, y + 0.6, lime, 'fblrt', F.TRIM); };
+  const bay = (f, w, d, y0, y1, rows, foot, arms) => { oriel(f, 0, 0, w, d, y0, y1, rows, lime, tudor, { c: d * 0.8, foot }); battled(f, 0, d / 2, w - d * 1.6, d, y1); if (arms) { block(f.near, 0, d + 0.02, 0.84, 0.16, y1, y1 + 0.74, lime, 'fblrt', F.TRIM); shield(f.near, 0, y1 + 0.62, d + 0.1, 0.6, arms); } };
+
   // ---- Saybrook Court
   k.home(-203, 30);
   edge([[-30.4, -11.4], [-30.4, -7.1], [-14.3, -7.1], [-11.6, -11.3]]); edge([[-38.6, -5.1], [-33.9, -5.2], [-33.6, -10.6], [-38.6, -10.6]]); edge([[-33.55, -4], [-33.55, 6]]); edge([[-29.6, 13.8], [-29.6, 10.9], [-17.4, 11.2], [-17.3, 9.9], [-13.9, 10], [-14.2, 11.8]]);
@@ -60,6 +65,12 @@ export function build(k) {
   edge([[-9.9, 2.55], [-11.35, 2.55], [-11.35, 8.35], [-9.9, 8.35]], 0.3); cover(box(-11.25, 2.65, -9.9, 8.25), 0.26);
   for (let i = 0; i < 60; i++) { const x = -11.1 + some(i * 3) * 1.05, z = 2.9 + i * 0.087, y = 0.34 + some(i * 5) * 0.12, g = on(x, z); g.loft(ngon(0, 0, 0.05, 4), y, ngon(0, 0, 0.08, 4), y + 0.14, tulips[i % 3], { flags: F.PLAIN, top: true }); }
 
+  // on its walls: the bay in the south-west corner, the oriel over the door beside it, the oriel in the south range's gable, lead pipes
+  { const f = Y.at(-38.7, 11.2, 90); f.box(0, 0.3, 1.7, 0.6, -1, 6.1, lime, { plain: true, sides: j => j === 2 ? false : null }); battled(f, 0, 0.3, 1.8, 0.7, 6.1); for (const y of [1.25, 4.2]) f.near.open(0, y, 0.6, 1.25, 1.45, tudor, { m: 0.1, proud: 0.05 }); }
+  bay(Y.at(-33, 12.1, 180), 2, 0.7, 3.9, 6, [[4.3, 1.4]], 0.7); { const g = onLand(Y, -33, 12.1, 180); doorway(g, 1.15, 1.75, 0.6, lime, oak, { W: 2, H: 2.85, orders: 1, arms: 0 }); }
+  bay(Y.at(-14.9, 11.85, 180), 2.8, 0.85, 4.1, 6.7, [[4.5, 1.6]], 0.9);
+  for (const [x, z, a, y] of [[-38.7, 7.3, 90, 11.6], [-38.7, -2.95, 90, 11.8], [-12, 11.85, 180, 7]]) downpipe(Y.at(x, z, a), 0, 0, -0.6, y);
+
   // ---- the great hall's terrace over Branford's Great Court: a planted bed behind a low wall, and at both ends broad steps that spread round
   // the corner of the wing beside them, up to a door. The scan has its floor 0.9 m above the court, its edge at z = 27.5
   k.home(-181, 40); { const H = 0.92, E = 27.4, warm = plain('#bcab90'); Y.prism([[-11.95, 22.35], [-6.7, 22.35], [-6.7, 23.3], [14.65, 23.3], [14.65, E], [-11.95, E]], -1, H, warm, { plain: true, top: false }); Y.cap([[-11.95, 22.35], [-6.7, 22.35], [-6.7, 23.3], [14.65, 23.3], [14.65, E], [-11.95, E]], H, warm, { flags: F.TRIM });
@@ -71,10 +82,10 @@ export function build(k) {
   // ---- Killingworth Court
   k.home(-162, 51); const TOP = 0.12; // the walls' coping, level all along: a seat's height over the walks, waist-high over the lawn
   wall([14.15, -5.2], [29.6, -5.2], TOP, 0.5); wall([29.4, -5.2], [29.4, 5.7], TOP, 0.42); wall([6.4, -5.65], [11.5, -5.65], TOP, 0.5);
-  { const h = land(30.6, 0), g = (x0, z0, x1, z1) => { const r = box(x0, z0, x1, z1); n.loft(r, h - 0.4, offset(r, 0.06), h + 0.6, leaf, { flags: F.PLAIN }); n.loft(offset(r, 0.06), h + 0.6, offset(r, -0.22), h + 0.98, leaf, { flags: F.PLAIN, top: true }); }; for (let i = 0; i < 6; i++) g(29.75 + 0.1 * some(i), -4.9 + i * 1.72, 31.05 + 0.15 * some(i * 3), -4.9 + (i + 1) * 1.72 - 0.08); cover([[31.1, -4.8], [32.2, -3.9], [32.2, 4.5], [31.1, 5.4]], 0.12); }
+  for (const [x, r] of [[30, 0.72], [30.75, 0.62]]) row(x, -4.4 + (x > 30.5) * 0.5, x + 0.1, 4.9, 8, r, 1.05); cover([[31.1, -4.8], [32.2, -3.9], [32.2, 4.5], [31.1, 5.4]], 0.12);
   edge([[29.8, -5.05], [31.3, -5.05], [32.35, -4], [32.35, 4.6], [31.3, 5.65], [29.7, 5.65]]);
   // lilies at the wall's foot, along the lawn
-  row(14.9, -4.6, 28.8, -4.6, 18, 0.32, 0.5);
+  for (let i = 0; i < 36; i++) { const g = on(14.6 + i * 0.405, -4.6 + 0.14 * some(i)); for (let j = 0; j < 7; j++) { const a = j * 2.4 + i, h = 0.5 + 0.25 * some(i * 7 + j), C = Math.cos(a), D = Math.sin(a), q = [[-D * 0.05, 0, C * 0.05], [D * 0.05, 0, -C * 0.05], [C * 0.3, h, D * 0.3]]; for (const o of [1, -1]) g.face(q, j % 3 ? light : leaf, { flags: F.PLAIN, out: [C * o, 0.2 * o, D * o] }); } }
   // down to the lawn's walk from the High Street side: three broad steps and a rail
   for (let i = 0; i < 3; i++) block(Y, 29.25 + i * 0.45, 7.2, i < 2 ? 0.46 : 0.7, 2.9, -1.2, land(28.6, 7.2) + 0.1 * (i + 1), lime, 'fblrt', F.TRIM);
   { const a = land(28.6, 6), x0 = 28.95, x1 = 30.5; for (const [x, y] of [[x0, a], [x1, a + 0.3]]) block(n, x, 5.95, 0.05, 0.05, y - 0.1, y + 0.9, I); for (const t of [-1, 1]) n.face([[x0, a + 0.86, 5.95 + t * 0.03], [x1, a + 1.16, 5.95 + t * 0.03], [x1, a + 1.22, 5.95 + t * 0.03], [x0, a + 0.92, 5.95 + t * 0.03]], I, { ...T, out: [0, 0, t] }); }
@@ -85,6 +96,21 @@ export function build(k) {
   { const g = onLand(Y, 6.36, 0.7, 90); doorway(g, 1.35, 2.15, 0.55, lime, oak, { W: 3, H: 3.75, over: 0.5, orders: 1, arms: 0.55 }); g.near.at(0, 0.22).steps(0, 0, 2.2, 2, lime, { rise: 0.1, run: 0.34 }); }
   edge([[6.4, -0.85], [10.6, -0.85], [11.55, -1.8], [11.55, -5.4]]); edge([[6.4, 2.3], [10, 2.3], [11.05, 3.2], [10.85, 6.8], [6.5, 11.5]]);
   for (const [x, z] of [[8.7, -1.7], [9.9, -1.9], [10.7, -2.9], [8.6, 3.2], [9.8, 3.5]]) hydrangea(x, z, 0.62); cover([[6.6, -5.2], [6.6, -2.6], [9.6, -3], [10.8, -4], [11.2, -5.2]]); row(7.3, -1.7, 7.3, -1.7, 1, 0.55); row(7.2, 3.4, 7.2, 8.4, 5, 0.75); row(9.3, 5, 9.6, 6.6, 2, 0.6);
+  // ---- what stands out from Killingworth's walls. Measured in the photographs of 2010, 2014 and 2017; the bays stand over the windows of the wall,
+  // and where those are elsewhere than in truth a skin of the same stone hides them
+  const skin = (f, w, y0, y1) => f.box(0, 0.03, w, 0.06, y0, y1, stone, { plain: true, sides: j => j === 2 ? false : null });
+  bay(Y.at(9.5, -11.15), 2.9, 0.75, 4.1, 9.5, [[4.5, 1.45], [7.7, 1.45]], 0.85, plain('#4f7393')); bay(Y.at(16.15, -11.15), 3, 0.75, 4.1, 9.5, [[4.5, 1.45], [7.7, 1.45]], 0.85, plain('#c2a052'));
+  for (const [x, y] of [[7.85, 12.4], [14.2, 12.5], [17.95, 12.7]]) downpipe(Y.at(x, -11.15), 0, 0, -0.6, y); block(n, 14.2, -11.1, 13.2, 0.16, 10.25, 10.42, lime, 'fbtu', F.TRIM);
+  { const g = onLand(Y, 12.4, -11.15); doorway(g, 1.15, 2.2, 0.35, lime, oak, { W: 2.1, H: 3, orders: 1, arms: 0 }); lantern(g, 0, 3.15, 0); }
+  // the stair across the corner, its little door under a lantern
+  { const r = [[6.4, -9.95], [7.6, -11.15], [6.4, -11.15]]; Y.prism(r, -1, 12.6, stone, { plain: true, sides: j => j ? false : null }); const g = onLand(Y, 7, -10.55, 45); doorway(g, 0.85, 1.75, 0.5, lime, oak, { W: 1.6, H: 2.75, orders: 1, arms: 0 }); lantern(g, 0, 2.95, 0.05); for (const y of [4.6, 7.8, 10.7]) g.near.open(0, y, 0, 0.5, 1.3, tudor, { m: 0.12 }); }
+  // the gabled block: buttresses at its corners, one great bay window two storeys high
+  { const f = Y.at(25.85, -9); skin(f, 6.1, 7, 13.1); bay(f, 3.2, 1, 7.35, 12.9, [[7.8, 1.5], [11, 1.5]], 1); for (const t of [-1, 1]) { f.buttress(t * 3.2, 0, -1, 11.2, 0.75, 0.75, stone, { steps: [[4, 0.75], [9.3, 0.6], [11.2, 0.4]] }); for (const y of [7.8, 11]) f.near.open(t * 2.2, y, 0.06, 0.5, 1.5, tudor, { m: 0.12 }); } }
+  // round Webster's door: two buttresses, each with a beast sitting on its top, and lead pipes
+  { const f = Y.at(6.4, 0.7, 90); skin(Y.at(6.4, 0.8, 90), 3.7, 3.4, 10.2); f.near.open(0, 4.1, 0.06, 1.3, 1.35, tudor, { m: 0.14 }); f.near.open(0, 7.8, 0.06, 0.5, 1.4, tudor, { m: 0.12 }); block(n, 6.42, 1.5, 0.2, 22.9, 10.25, 10.42, lime, 'rtu', F.TRIM);
+    for (const t of [-1.66, 1.42]) { f.buttress(t, 0, -1, 7.8, 0.55, 0.75, stone, { steps: [[3.4, 0.75], [5.9, 0.6], [7.8, 0.4]] }); const g = f.near.at(t, 0.26); g.loft(rect(0, 0, 0.5, 0.5), 7.8, rect(0, 0, 0.26, 0.24), 8.7, lime, { flags: F.PLAIN, top: true }); g.ball(0, 0.08, 8.85, 0.2, lime, { n: 6, m: 4 }); } }
+  for (const [z, y] of [[-1.05, 12.2], [-4.1, 12.4]]) downpipe(Y.at(6.4, z, 90), 0, 0, -0.6, y);
+  { const g = Y.at(34.8, 15.12, 180).near; for (const t of [-1, 1]) shield(g, t * 1.3, 4.1, 0.02, 0.55, lime); } // Yale's and Harvard's, left plain
   // the beds under the walls
   edge([[15.6, -11], [15.6, -7.95], [31.85, -7.95], [31.85, -10]]); row(17, -9.9, 20.4, -9.9, 4, 0.6); row(22, -8.6, 29.8, -8.5, 7, 0.36); edge([[36.55, -13.4], [36.55, -4.2], [41.3, -5.45]]); row(37.6, -12.4, 37.6, -5.9, 6, 0.6); row(39.6, -12.4, 39.6, -7.6, 4, 0.75);
   edge([[16.2, 12.6], [15.4, 8.8], [32.2, 9.1], [31.95, 15]]); row(17, 10, 26, 10.2, 8, 0.6); row(28.2, 10.4, 31, 10.4, 3, 0.65); row(28.4, 13, 30.8, 13.2, 3, 0.7);
