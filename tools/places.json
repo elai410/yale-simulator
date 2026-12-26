@@ -289,8 +289,22 @@
    "name": "Good Nature Market",
    "address": "15 Broadway",
    "batch": 2,
-   "state": "listed",
-   "at": [-228, -62]
+   "state": "built",
+   "at": [-228, -62],
+   "ids": ["w622912210"],
+   "file": "broadway-shops.js",
+   "real": [
+    "two storeys of brown-red brick, two groups of red-framed windows upstairs",
+    "dark red board and awning, red oval hanging sign"
+   ],
+   "note": "guess: the shop windows under the awning",
+   "signs": [
+    {"id": "good-nature-broadway-name", "what": "its name in plain lettering", "owner": "Good Nature Market", "cleared": false}
+   ],
+   "seen": [
+    {"url": "https://www.yalealumnimagazine.com/blog_posts/3164-when-life-gives-you-lululemon", "date": "2019-07", "what": "front at a steep angle, beside lululemon"},
+    {"url": "https://theshopsatyale.com/dine/", "date": "2026-06", "what": "on the list of places to eat"}
+   ]
   },
   "yale-bookstore": {
    "name": "Yale Bookstore",
@@ -342,56 +356,238 @@
    "name": "Apple",
    "address": "65 Broadway",
    "batch": 2,
-   "state": "listed",
+   "state": "built",
    "at": [-294, -156],
-   "ids": ["w622912203"]
+   "ids": ["w622912203"],
+   "file": "broadway-shops.js",
+   "real": [
+    "flat frame of pale limestone round one wall of glass, 18.3 m wide",
+    "white apple over the double door, lit ceiling, wooden tables"
+   ],
+   "signs": [
+    {"id": "apple-name", "what": "its name in plain lettering", "owner": "Apple", "cleared": false}
+   ],
+   "seen": [
+    {"url": "https://www.apple.com/retail/newhaven/", "date": "undated", "what": "front"},
+    {"url": "https://news.yale.edu", "date": "2011-09", "what": "front"},
+    {"url": "https://theshopsatyale.com/shop/", "date": "2026-06", "what": "on the list of shops"}
+   ]
   },
   "campus-customs": {
    "name": "Campus Customs",
    "address": "57 Broadway",
    "batch": 2,
-   "state": "listed",
+   "state": "built",
    "at": [-285, -143],
-   "ids": ["w622912205"]
+   "ids": ["w622912205"],
+   "file": "broadway-shops.js",
+   "real": [
+    "three storeys of red brick under a curved top with a low arched window, two rows of four windows",
+    "black shopfront, white lettering, painted side walls"
+   ],
+   "signs": [
+    {"id": "campus-customs-name", "what": "its name in plain lettering", "owner": "Campus Customs", "cleared": false}
+   ],
+   "seen": [
+    {"url": "https://www.yalealumnimagazine.com/blog_posts/4272-yale-goes-shopping", "date": "2023-12", "what": "front at an angle"},
+    {"url": "https://theshopsatyale.com/shop/", "date": "2026-06", "what": "on the list of shops"}
+   ]
   },
   "urban-outfitters": {
    "name": "Urban Outfitters",
    "address": "43 Broadway",
    "batch": 2,
-   "state": "listed",
+   "state": "built",
    "at": [-259, -143],
-   "ids": ["w622912207"]
+   "ids": ["w399722190"],
+   "file": "broadway-shops.js",
+   "real": [
+    "the left third of the building of 29 to 45: grey metal and glass on two floors, grey band with raised letters"
+   ],
+   "note": "guess: the street level",
+   "signs": [
+    {"id": "urban-outfitters-name", "what": "its name in plain lettering", "owner": "Urban Outfitters", "cleared": false}
+   ],
+   "seen": [
+    {"url": "https://www.yalealumnimagazine.com/blog_posts/4422-cookie-time", "date": "2024-07", "what": "part of the front"},
+    {"url": "https://theshopsatyale.com/shop/", "date": "2026-06", "what": "on the list of shops"}
+   ]
   },
   "jcrew": {
    "name": "J.Crew",
    "address": "29 Broadway",
    "batch": 2,
-   "state": "listed",
-   "at": [-241, -88]
+   "state": "built",
+   "at": [-241, -88],
+   "ids": ["w399722190"],
+   "file": "broadway-shops.js",
+   "real": [
+    "the right third of the building of 29 to 45: orange brick, three glazed arches, two dark string courses with the name between, three upper windows, the middle one with a pediment"
+   ],
+   "signs": [
+    {"id": "jcrew-name", "what": "its name in plain lettering", "owner": "J.Crew", "cleared": false}
+   ],
+   "seen": [
+    {"url": "https://www.yalealumnimagazine.com/blog_posts/3012-give-our-regards-to-broadway", "date": "2018-11", "what": "the row"},
+    {"url": "https://theshopsatyale.com/shop/", "date": "2026-06", "what": "on the list of shops"}
+   ]
   },
   "junzi": {
    "name": "Junzi Kitchen",
    "address": "21 Broadway",
    "batch": 2,
-   "state": "listed",
+   "state": "built",
    "at": [-243, -73],
    "ids": ["w622912209"],
-   "note": "the narrow Gothic gable"
+   "file": "broadway-shops.js",
+   "real": [
+    "narrow gable of mixed brown and tan stone, dark windows in rows of three, three and one"
+   ],
+   "note": "guess: the ground floor",
+   "signs": [
+    {"id": "junzi-name", "what": "its name in plain lettering", "owner": "Junzi", "cleared": false}
+   ],
+   "seen": [
+    {"url": "https://www.yalealumnimagazine.com/blog_posts/2840-an-opening-on-broadway", "date": "2018-03", "what": "upper floors"}
+   ]
   },
   "lululemon": {
    "name": "lululemon",
-   "address": "13 Broadway",
+   "address": "11-13 Broadway",
    "batch": 2,
-   "state": "listed",
-   "at": [-226, -58]
+   "state": "built",
+   "at": [-226, -58],
+   "ids": ["w622912211"],
+   "file": "broadway-shops.js",
+   "real": [
+    "the left half of the low brick building: brick piers with pale caps, pale band, recessed door, red emblem"
+   ],
+   "signs": [
+    {"id": "lululemon-name", "what": "its name in plain lettering", "owner": "lululemon", "cleared": false}
+   ],
+   "seen": [
+    {"url": "https://www.yalealumnimagazine.com/blog_posts/3164-when-life-gives-you-lululemon", "date": "2019-07", "what": "front"},
+    {"url": "https://theshopsatyale.com/shop/", "date": "2026-06", "what": "on the list of shops"}
+   ]
   },
   "sweetgreen": {
    "name": "sweetgreen",
    "address": "1 Broadway",
    "batch": 2,
-   "state": "listed",
+   "state": "built",
    "at": [-222, -50],
-   "note": "opened 2025 in Patagonia's old shop"
+   "ids": ["w622912211"],
+   "file": "broadway-shops.js",
+   "real": [
+    "the round brick corner between two piers, dark green lettering, pale green awnings on the side bays"
+   ],
+   "signs": [
+    {"id": "sweetgreen-name", "what": "its name in plain lettering", "owner": "sweetgreen", "cleared": false}
+   ],
+   "seen": [
+    {"url": "https://www.yalealumnimagazine.com/blog_posts/4625-kale-bowl", "date": "2025-06", "what": "the corner"},
+    {"url": "https://theshopsatyale.com/dine/", "date": "2026-06", "what": "on the list of places to eat"}
+   ]
+  },
+  "second-street": {
+   "name": "2nd STREET",
+   "address": "272 Elm Street",
+   "batch": 2,
+   "state": "built",
+   "at": [-277, -44],
+   "ids": ["w39360789"],
+   "file": "broadway-shops.js",
+   "real": [
+    "building of 2018: two storeys of glass in pale metal, cream cornice, four storeys of brick, a grey one on top"
+   ],
+   "note": "guess: which bay the door is in",
+   "signs": [
+    {"id": "second-street-name", "what": "its name in plain lettering", "owner": "2nd STREET", "cleared": false}
+   ],
+   "seen": [
+    {"url": "https://www.yalealumnimagazine.com/blog_posts/4488-a-change-of-clothes", "date": "2024-11", "what": "the shopfront"},
+    {"url": "https://www.yalealumnimagazine.com/blog_posts/2904-building-broadway", "date": "2018-06", "what": "the building"},
+    {"url": "https://theshopsatyale.com/shop/", "date": "2026-06", "what": "on the list of shops"}
+   ]
+  },
+  "wonder": {
+   "name": "Wonder",
+   "address": "272-276 Elm Street",
+   "batch": 2,
+   "state": "built",
+   "at": [-294, -53],
+   "ids": ["w39360789"],
+   "file": "broadway-shops.js",
+   "real": [
+    "the west half of the same building, white name on a dark green band"
+   ],
+   "note": "guess: which bay the door is in",
+   "signs": [
+    {"id": "wonder-name", "what": "its name in plain lettering", "owner": "Wonder", "cleared": false}
+   ],
+   "seen": [
+    {"url": "https://www.yalealumnimagazine.com/blog_posts/4901-age-of-wonder", "date": "2026-07", "what": "the shopfront"},
+    {"url": "https://theshopsatyale.com/dine/", "date": "2026-06", "what": "on the list of places to eat"}
+   ]
+  },
+  "j-press": {
+   "name": "J. Press",
+   "address": "262 Elm Street",
+   "batch": 2,
+   "state": "built",
+   "at": [-254, -37],
+   "ids": ["w141130098"],
+   "file": "broadway-shops.js",
+   "real": [
+    "three storeys of red brick, white sash windows, white cornice"
+   ],
+   "note": "guess: the shopfront and its name: seen only as TYCO's, before J. Press moved in",
+   "signs": [
+    {"id": "j-press-name", "what": "its name in plain lettering", "owner": "J. Press", "cleared": false}
+   ],
+   "seen": [
+    {"url": "https://www.yalealumnimagazine.com/blog_posts/2904-building-broadway", "date": "2018-06", "what": "the building, with TYCO"},
+    {"url": "https://theshopsatyale.com/listings/j-press/", "date": "2026-12", "what": "its address"}
+   ]
+  },
+  "tyco": {
+   "name": "TYCO",
+   "address": "296 Elm Street",
+   "batch": 2,
+   "state": "built",
+   "at": [-311, -63],
+   "ids": ["w215319809"],
+   "file": "broadway-shops.js",
+   "real": [
+    "three storeys of brick, neo-classical, wide windows, a car's grille and 1916 in relief at the top"
+   ],
+   "note": "guess: all but that description",
+   "signs": [
+    {"id": "tyco-name", "what": "its name in plain lettering", "owner": "TYCO", "cleared": false}
+   ],
+   "seen": [
+    {"url": "https://www.tycoprinting.com/tyco-new-haven-moving.html", "date": "2021", "what": "the move here"},
+    {"url": "https://nhba.yale.edu/building?id=143", "date": "undated", "what": "description"}
+   ]
+  },
+  "nice-day": {
+   "name": "Nice Day and Tomatillo",
+   "address": "316 Elm Street",
+   "batch": 2,
+   "state": "built",
+   "at": [-357, -84],
+   "ids": ["w215319810"],
+   "file": "broadway-shops.js",
+   "real": [
+    "corner house of 1878, four storeys of brick, bracketed cornice, wooden shopfront"
+   ],
+   "note": "guess: all but that description, and which shop is on which side",
+   "signs": [
+    {"id": "nice-day-name", "what": "its name in plain lettering", "owner": "Nice Day; Tomatillo", "cleared": false}
+   ],
+   "seen": [
+    {"url": "https://theshopsatyale.com/dine/", "date": "2026-06", "what": "on the list of places to eat"}
+   ]
   },
   "yorkside": {
    "name": "Yorkside Pizza",
