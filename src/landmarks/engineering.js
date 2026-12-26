@@ -1,19 +1,18 @@
 // Engineering at Yale, between Prospect Street and Hillhouse Avenue, and a few neighbours. Becton Center (Marcel Breuer, 1970): two
 // facades of deep precast frames, one carried by six splayed piers over an open arcade on Prospect Street. In its plaza the oval glass
-// pavilion of Tsai CITY (Weiss/Manfredi, 2020); next to it the red Romanesque front of Watson Hall (1895) and Malone (Cesar Pelli, 2005),
+// pavilion of Tsai CITY (Weiss/Manfredi, 2020); beyond Watson Hall (watson-hall.js) Malone (Cesar Pelli, 2005),
 // a bow of glass along the old canal. Kirtland's portico, Dunham's and Rosenfeld's doors, Mason's limestone front; for the rest their stone or brick.
 import { ngon, offset, rect } from '../landmark-kit.js';
-import { archRing, lamp, lantern, place } from './college-parts.js';
+import { archRing, lantern, place } from './college-parts.js';
 
 export const name = 'Engineering and Hillhouse Avenue';
 const LIME = { wall: '#c3bcab', mat: 'ashlar', trim: '#d2cbba', roof: '#a7a196', roofMat: 'flat', glass: '#454e5a', crenel: 0 }, CONC = { wall: '#b6b5b1', mat: 'plain', trim: '#8d8a84', roof: '#a5a29b', roofMat: 'flat', glass: '#46525e' };
 const BRICK = { wall: '#99604d', mat: 'brick', trim: '#cfc7b4', roof: '#747a80', roofMat: 'slate', glass: '#454e5a', base: { h: 0.9, col: '#b5ab98' }, crenel: 0 }, tudor = (w, h, sp, sill = 1) => ({ type: 'tudor', w, h, sp, sill });
 const GROVE = { wall: '#a57461', trim: '#cdc3b0', roof: '#9b968d', win: { type: 'grid', w: 1.5, h: 1.5, sp: 2.9, sill: 1.05 }, floorH: 3.55, cornice: { h: 0.6, col: '#cdc3b0' }, door: 0 }; // square windows
-const RED = { wall: '#a5634f', mat: 'brick', trim: '#9b6450', roof: '#8d8780', roofMat: 'flat', glass: '#46515d', base: null, eave: 0 }, BROWN = { wall: '#9c7963', mat: 'ashlar', trim: '#aa8a74', roof: '#74706f', glass: '#444c57' };
+const BROWN = { wall: '#9c7963', mat: 'ashlar', trim: '#aa8a74', roof: '#74706f', glass: '#444c57' };
 export const styles = {
   m5987: ['concrete', { ...CONC, win: { type: 'none' } }],
   w217301902: ['sandstone', { wall: '#b9ab94', trim: '#3f4244', roof: '#94908a', roofMat: 'flat', glass: '#3f4a54', win: { type: 'grid', w: 1.15, h: 2.7, sp: 3.6, sill: 2.3 }, floorH: 5.25, base: null, eave: 0, parapet: 0.6, door: 0 }], // Malone, the stone side
-  w217270615: ['brownBrick', { ...RED, win: { type: 'arched', w: 1.35, h: 2.6, sp: 3.6, sill: 1.5 }, floorH: 4.75, base: { h: 1.3, col: '#8f6552' }, cornice: { h: 0.5, col: '#8f5a48' }, door: 0 }], // Watson
   w217270616: ['gothic', { ...LIME, roof: '#747c84', roofMat: 'slate', win: tudor(2.1, 2.1, 3.5, 0.75), floorH: 3.9, base: { h: 1, col: '#b7b09f' } }], // Leet Oliver
   w217270617: ['brickGothic', { ...BRICK, roof: '#9d978d', roofMat: 'flat', win: tudor(2.4, 2.15, 3.9, 0.7), floorH: 4.1 }], // Mason
   w217270620: ['gothic', { ...LIME, roof: '#7b8187', roofMat: 'slate', win: tudor(2.9, 2.6, 4.5, 1.5), floorH: 4.6, base: { h: 1.4, col: '#b7b09f' }, door: 0 }], // Dunham, the Gothic half
@@ -143,18 +142,6 @@ export function build(k) {
     // the stone front, seven windows across, set clear of the stepped line of the scan
     const s = m.at(-3.92, -22.1, 180 + 41.4), L = 14.4475, stone = own({ wall: '#b9ab94', mat: 'ashlar', trim: '#3f4244', roof: '#94908a', glass: '#3f4a54' }, { type: 'grid', w: 1.15, h: 2.7, sp: 4.085, sill: 2.3 }, { floorH: 5.25 }); s.wall([-L, 0], [L, 0], -1.5, 22, stone, { bays: 7, foot: 0 }); s.face([[L, -1.5, 0], [L, 22, 0], [L, 22, -2.4], [L, -1.5, -2.4]], stone, { out: [1, 0, 0] }); s.face([[-L, 22, 0], [L, 22, 0], [L, 22, -1.4], [-L, 22, -1.4]], stone, { flags: F.ROOF | F.FLAT, out: [0, 1, 0] });
     s.near.box(0, 0.2, L * 2 + 0.3, 0.5, 21.75, 21.95, dark, { flags: F.TRIM, roof: dark }); s.near.cap(rect(0, 0.2, L * 2 + 0.3, 0.5), 21.75, dark, { flags: F.TRIM, up: false }); s.box(-L + 2.6, 0.05, 4.4, 0.24, 7, 10.6, stone, P); s.open(-L + 2.6, 7.35, 0.18, 3.8, 2.9, glass, { m: 0.12 }); }
-
-  // ---- Watson Hall: five tall arched bays on Prospect Street, twin arches over them, a row of little arches under the parapet
-  k.home(213, -287); { const g = 1.5, w = k.at(213.54, -288.03, -11.85, -2.8).at(-20, 0, -90, g), n = w.near, brick = own({ ...RED, trim: '#ad8a76' }), pane = own({ ...RED, trim: '#85634c' }, { type: 'ribbon' }), ring = own({ ...RED, trim: '#b8765f' }), row = own({ ...RED, trim: '#74493b', glass: '#543a33' }, { type: 'arched', w: 0.4, h: 0.85, sp: 0.615, sill: 0.12 }, { floorH: 1.3 }), T = { flags: F.TRIM };
-    const glazed = (x, y, h) => { w.open(x, y, 0.35, 1.72, h, pane, { m: 0.1 }); n.box(x, 0.43, 1.72, 0.07, y + h * 0.42, y + h * 0.42 + 0.1, pane, T); n.box(x, 0.43, 0.09, 0.06, y, y + h * 0.42, pane, T); };
-    w.box(0, 0.05, 24.5, 0.6, -3, 19, brick, { plain: true, sides: j => j === 2 ? false : null }); w.box(0, 0.45, 24.7, 0.9, -3, 1.2, brick, P); w.at(0, 0.62).arches([-9, 0], [9, 0], 1.2, 10.3, brick, { n: 5, w: 2.35, spring: 7.35, rise: 1.175, depth: 0.27, back: false });
-    for (const q of [-1, 1]) { w.box(q * 9.4, 0.48, 0.8, 0.28, 1.2, 10.3, brick, U); w.box(q * 11, 0.5, 2.5, 0.6, 1.2, 19, brick, P); } w.box(0, 0.48, 19.6, 0.28, 10.3, 17.2, brick, P);
-    for (const x of [-7.2, -3.6, 0, 3.6, 7.2]) { if (x) glazed(x, 1.35, 1.85); glazed(x, 4.35, 2.45); w.open(x, 7.95, 0.35, 1.7, 1.4, pane, { rise: 0.85, m: 0.1 }); n.box(x, 0.4, 2.3, 0.14, 4.05, 4.25, brick, T); archRing(n, x, 0.62, 2.35, 8.5, 8.55, 1.175, 0.24, 0.08, ring, { jambs: false });
-      for (const q of [-0.6, 0.6]) { w.open(x + q, 11.5, 0.62, 0.56, 2.7, pane, { rise: 0.28, m: 0.08 }); n.box(x + q, 0.7, 0.56, 0.07, 12.75, 12.84, pane, T); archRing(n, x + q, 0.62, 0.95, 11.05, 13.85, 0.475, 0.16, 0.08, ring); } }
-    w.wall([-9.6825, 0.7], [9.6825, 0.7], 15.2, 16.6, row, { bays: 31 }); for (const y of [15.05, 16.6]) n.box(0, 0.68, 19.5, 0.18, y, y + 0.14, brick, T); for (const [y, h, o] of [[1.1, 0.25, 0.14], [10.85, 0.2, 0.12], [17.1, 0.3, 0.16], [18.8, 0.2, 0.14]]) n.band(rect(0, 0.36, 24.7, 0.88), y, h, o, brick, { slope: 0.06 }); for (const [y, up] of [[18.8, false], [19, true]]) n.cap(rect(0, 0.575, 19.5, 0.45), y, brick, { flags: F.TRIM, up }); // the coping's middle, where the wall stands back
-    // the door: a round arch in rings between two round brick piers, a lamp on each
-    w.box(0, 0.6, 3.2, 0.9, 1.2, 4.2, brick, P); n.band(rect(0, 0.6, 3.2, 0.9), 4.05, 0.26, 0.1, brick, { slope: 0.08 }); w.open(0, 0.05, 1.06, 1.5, 2.65, glaze, { rise: 0.75, m: 0.05 }); archRing(n, 0, 1.06, 1.6, 0, 1.9, 0.8, 0.2, 0.07, ring); archRing(n, 0, 1.06, 2, 0, 1.9, 1, 0.22, 0.13, ring); w.at(0, 1).steps(0, 0, 3.4, 1, conc);
-    for (const x of [-1.76, 1.76]) { w.lathe(x, 0.98, [[0.5, -1], [0.5, 4.65]], brick, { n: 12 }); n.lathe(x, 0.98, [[0.58, 4.6], [0.58, 4.85], [0.12, 5.1]], brick, { n: 12, ...T }); n.lathe(x, 0.98, [[0.58, -0.5], [0.58, 0.3], [0.5, 0.36]], brick, { n: 12, ...T }); n.box(x, 1.54, 0.34, 0.16, 2.15, 2.65, lamp(k), { plain: true, flags: F.GLOW }); } }
 
   // ---- Kirtland: a giant order of four columns on a high basement, a flight of steps before it
   k.home(231, -154); { const h = k.at(231.21, -154.36, -16.52, -2.9), g = h.at(9.6, -0.3, 90), n = g.near, stone = own({ ...BROWN, mat: 'plain' }, { type: 'sash' }), D = 3;
