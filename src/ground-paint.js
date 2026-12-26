@@ -88,7 +88,16 @@ function paintJoints(c, cells) { // concrete walks, underfoot only: a faint expa
   c.save(); const clip = new Path2D(); for (const k of cells) clip.addPath(k.path.walk); c.clip(clip, 'evenodd'); c.beginPath(); c.lineCap = 'butt'; c.strokeStyle = 'rgba(96,88,74,0.3)'; c.lineWidth = 0.05;
   for (const { w, cls, p, box } of ROADS) { if (cls !== 0 || !inView(box, w)) continue; let s = 1.5; const hw = w / 2 + 0.7;
     for (let k = 0; k + 1 < p.length; k++) { const [ax, az] = p[k], [bx, bz] = p[k + 1], L = Math.hypot(bx - ax, bz - az); if (L < 1e-3) continue; const tx = (bx - ax) / L, tz = (bz - az) / L; for (; s < L; s += 3) { const x = ax + tx * s, z = az + tz * s; c.moveTo(x - tz * hw, z + tx * hw); c.lineTo(x + tz * hw, z - tx * hw); } s -= L; } }
-  c.stroke(); c.restore(); c.lineCap = 'round';
+  c.stroke(); c.restore(); paintBond(c); c.lineCap = 'round';
+}
+const BOND = { pavers: [0.5, 1, 'rgba(112,88,66,0.3)'], slabs: [1.1, 1.8, 'rgba(70,78,82,0.34)'] }; // courses this deep, stones this long
+function paintBond(c) { // a landmark's pavers and slabs, underfoot only: laid in courses, every other one half a stone along
+  PLAZAS.forEach(({ r, box, joints, deg }, i) => { if (!joints || !inView(box)) return; const [d, l, col] = BOND[joints], a = deg * Math.PI / 180, C = Math.cos(a), S = Math.sin(a);
+    const [x0, z0, x1, z1] = [Math.max(box[0], CULL[0]), Math.max(box[1], CULL[1]), Math.min(box[2], CULL[2]), Math.min(box[3], CULL[3])], uv = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => [x * C - z * S, x * S + z * C]), U = uv.map(p => p[0]), V = uv.map(p => p[1]), u0 = Math.min(...U), u1 = Math.max(...U);
+    c.save(); trace(c, [r]); c.clip(); for (const p of PLAZAS.slice(i + 1)) if (p.col && p.box[0] < box[2] && p.box[2] > box[0] && p.box[1] < box[3] && p.box[3] > box[1]) { c.beginPath(); c.rect(x0 - 9, z0 - 9, x1 - x0 + 18, z1 - z0 + 18); c.moveTo(...p.r[0]); for (const q of p.r.slice(1)) c.lineTo(...q); c.closePath(); c.clip('evenodd'); }
+    const line = (u, v, w, t) => { c.moveTo(u * C + v * S, v * C - u * S); c.lineTo(w * C + t * S, t * C - w * S); }; c.beginPath(); c.strokeStyle = col; c.lineWidth = 0.05;
+    for (let j = Math.floor(Math.min(...V) / d); j * d < Math.max(...V); j++) { line(u0, j * d, u1, j * d); for (let u = (Math.floor(u0 / l) + (j & 1) / 2) * l; u < u1; u += l) line(u, j * d, u, (j + 1) * d); }
+    c.stroke(); c.restore(); });
 }
 // Blades root on the terrain, so they poke up through anything low built over it (fountains, flower beds, steps,
 // plinths, porches). Low up-facing triangles of the built geometry are collected here, in 64 m cells, and painted out.
