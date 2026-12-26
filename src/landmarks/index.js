@@ -77,6 +77,7 @@ import * as osborn from './osborn.js';
 import * as payneWhitney from './payne-whitney.js';
 import * as peabody from './peabody.js';
 import * as phelps from './phelps.js';
+import * as piersonCourts from './pierson-courts.js';
 import * as powerPlant from './power-plant.js';
 import * as publicLibrary from './public-library.js';
 import * as rudolph from './rudolph.js';
@@ -112,7 +113,7 @@ export const LANDMARKS = [
   federalCourthouse, federalPlaza, gardenSculptures, green, greenChurches, greenFence, greenHall, hallOfRecords, harkness, hillhouse,
   hillhouseEast, hospital, houses, humanities, ingalls, jeCourtyard, kline, kroon, laCasa, laboratories, lanmanWright, lawSchool,
   linslyChittenden, louisLunch, marshHall, medical, morseCourt, morseStiles, motw, murrayCourts, murrayFranklin, nacc, oldCampus, oldCampusStatues, olmo, osborn,
-  payneWhitney, peabody, phelps, powerPlant, publicLibrary, rudolph, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys,
+  payneWhitney, peabody, phelps, piersonCourts, powerPlant, publicLibrary, rudolph, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys,
   stations, sterling, streetHall, tombs, trinityGreen, trumbullJeHopper, trustTower, unitedChurch, universityTheatre, vanderbilt,
   weirHall, whitneyShops, willoughbys, wolfsHead, woodbridge, yorkStreet, yorkTowers,
 ];
