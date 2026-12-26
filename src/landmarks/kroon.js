@@ -74,8 +74,11 @@ export function build(k) {
   wall([41.7, -8.3], [41.7, -1.7], 1.1); wall([41.7, 0.8], [41.7, 8], 1.1); wall([33.3, 7.9], [39.2, 7.9], 1.5); wall([33.4, 10], [41.6, 10], -2.1, 1.05); wall([41.6, 10], [41.6, 35.6], 1.05, -2); run(-2.25, [41.6, 35.6], [33.4, 35.6], [33.4, 10]);
   flight(40.3, 9, -90, 1.7, 19, 0.36, 0.151, 0.385); rail([33.2, 9.6], [40.3, 9.6], -2.4, 0.36);
   f.cap(rect(37.5, 22.8, 8.2, 25.6), -2.5, wood({ wall: '#4d5c58' })); const reeds = ['#7d8a4c', '#93955a', '#6a7d48'].map(c => wood({ wall: c }));
-  for (let i = 0; i < 110; i++) { const x = 34.4 + (i * 0.618034 % 1) * 6.2, z = 11.1 + (i + 0.5) / 110 * 23.4, h = 0.55 + (i * 0.381966 % 1) * 0.7; // tufts of five bent blades
-    for (let j = 0; j < 5; j++) { const v = (i * 1.7 + j * 1.2566), c = Math.cos(v), s = Math.sin(v), B = [[x - s * 0.13, -2.55, z + c * 0.13], [x + s * 0.13, -2.55, z - c * 0.13], [x + c * h * 0.55, -2.5 + h * (0.75 + j % 3 * 0.12), z + s * h * 0.55]]; for (const o of [1, -1]) f.near.face(B, reeds[(i + j) % 3], { out: [c * o, -0.6 * o, s * o] }); } }
+  const BANK = [[10.3, 33.8, 0], [12, 35.2, -1.05], [14, 37, -1.3], [17.4, 37.6, -1.15], [21, 38.6, -1.35], [23.5, 39.2, -1.8], [26.5, 40.4, -2.25], [29, 41.1, -2.48]]; // where the land comes up to the east wall, planted: [z, foot of the bank, height at the wall]
+  f.sheet([0, 1].map(t => BANK.map(([z, x, y]) => [t ? 41.4 : x, t ? y : -2.55, z])), wood({ wall: '#5f7a45' }), { out: [0, 1, 0] });
+  const bed = (x, z) => { const i = BANK.findIndex((q, j) => j && q[0] >= z); if (i < 0) return -2.5; const [A, B] = [BANK[i - 1], BANK[i]], t = (z - A[0]) / (B[0] - A[0]), m = j => A[j] + (B[j] - A[j]) * t; return -2.5 + Math.max(0, (x - m(1)) / (41.4 - m(1))) * (m(2) + 2.5); };
+  for (let i = 0; i < 110; i++) { const x = 34.4 + (i * 0.618034 % 1) * 6.2, z = 11.1 + (i + 0.5) / 110 * 23.4, h = 0.55 + (i * 0.381966 % 1) * 0.7, y = bed(x, z); // tufts of five bent blades
+    for (let j = 0; j < 5; j++) { const v = (i * 1.7 + j * 1.2566), c = Math.cos(v), s = Math.sin(v), B = [[x - s * 0.13, y - 0.05, z + c * 0.13], [x + s * 0.13, y - 0.05, z - c * 0.13], [x + c * h * 0.55, y + h * (0.75 + j % 3 * 0.12), z + s * h * 0.55]]; for (const o of [1, -1]) f.near.face(B, reeds[(i + j) % 3], { out: [c * o, -0.6 * o, s * o] }); } }
 
   // the lower court's corner towards Osborn: steps through the planted bank, its low walls, and the glass roofs over the bicycles
   flight(-15.4, 38.1, -45, 3, 14, -2.84, 0.155, 0.45); { const c = Math.SQRT1_2, P = (u, v) => [-15.4 - c * u - c * v, 38.1 + c * u - c * v]; for (const v of [-1.72, 1.72]) { wall(P(0, v), P(6.3, v), -2.6, -4.8); rail(P(6.2, v * 0.81), P(0, v * 0.81), -5, -2.84); } }
