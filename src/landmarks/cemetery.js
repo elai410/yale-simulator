@@ -1,8 +1,9 @@
 // Grove Street Cemetery, the New Haven Burial Ground (1797). The Egyptian Revival gate (Henry Austin, 1845) is built from the measured
 // drawings of 1964: two battered brownstone pylons 14.6 m across, two lotus-bud columns between them, square piers behind, and one
 // deep cavetto cornice over all. Behind it the little brick chapel, the iron fence on Grove Street, the stone wall on the other three
-// sides, and the family plots in rows along the avenues.
+// sides, and the family plots in rows along the avenues, every stone where the laser saw one.
 import { headAt, ngon, offset, rect } from '../landmark-kit.js';
+import { CURBS, EDGES, HEDGES, STONES } from './cemetery-scan.js';
 
 export const name = 'Grove Street Cemetery', replaces = ['w364699771', 'w363474084'];
 
@@ -71,6 +72,7 @@ function chapel(k) {
   for (let i = 0; i + 1 < a.length; i++) { const [p, q] = [b[i], b[i + 1]]; f.face([a[i], a[i + 1], q, p].map(([x, y]) => [x, y, 3.95]), brick, { flags: T, out: [0, 0, 1] }); f.face([[...p, 3.95], [...q, 3.95], [...q, 0], [...p, 0]], brick, { flags: k.F.ROOF, out: [p[0] + q[0], 1, 0] }); }
   for (const t of [-1, 1]) { f.box(t * 2.2, 3.72, 0.5, 0.5, 3.75, 4.3, brick, { flags: T, roof: brick }); f.cap(rect(t * 2.2, 3.72, 0.5, 0.5), 3.75, brick, { flags: T, up: false }); n.open(t * 0.36, 5.05, 3.65, 0.44, 1.3, light, { rise: 0.42, m: 0.1 }); n.box(t * 1.55, 3.68, 0.6, 0.06, 1.5, 2.4, fan, { plain: true }); }
   n.box(0, 3.72, 1.7, 0.16, 4.87, 4.99, brick, { flags: T }); n.open(0, 0.32, 3.65, 1.7, 3.2, fan, { rise: 1.05, m: 0.2, proud: 0.1 }); n.box(0, 3.76, 1.5, 0.14, 0.3, 2.45, fan, { plain: true, roof: fan }); n.steps(0, 3.65, 2.6, 2, brick);
+  const gilt = k.style('brownstone', { ...o, mat: 'plain', wall: '#d8b04a', trim: '#d8b04a', win: NONE }); for (const t of [-1, 1]) n.face([[0, 6.55, 3.7], [t * 0.36, 6.82, 3.72], [t * 0.4, 6.6, 3.72], [t * 0.24, 6.42, 3.72], [0, 6.45, 3.7]], gilt, { flags: T, out: [0, 0, 1] }); // the gilded moth
   for (const t of [-1, 1]) { const g = n.at(t * 3.8, 0, t * 90); for (const x of [-0.85, 0, 0.85]) g.open(x, 1.6, 0, 0.5, 1.9, light, { rise: 0.45, m: 0.12 }); g.open(0, 5, 0, 0.42, 1.1, light, { rise: 0.4, m: 0.1 }); for (const x of [-1.7, -4.2]) n.open(0.2 + t * 2.5, 1.3, x - 3.4, 0.8, 1.9, light, { turn: t * 90, rise: 0.3, m: 0.12 }); }
 }
 
@@ -95,43 +97,57 @@ function enclosure(k, iron, T) {
     for (const [t, y0, e] of [[1, null, 0.28], [-1, null, 0.28], [1, 0.14, 0.34], [-1, 0.14, 0.34]]) { const p = E.map((q, c) => [q[0] + m[c][0] * e * t, q[1] + m[c][1] * e * t]), lo = y0 ? tops.map(y => y - y0) : [foot, foot]; W.face([[p[0][0], lo[0], p[0][1]], [p[1][0], lo[1], p[1][1]], [p[1][0], tops[1], p[1][1]], [p[0][0], tops[0], p[0][1]]], s, { flags: y0 ? k.F.TRIM : k.F.PLAIN, out: [n[0] * t, 0, n[1] * t] }); }
     W.face([[0, 1], [1, 1], [1, -1], [0, -1]].map(([c, t]) => [E[c][0] + m[c][0] * 0.34 * t, tops[c], E[c][1] + m[c][1] * 0.34 * t]), s, { flags: k.F.TRIM, out: [0, 1, 0] });
   });
-  for (const p of [WALL[0], WALL[5]]) { k.home(...p); k.at(...p, -29.5).box(0, 0, 0.9, 0.9, -1.5, 2.7, s, { plain: true, roof: s }); }
+  WALL.forEach((p, i) => { k.home(...p); const g = k.at(...p, i % 5 ? 11.9 : -29.5), y = Math.max(0, ...[-1.5, 1.5].map(q => h(p, N[i], q) - g.y)) + 2.5; g.loft(rect(0, 0, 1.3, 1.3), -1.5, rect(0, 0, 0.95, 0.95), y, s, { flags: k.F.PLAIN }); g.box(0, 0, 1.12, 1.12, y, y + 0.2, s, { plain: true, roof: s }); }); // square pillars at the corners, leaning in as they rise
   for (const [A, B] of FENCES) along(A, B, 8.6, (a, b, d, L, i) => { // pickets between cast-iron posts, each stretch level with its own ground
     k.home(...a); const y0 = k.ground(...a), y1 = k.ground(...b), g = k.at(...a, -Math.atan2(d[1], d[0]) * 180 / Math.PI, y0).near, m = Math.round(L / 0.28), up = u => (y1 - y0) * u;
-    if (i) { g.box(0, 0, 0.26, 0.26, -0.5, 0.4, iron, { plain: true }); g.box(0, 0, 0.17, 0.17, 0.4, 2.25, iron, { plain: true, top: false }); g.box(0, 0, 0.3, 0.3, 2.25, 2.35, iron, { plain: true }); g.ball(0, 0, 2.47, 0.13, iron, { n: 6, m: 3 }); }
+    if (i) { g.box(0, 0, 0.26, 0.26, -0.5, 0.4, iron, { plain: true }); for (const p of [-1, 1]) for (const q of [-1, 1]) g.box(p * 0.12, q * 0.12, 0.06, 0.06, 0.4, 2.05, iron, { plain: true, top: false }); g.box(0, 0, 0.3, 0.3, 1.1, 1.2, iron, { plain: true }); g.box(0, 0, 0.3, 0.3, 2.05, 2.2, iron, { plain: true }); g.loft(rect(0, 0, 0.3, 0.3), 2.2, rect(0, 0, 0.44, 0.44), 2.34, iron, { ...T, top: true }); g.lathe(0, 0, [[0.05, 2.34], [0.13, 2.5], [0.05, 2.6], [0, 2.68]], iron, { n: 6 }); } // an open pier, its coved cornice and its urn
     for (let j = 1; j < m; j++) bar(g, j * L / m, up(j / m) + 0.08, up(j / m) + 1.95, 0.02, iron, T); for (const [y, t] of [[0.18, 0.06], [1.45, 0.05], [1.68, 0.06]]) rail(g, 0, y, L, up(1) + y, t, iron, T);
   });
 }
 
-// The graves: family plots in rows along the avenues, thickest near the gate. Everything is seeded, so they always stand in the same places.
-const AVENUES = [-168, -142.4, -117.3, -90.3, -64.2, -39, -24.2, 0.5, 27.4, 54, 81.8, 106.6, 124], PATHS = [ // in the avenues' own frame: across, along
-  [[-168, -180], [-142, -178], [-90, -175], [0.6, -171], [54, -168], [102, -165]], [[-113, -34], [-61, -20.5], [-23, -8.7], [-6, -3.9], [0, 0], [27.6, 9.5], [82, 26.2], [107, 32]], [[107, -160], [82, -178.5], [54, -197], [27.7, -215], [1, -232.7], [-25, -250.6], [-64, -279], [-73, -286], [-117, -288], [-217, -292.6]]];
-const away = (u, v, line) => Math.min(...line.slice(1).map((b, i) => { const a = line[i], d = [b[0] - a[0], b[1] - a[1]], t = Math.max(0, Math.min(1, ((u - a[0]) * d[0] + (v - a[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2))); return Math.hypot(u - a[0] - d[0] * t, v - a[1] - d[1] * t); }));
-const inside = (x, z) => { let c = false; for (let i = 0, j = WALL.length - 1; i < WALL.length; j = i++) { const [a, b] = WALL[i], [p, q] = WALL[j]; if (b > z !== q > z && x < (p - a) * (z - b) / (q - b) + a) c = !c; } return c; };
+// The graves stand where the laser found them (cemetery-scan.js): some 4,500 stones in their rows, hedged and curbed family plots, grass
+// lanes between the rows. What each looks like is seeded from its size, after photographs: pale marble and granite, brownstone, dark slate.
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', CODE = Object.fromEntries([...LETTERS].map((c, i) => [c, i]));
+const read = (text, sizes, each) => { let p = 0; const next = n => { let v = 0; while (n--) v = v * 64 + CODE[text[p++]]; return v; }; while (p < text.length) each(...sizes.map(next)); };
+const across = q => q / 10 - 230, along_ = q => q / 10 - 310;
 function graves(k) {
-  let seed = 1797; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, F = k.F, TONE = [[0, F.PLAIN], [0, F.TRIM], [0, F.ROOF | F.FLAT], [0, F.PLAIN], [0, F.TRIM], [1, F.PLAIN], [1, F.TRIM], [1, F.ROOF | F.FLAT]];
-  const rows = [plainRow(k, { wall: '#d2ccbf', trim: '#bfbbb0', roof: '#aeaba2' }), plainRow(k, { wall: '#99958e', trim: '#8f6f60', roof: '#7f7c78' })], grid = k.at(37.6, -220.8, -11.9, 0);
-  const slab = (h, x, w, H, kind, [s, flags], far) => { // flat, round-shouldered or peaked; the far ones thin to an edge at the top
-    const r = rows[s], top = kind === 0 ? [[w, H], [-w, H]] : kind === 1 ? [[w, H * 0.84], [w * 0.55, H], [-w * 0.55, H], [-w, H * 0.84]] : [[w, H * 0.86], [0, H], [-w, H * 0.86]], p = [[-w, -0.3], [w, -0.3], ...top];
-    for (const t of [-1, 1]) { h.face(p.map(([a, y], i) => [x + a, y, i > 1 && far ? 0 : t * 0.06]), r, { flags, out: [0, 0, t] }); if (far) h.face([[x + t * w, -0.3, 0.06], [x + t * w, -0.3, -0.06], [x + t * w, top[0][1], 0]], r, { flags, out: [t, 0, 0] }); }
-    if (!far) for (let i = 1; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; h.face([[x + a[0], a[1], 0.06], [x + a[0], a[1], -0.06], [x + b[0], b[1], -0.06], [x + b[0], b[1], 0.06]], r, { flags, out: [b[1] - a[1], a[0] - b[0], 0] }); }
-  };
-  const monument = (h, x, kind, [s, flags], H) => { const r = rows[s], o = { flags, top: false }, b = (w, d, y0, y1, e = o) => h.box(x, 0, w, d, y0, y1, r, e), lid = (w, y) => h.cap(rect(x, 0, w, w), y, r, { flags }), taper = (w0, y0, w1, y1) => h.loft(rect(x, 0, w0, w0), y0, rect(x, 0, w1, w1), y1, r, { flags });
-    if (kind === 0) { const w = H * 0.1; b(w * 2.2, w * 2.2, -0.3, H * 0.1); lid(w * 2.2, H * 0.1); taper(w * 1.25, H * 0.1, w * 0.82, H * 0.92); taper(w * 0.82, H * 0.92, 0, H); } // an obelisk
-    else if (kind === 1) { b(1.15, 1.15, -0.3, 0.35); lid(1.15, 0.35); b(0.75, 0.75, 0.35, H * 0.72); taper(1.02, H * 0.72, 0.3, H); h.cap(rect(x, 0, 1.02, 1.02), H * 0.72, r, { flags, up: false }); } // a pedestal with a hipped cap
-    else if (kind === 2) { b(0.95, 0.95, -0.3, 0.4); lid(0.95, 0.4); taper(0.66, 0.4, 0.56, H * 0.62); h.box(x, 0, 0.78, 0.78, H * 0.62, H * 0.68, r, { flags }); h.lathe(x, 0, [[0.09, H * 0.68], [0.25, H * 0.85], [0.1, H * 0.95], [0, H]], r, { n: 6, flags }); } // one with an urn
-    else if (kind === 3) { b(0.8, 0.6, -0.3, 0.45); lid(0.8, 0.45); b(0.2, 0.18, 0.45, H); h.box(x, 0, 0.85, 0.16, H * 0.68, H * 0.68 + 0.2, r, { flags }); h.cap(rect(x, 0, 0.2, 0.18), H, r, { flags }); } // a cross
-    else { b(1.9, 0.9, -0.3, 0.7); h.box(x, 0, 2.1, 1.1, 0.7, 0.82, r, { flags }); } }; // a chest tomb
-  const at = (u, v) => { const [x, , z] = grid.pt([u, 0, v]); k.home(x, z); return k.at(x, z, 78.1, k.ground(x, z)); };
-  for (const [u, v, H] of [[96, -150, 8.6], [-31, -120, 6.5], [40, -60, 5.4]]) monument(at(u, v), 0, 0, TONE[5], H); // the tallest obelisks
-  for (let i = 0; i + 1 < AVENUES.length; i++) for (const side of AVENUES[i + 1] - AVENUES[i] < 18 ? [0.5] : [0.24, 0.76]) for (let v = 24; v > -285; v -= 6.4) {
-    const u = AVENUES[i] + (AVENUES[i + 1] - AVENUES[i]) * side + (rnd() - 0.5) * 1.2, r = rnd(), r2 = rnd(), w = v + (rnd() - 0.5) * 1.2, near = Math.max(0, -v + 0.31 * u); // how far in from Grove Street
-    if (r > 1 - near / 140 && r > 0.1) continue; const [x, , z] = grid.pt([u, 0, w]);
-    if (!inside(x, z) || PATHS.some(p => away(u, w, p) < 5.5) || Math.hypot(x - 33.5, z + 236) < 11 || WALL.slice(1).some((b, j) => away(x, z, [WALL[j], b]) < 3) || FENCES.some(q => away(x, z, q) < 3)) continue;
-    const h = at(u, w), tone = TONE[Math.floor(rnd() * 8)];
-    if (r2 < 0.42) { const kind = [0, 1, 1, 2, 2, 3, 3, 4][Math.floor(rnd() * 8)]; monument(h, 0, kind, tone, kind === 0 ? 3 + rnd() * 1.8 : 1.9 + rnd() * 0.7); if (rnd() < 0.55) for (const t of [-1, 1]) slab(h.near, t * (1.7 + rnd() * 0.4), 0.27, 0.65 + rnd() * 0.3, 1, tone, near > 45); }
-    else { const m = 2 + Math.floor(rnd() * 3), kind = Math.floor(rnd() * 3), H = 0.75 + rnd() * 0.5; for (let j = 0; j < m; j++) slab(h.near, (j - (m - 1) / 2) * 1.35, 0.27 + rnd() * 0.07, H * (0.85 + rnd() * 0.3), kind, rnd() < 0.7 ? tone : TONE[Math.floor(rnd() * 8)], near > 45); }
-  }
+  let seed = 1797; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, F = k.F, grid = k.at(37.6, -220.8, -11.9, 0), flat = c => plainRow(k, { mat: 'plain', roofMat: 'plain', ...c });
+  const pale = flat({ wall: '#cfcbc0', trim: '#b9b6ad', roof: '#a9a69c' }), warm = flat({ wall: '#b8aa94', trim: '#a0958a', roof: '#c2b7a2' }), red = flat({ wall: '#8f6450', trim: '#7d5648', roof: '#a07661' }), dark = flat({ wall: '#6a6766', trim: '#585759', roof: '#7b7976' });
+  const T3 = [F.PLAIN, F.TRIM, F.ROOF | F.FLAT], tone = r => { const s = r < 0.56 ? pale : r < 0.76 ? warm : r < 0.89 ? red : dark; return [s, T3[Math.floor(rnd() * 3)]]; };
+  const at = (u, v) => { const [x, , z] = grid.pt([u, 0, v]); k.home(x, z); return k.at(x, z, 78.1, k.ground(x, z)); }; // +x runs along the row
+  // a tablet: square, round-headed, with shoulders, or peaked; its back and front and the narrow sides, thinning to an edge at the top
+  const HEADS = [w => [[w, 1], [-w, 1]], w => [[w, 0.84], [w * 0.6, 0.96], [0, 1], [-w * 0.6, 0.96], [-w, 0.84]], w => [[w, 0.86], [w * 0.62, 0.88], [0, 1], [-w * 0.62, 0.88], [-w, 0.86]], w => [[w, 0.86], [0, 1], [-w, 0.86]]];
+  const tablet = (h, w, H, kind, [s, flags], lean) => { const top = HEADS[kind](w).map(([x, y]) => [x, y * H]), p = [[-w, -0.3], [w, -0.3], ...top], z = (y, t) => lean * y + t * (y > 0 ? 0.035 : 0.075);
+    for (const t of [-1, 1]) { h.face(p.map(([x, y]) => [x, y, z(y, t)]), s, { flags, out: [0, 0, t] }); const y = top[0][1]; h.face([[t * w, -0.3, z(-0.3, 1)], [t * w, -0.3, z(-0.3, -1)], [t * w, y, z(y, -1)], [t * w, y, z(y, 1)]], s, { flags, out: [t, 0, 0] }); }
+    if (kind === 0) h.face([[-w, H, z(H, 1)], [w, H, z(H, 1)], [w, H, z(H, -1)], [-w, H, z(H, -1)]], s, { flags: F.ROOF | F.FLAT, out: [0, 1, 0] }); };
+  const monument = (h, kind, [s, flags], H) => { const o = { flags, top: false }, b = (w, d, y0, y1) => h.box(0, 0, w, d, y0, y1, s, o), lid = (w, d, y) => h.cap(rect(0, 0, w, d), y, s, { flags }), taper = (a, y0, c, y1) => h.loft(rect(0, 0, a, a), y0, rect(0, 0, c, c), y1, s, { flags });
+    if (kind === 0) { const w = Math.min(0.62, 0.3 + H * 0.05), y = H * 0.2; b(w * 2, w * 2, -0.3, y * 0.45); lid(w * 2, w * 2, y * 0.45); b(w * 1.45, w * 1.45, y * 0.45, y); lid(w * 1.45, w * 1.45, y); taper(w, y, w * 0.66, H - w * 0.5); taper(w * 0.66, H - w * 0.5, 0, H); } // an obelisk on its pedestal
+    else if (kind === 1) { b(1.05, 1.05, -0.3, 0.3); lid(1.05, 1.05, 0.3); b(0.68, 0.68, 0.3, H * 0.76); h.cap(rect(0, 0, 0.94, 0.94), H * 0.76, s, { flags, up: false }); taper(0.94, H * 0.76, 0.94, H * 0.82); taper(0.94, H * 0.82, 0.1, H); } // a pedestal under a hipped cap
+    else if (kind === 2) { b(0.85, 0.85, -0.3, 0.3); lid(0.85, 0.85, 0.3); taper(0.6, 0.3, 0.52, H * 0.6); h.box(0, 0, 0.72, 0.72, H * 0.6, H * 0.66, s, { flags }); h.lathe(0, 0, [[0.09, H * 0.66], [0.24, H * 0.84], [0.1, H * 0.94], [0, H]], s, { n: 6, flags }); } // an urn
+    else if (kind === 3) { b(0.72, 0.52, -0.3, 0.35); lid(0.72, 0.52, 0.35); b(0.2, 0.17, 0.35, H); h.box(0, 0, 0.8, 0.15, H * 0.68, H * 0.68 + 0.2, s, { flags }); h.cap(rect(0, 0, 0.2, 0.17), H, s, { flags }); } // a cross
+    else if (kind === 4) { b(1.8, 0.8, -0.3, H - 0.12); h.box(0, 0, 2, 1, H - 0.12, H, s, { flags }); } // a chest tomb
+    else { b(0.8, 0.8, -0.3, 0.35); lid(0.8, 0.8, 0.35); h.lathe(0, 0, [[0.27, 0.35], [0.22, H * 0.94], [0, H]], s, { n: 8, flags }); } }; // a broken column
+  let style = 0, row = [pale, 0]; read(STONES, [2, 2, 1, 1], (a, b, hh, e) => {
+    const u = across(a), v = along_(b), H = hh * 0.15 + 0.08, wide = e * 0.1, f = at(u, v), h = f.near, t = tone(rnd()); if (rnd() < 0.35) { style = Math.floor(rnd() * 4); row = t; } // a family's stones are alike
+    if (H < 0.42) return h.box(0, 0, 0.42, 0.16, -0.2, Math.max(0.2, H - 0.05), t[0], { flags: t[1], under: false }); // a footstone
+    if (H > 2.5) return monument(f, H > 3 || rnd() < 0.5 ? 0 : 3, [rnd() < 0.7 ? warm : t[0], t[1]], H + 0.15);
+    if (H > 1.75) return monument(f, [0, 0, 1, 2, 3, 5][Math.floor(rnd() * 6)], t, H);
+    if (wide > 0.75 && H > 0.6) return monument(h, H < 1.05 ? 4 : 1 + Math.floor(rnd() * 2), t, H);
+    if (H > 1.3 && rnd() < 0.4) return monument(h, [0, 1, 2, 3][Math.floor(rnd() * 4)], t, H);
+    tablet(h, 0.25 + Math.min(0.18, H * 0.13) + rnd() * 0.05, H, style, row, (rnd() - 0.5) * 0.09);
+  });
+  // the clipped hedges and ground cover (the evergreens are trees: tools/place.mjs)
+  const leaf = flat({ wall: '#5f8550', trim: '#5f8550', roof: '#749a5c' }), P = { flags: F.PLAIN };
+  read(HEDGES, [2, 2, 2, 2, 1], (a, b, w, l, h) => { const u = across(a), v = along_(b), g = at(u, v).near, H = h * 0.15, y = (x, z) => { const q = g.pt([x, 0, z]); return k.ground(q[0], q[2]) - g.y; }, W = l / 10 + 0.05, D = w / 10 + 0.05, lo = Math.min(y(-W / 2, 0), y(W / 2, 0)) - 0.4, c = Math.min(0.14, H * 0.3); g.loft(rect(0, 0, W, D), lo, rect(0, 0, W, D), H - c, leaf, P); g.loft(rect(0, 0, W, D), H - c, rect(0, 0, W - c, D - c), H, leaf, { flags: F.ROOF, top: true }); });
+  // granite curbs: low ones round the plots, and along both sides of the paved avenues
+  const curb = (A, B, w, h) => along(A, B, 9, (a, b, d) => { k.home(...a); const n = [-d[1] * w / 2, d[0] * w / 2], W = k.at(0, 0, 0, 0).near, y = [k.ground(...a), k.ground(...b)], E = [a, b];
+    const at3 = (i, t, q) => [E[i][0] + n[0] * t, y[i] + q, E[i][1] + n[1] * t]; W.face([at3(0, 1, h), at3(1, 1, h), at3(1, -1, h), at3(0, -1, h)], warm, { flags: F.ROOF | F.FLAT, out: [0, 1, 0] }); for (const t of [-1, 1]) W.face([at3(0, t, -0.25), at3(1, t, -0.25), at3(1, t, h), at3(0, t, h)], warm, { flags: F.TRIM, out: [n[0] * t, 0, n[1] * t] }); });
+  const world = (a, b) => { const [x, , z] = grid.pt([across(a), 0, along_(b)]); return [x, z]; };
+  read(CURBS, [2, 2, 2, 2], (a, b, c, d) => curb(world(a, b), world(c, d), 0.2, 0.24));
+  for (const line of EDGES.split(' ')) { let last = null; read(line, [2, 2], (a, b) => { const p = world(a, b); if (last) curb(last, p, 0.16, 0.09); last = p; }); }
+  // the oldest stones, brought here from the Green, lean against the west and the north wall
+  for (const i of [0, 1, 2]) { const [A, B] = [WALL[i], WALL[i + 1]], L = Math.hypot(B[0] - A[0], B[1] - A[1]), d = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], n = [-d[1], d[0]]; for (let q = 4; q < L - 3; q += 1.15 + rnd() * 0.9) { const x = A[0] + d[0] * q + n[0] * 0.72, z = A[1] + d[1] * q + n[1] * 0.72; k.home(x, z);
+    tablet(k.at(x, z, Math.atan2(n[0], n[1]) * 180 / Math.PI, k.ground(x, z)).near, 0.2 + rnd() * 0.1, 0.45 + rnd() * 0.55, 1 + Math.floor(rnd() * 2), [rnd() < 0.6 ? red : dark, T3[Math.floor(rnd() * 3)]], -0.24); } }
 }
 
 export function build(k) {
