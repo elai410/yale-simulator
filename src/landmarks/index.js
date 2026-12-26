@@ -64,6 +64,7 @@ import * as lanmanWright from './lanman-wright.js';
 import * as lawSchool from './law-school.js';
 import * as linslyChittenden from './linsly-chittenden.js';
 import * as louisLunch from './louis-lunch.js';
+import * as luceHall from './luce-hall.js';
 import * as marshHall from './marsh-hall.js';
 import * as medical from './medical.js';
 import * as morseCourt from './morse-court.js';
@@ -117,7 +118,7 @@ export const LANDMARKS = [
   crossCampus, sillimanCourt, davenportPierson, divinity, downtown, durfeeWelch, dwight, elmStreet, engineering, evansHall, farnamLawrance,
   federalCourthouse, federalPlaza, gardenSculptures, green, greenChurches, greenFence, greenHall, hallOfRecords, harkness, hillhouse,
   hillhouseEast, hospital, houses, humanities, ingalls, jeCourtyard, kline, kroon, laCasa, laboratories, lanmanWright, lawSchool,
-  linslyChittenden, louisLunch, marshHall, medical, morseCourt, morseStiles, motw, murrayCourts, murrayFranklin, nacc, oldCampus, oldCampusStatues, olmo, osborn,
+  linslyChittenden, louisLunch, luceHall, marshHall, medical, morseCourt, morseStiles, motw, murrayCourts, murrayFranklin, nacc, oldCampus, oldCampusStatues, olmo, osborn,
   payneWhitney, peabody, phelps, piersonCourts, powerPlant, publicLibrary, roseWalk, rudolph, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys,
   stations, sterling, streetHall, tombs, trinityGreen, trumbullJeHopper, trustTower, unitedChurch, universityTheatre, vanderbilt,
   watsonCenter, watsonHall, weirHall, whitneyShops, willoughbys, wolfsHead, woodbridge, yorkStreet, yorkTowers,
