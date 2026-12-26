@@ -98,10 +98,9 @@ export function build(k) {
   for (const w of [[[-52.9, 14.7], [-52.9, -26.95], [-33.95, -26.95]], [[-29.85, -26.95], [32.2, -26.95]], [[36.9, -26.95], [55.35, -26.95], [55.35, 15.6], [52.4, 15.6]]]) gardenWall(Y, w, 1.05, stone, lime);
   // the High Street tower's octagonal stair turret and its great chimney
   { const t = Y.at(45.6, 24.6), r = ngon(0, 0, 2.15, 8); t.prism(r, 8, 27.9, stone, { plain: true }); for (const y of [19.2, 24.2, 27.4]) t.near.band(r, y, 0.25, 0.13, lime); t.parapet(r, 27.9, 0.7, stone, { th: 0.3, crenel: 0.82, merlon: 0.6 }); t.spire(ngon(0, 0, 1.75, 8), 27.95, 29.9, lead(k)); for (const [a, y] of [[0, 25], [90, 25], [180, 25], [270, 25], [0, 20.4], [90, 20.4], [0, 15.4], [0, 11]]) t.near.at(0, 0, a).open(0, y, 2.15 * Math.cos(Math.PI / 8), 0.4, 1.7, leaded, { rise: 0.35, m: 0.13 }); chimney(Y, 44.7, 16.9, 3.1, 1.15, 21, 26.8, stone, { top: soot, flues: 3 }); }
-  // the great hall over Branford Court: four tall windows between lead pipes, on a terrace behind a low wall
+  // the great hall over Branford Court: four tall windows between lead pipes, on the terrace of saybrook-courts.js
   Y.box(3.23, 23.4, 19.58, 0.56, -1.5, 6.86, stone, { plain: true }); Y.near.box(3.17, 23.44, 19.8, 0.7, 6.86, 7.06, lime, { flags: k.F.TRIM });
   for (const [x, w, h] of [[-4.5, 2.7, 4.75], [0.75, 3.5, 4.95], [6, 2.7, 4.75], [11, 2.9, 4.95]]) Y.open(x, 1.75, 23.68, w, h, tracery, { rise: 0.55, m: 0.24, proud: 0.12 }); for (const x of [-1.9, 3.5, 8.5]) downpipe(Y, x, 23.66, 0, 6.8);
-  gardenWall(Y, [[-6.5, 26.6], [-6.5, 28.95], [11.75, 28.95], [11.75, 26.6]], 0.8, stone, lime, { y: 0.12 }); // (a path to the hall's corner passes its end)
   // its gate tower: oak doors standing open in a pointed arch, three lancets under the battlements; the oriel over the low range
   { const q = gateway(Y, -9.99, 22.41, 0, lime, { W: 4.5, H: 4.2 }); oakLeaves(q, 2.6, 2.6, -0.3); Y.box(-9.3, 22.36, 4.7, 0.3, 10.55, 13.7, stone, { plain: true }); for (const x of [-1.25, 0, 1.25]) Y.near.open(-9.3 + x, 11.1, 22.51, 0.5, 1.95, leaded, { rise: 0.5, m: 0.15 }); }
   oriel(Y, -24.16, 25.08, 3.1, 0.95, 3.75, 6.85, [[4.4, 1.7]], lime, tudor, { foot: 0.95 });
