@@ -20,6 +20,7 @@ export const SHAPES = {
   "motw-band": {"w":4.23,"h":0.5,"plain":"MOTW COFFEE","g":1,"cleared":false},
   "motw-door": {"w":0.58,"h":0.88,"plain":"MOTW","g":1,"cleared":false},
   "nacc-banner": {"w":0.62,"h":3.3422,"plain":"NACC","g":1,"cleared":false},
+  "olmo-bagelry": {"w":2.75,"h":0.82,"plain":"THE BAGELRY","g":1,"cleared":false},
   "whale-tea": {"w":3.6,"h":0.62,"plain":"THE WHALE TEA","g":1,"cleared":false},
   "yale-211-park": {"w":0.463,"h":0.5,"plain":"","g":1,"cleared":false},
   "yale-295-crown": {"w":0.42,"h":0.52,"plain":"295-297 CROWN","g":1,"cleared":false},
