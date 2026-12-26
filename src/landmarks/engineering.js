@@ -1,6 +1,6 @@
 // Engineering at Yale, between Prospect Street and Hillhouse Avenue, and a few neighbours. Becton Center (Marcel Breuer, 1970): two
-// facades of deep precast frames, one carried by six splayed piers over an open arcade on Prospect Street. In its plaza the oval glass
-// pavilion of Tsai CITY (Weiss/Manfredi, 2020); beyond Watson Hall (watson-hall.js) Malone (Cesar Pelli, 2005),
+// facades of deep precast frames, one carried by six splayed piers over an open arcade on Prospect Street. In its plaza stands
+// Tsai CITY (tsai-city.js); beyond Watson Hall (watson-hall.js) Malone (Cesar Pelli, 2005),
 // a bow of glass along the old canal. Kirtland's portico, Dunham's and Rosenfeld's doors, Mason's limestone front; for the rest their stone or brick.
 import { ngon, offset, rect } from '../landmark-kit.js';
 import { archRing, lantern, place } from './college-parts.js';
@@ -24,16 +24,8 @@ export const styles = {
   w217340233: ['brownBrick', { wall: '#9b6a56', trim: '#c9bfac', roof: '#a19c93', win: { type: 'punched', w: 1.9, h: 2.1, sp: 3.5, sill: 0.95 }, floorH: 4.3, door: 0 }], m2503: ['brownBrick', { wall: '#9b6a56' }], // Rose Center
 };
 const MAL = [216.69, -314.61, 40.57], DUN = [236.66, -202.27, -16.08], WGS = [381.71, -46.16, -28.73], sq = (f, x, z) => place(...f)(rect(x, z, 1, 1));
-export const replaces = ['w217270619', 'w981830373', 'm4809']; // Becton, Tsai CITY, Kirtland's portico
+export const replaces = ['w217270619', 'm4809']; // Becton, Kirtland's portico
 export const cuts = [sq(MAL, 12.7, 1.6), sq(MAL, 11.3, 26.6), place(...DUN)([[-6.3, -5.6], [18.5, -5.6], [18.5, 30], [-6.3, 30]]), sq(WGS, 11.7, 2), sq(WGS, 19.3, -5.5), sq(WGS, 3.05, -22.3), sq(WGS, 25.59, 17.17)]; // what stood in the way of Malone's bow; Dunham's addition of 1958; the stairs the scan made of Whitney Avenue's front, and two corners of its parapet
-
-// plan points along a smooth closed line through a ring, n of them, evenly spaced; wave: how far they sway in and out, times: how often
-const oval = (ring, n, { wave = 0, times = 1, out = 0 } = {}) => {
-  const N = ring.length, q = ring.flatMap((b, i) => { const a = ring[(i + N - 1) % N], c = ring[(i + 1) % N], d = ring[(i + 2) % N]; return Array.from({ length: 12 }, (_, j) => { const t = j / 12; return [0, 1].map(e => 0.5 * (2 * b[e] + (c[e] - a[e]) * t + (2 * a[e] - 5 * b[e] + 4 * c[e] - d[e]) * t * t + (3 * b[e] - a[e] - 3 * c[e] + d[e]) * t ** 3)); }); });
-  const at = [0]; for (let i = 1; i <= q.length; i++) { const a = q[i - 1], b = q[i % q.length]; at.push(at[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1])); } const L = at[q.length]; let j = 0;
-  const p = Array.from({ length: n }, (_, i) => { const s = i / n * L; while (at[j + 1] < s) j++; const t = (s - at[j]) / (at[j + 1] - at[j]), a = q[j], b = q[(j + 1) % q.length]; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; });
-  return p.map((c, i) => { const a = p[(i + n - 1) % n], b = p[(i + 1) % n], d = Math.hypot(b[0] - a[0], b[1] - a[1]), o = out + wave * Math.cos(i / n * times * 2 * Math.PI); return [c[0] - (b[1] - a[1]) / d * o, c[1] + (b[0] - a[0]) / d * o]; });
-};
 
 export function build(k) {
   const F = k.F, P = { plain: true }, U = { plain: true, top: false }, own = (base, win, o) => k.style('concrete', { base: null, cornice: null, door: 0, eave: 0, ...base, ...o, win: { type: 'none', w: 1, h: 2, sp: 9, sill: 1, ...win } });
@@ -122,11 +114,6 @@ export function build(k) {
     flat(e, A, B, Y + H, T, -0.03); for (let j = 1; j < 6; j++) for (let i = 7; i < 10; i++) { const x = x0 + (i + 0.5) * W, y = Y + j * H; n.lathe(x, -0.03, [[0.44, y + 0.75], [0.44, y + 2.6], [0.33, y + 3.05], [0, y + 3.25]], conc, { n: 6, from: -90, to: 90, soft: true }); n.box(x, 0.2, 0.66, 0.42, y + 0.55, y + 0.78, glaze, P); } // three columns of air scoops
     for (const [x, q] of [[A, 1], [B, -1]]) e.face([[x, -1.5, 0], [x, V, 0], [x, V, -3.2], [x, -1.5, -3.2]], conc, { out: [q, 0, 0] }); level(e, A, B, 0, V, -3.2, 4.6, conc, -1); e.wall([A, -3.2], [B, -3.2], -1.5, 4.7, glaze, { foot: 0 }); } // and the way in under them
 
-  // ---- Tsai CITY: a rippling skin of glass under a flat oval roof, with a skylight in the middle
-  k.home(210, -215); { const t = k.at(209.69, -214.97, 3.11, -1.3), R = [[1.9, -20.6], [-1.9, -17.7], [-5.2, -11.7], [-8.3, -3.2], [-10.3, 4.6], [-10.8, 12.5], [-10.8, 17.4], [-9.5, 21.8], [-6.6, 23.5], [-3.1, 23.3], [0.2, 20.9], [3.6, 16.4], [6.7, 9.8], [8.9, 1.5], [10, -8.2], [9.7, -15.1], [8.2, -18.7], [5.5, -20.9]];
-    const skin = own({ wall: '#8b9495', mat: 'plain', trim: '#7d9296', glass: '#6b8389', roof: '#8fa3a8' }, { type: 'ribbon' }), o = (d, n = 56) => oval(R, n, { out: d });
-    const ripple = oval(R, 210, { wave: 0.24, times: 35, out: -0.55 }); bent(t, ripple, 0.1, 7.05, skin, { loop: true, one: true }); bent(t, o(0), -3.2, 0.12, conc, { loop: true, flags: F.PLAIN }); t.cap(o(0), 0.12, conc, { flags: F.PLAIN });
-    bent(t, o(0.35), 7, 7.55, lime, { loop: true, flags: F.TRIM }); t.cap(o(0.35), 7, lime, { flags: F.TRIM, up: false }); t.cap(o(0.35), 7.55, lime); bent(t, o(-6, 28), 7.5, 7.95, lime, { loop: true, flags: F.TRIM }); t.cap(o(-6, 28), 7.95, skin); }
 
   // ---- Malone: the bow of glass with its dark metal sail above; blades of louvres round both ends; the stone front on Prospect Street
   k.home(217, -315); { const m = k.at(...MAL, -2.4), n = m.near, bow = z => 14.9 - 3.4 * ((z - 4) / 36.3) ** 2, line = (a, c, d, N = 16) => Array.from({ length: N + 1 }, (_, i) => { const z = a + (c - a) * i / N; return [bow(z) - d, z]; }).reverse(), Z0 = -32.4, Z1 = 32.2;
