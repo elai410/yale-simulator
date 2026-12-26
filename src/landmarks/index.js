@@ -66,6 +66,7 @@ import * as medical from './medical.js';
 import * as morseCourt from './morse-court.js';
 import * as morseStiles from './morse-stiles.js';
 import * as motw from './motw.js';
+import * as murrayCourts from './murray-courts.js';
 import * as murrayFranklin from './murray-franklin.js';
 import * as nacc from './nacc.js';
 import * as oldCampus from './old-campus.js';
@@ -80,6 +81,7 @@ import * as powerPlant from './power-plant.js';
 import * as publicLibrary from './public-library.js';
 import * as rudolph from './rudolph.js';
 import * as scienceHill from './science-hill.js';
+import * as sillimanCourt from './silliman-court.js';
 import * as sillimanTd from './silliman-td.js';
 import * as skullBones from './skull-bones.js';
 import * as skyline from './skyline.js';
@@ -106,11 +108,11 @@ import * as yorkTowers from './york-towers.js';
 export const LANDMARKS = [
   aacc, afamHouse, artGallery, battell, beinecke, berkeleyWlh, bicentennial, bingham, branfordSaybrook, bridges, britishArt,
   broadway, cemetery, chapelSquare, chapelYork, christChurch, churchStreet, cityHall, civic, connecticut, countyCourthouse,
-  crossCampus, davenportPierson, piersonCourts, divinity, downtown, durfeeWelch, dwight, elmStreet, engineering, evansHall, farnamLawrance,
+  crossCampus, sillimanCourt, davenportPierson, divinity, downtown, durfeeWelch, dwight, elmStreet, engineering, evansHall, farnamLawrance,
   federalCourthouse, federalPlaza, gardenSculptures, green, greenChurches, greenFence, greenHall, hallOfRecords, harkness, hillhouse,
   hillhouseEast, hospital, houses, humanities, ingalls, kline, kroon, laCasa, laboratories, lanmanWright, lawSchool,
-  linslyChittenden, louisLunch, marshHall, medical, morseCourt, morseStiles, motw, murrayFranklin, nacc, oldCampus, oldCampusStatues, olmo, osborn,
-  payneWhitney, peabody, phelps, powerPlant, publicLibrary, rudolph, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys,
+  linslyChittenden, louisLunch, marshHall, medical, morseCourt, morseStiles, motw, murrayCourts, murrayFranklin, nacc, oldCampus, oldCampusStatues, olmo, osborn,
+  payneWhitney, peabody, phelps, piersonCourts, powerPlant, publicLibrary, rudolph, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys,
   stations, sterling, streetHall, tombs, trinityGreen, trumbullJeHopper, trustTower, unitedChurch, universityTheatre, vanderbilt,
   weirHall, whitneyShops, willoughbys, wolfsHead, woodbridge, yorkStreet, yorkTowers,
 ];
