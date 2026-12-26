@@ -2,10 +2,12 @@
 // single height per point, so it runs through underneath; the road up here is a mesh of its own in the ground's own paint, which
 // carries asphalt, kerbs and pavements straight across. Its sides, piers and railings are city parts: landmarks/bridges.js.
 import { BRIDGES, FILL } from './bridges-data.js';
+import { TRAIL } from './trail-decks.js';
 
-// kind 0 street, 1 highway, 2 footbridge; p: [x, y, z, left, right] along the middle, with how far the deck reaches to either side there
-export const DECKS = BRIDGES.map(([kind, ...v]) => {
-  const p = [], s = [0]; for (let i = 0; i < v.length; i += 5) p.push(v.slice(i, i + 5).map(c => c / 10));
+// kind 0 street, 1 highway, 2 footbridge, 3 street beside or over the canal trail; p: [x, y, z, left, right] along the middle, with how far the deck reaches to either side there
+const tenths = v => { const p = []; for (let i = 0; i < v.length; i += 5) p.push(v.slice(i, i + 5).map(c => c / 10)); return p; };
+export const DECKS = [...BRIDGES.map(([kind, ...v]) => [kind, tenths(v)]), ...TRAIL.map(p => [3, p])].map(([kind, p]) => {
+  const s = [0];
   for (let i = 1; i < p.length; i++) s.push(s[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][2] - p[i - 1][2]));
   const w = Math.max(...p.map(q => Math.max(q[3], q[4]))), X = p.map(q => q[0]), Z = p.map(q => q[2]);
   return { kind, p, s, w, len: s.at(-1), box: [Math.min(...X) - w, Math.min(...Z) - w, Math.max(...X) + w, Math.max(...Z) + w] };
@@ -23,6 +25,7 @@ export function along(D, s, d = 0) {
 
 // The height of the deck's top there, over the land ground(x, z): eased onto the street at its ends, and never under the ground.
 export function deckTop(D, ground, s, d) {
+  if (D.kind === 3) { const [x, y, z] = along(D, s, d); return Math.max(y, ground(x, z) + 0.02); } // (level with the land it ends on)
   D.land ??= [0, D.len].map(e => { const [x, y, z] = along(D, e); return y - ground(x, z) < 1.2; }); // (an end high in the air meets another deck)
   const [x, y, z] = along(D, s, d), h = ground(x, z) + 0.02, e = Math.min(D.land[0] ? s : 9, D.land[1] ? D.len - s : 9) / 6; return e >= 1 ? Math.max(y, h) : h + (Math.max(y, h) - h) * e * e * (3 - 2 * e);
 }
