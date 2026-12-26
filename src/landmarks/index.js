@@ -53,6 +53,7 @@ import * as hospital from './hospital.js';
 import * as houses from './houses.js';
 import * as humanities from './humanities.js';
 import * as ingalls from './ingalls.js';
+import * as jeCourtyard from './je-courtyard.js';
 import * as kline from './kline.js';
 import * as kroon from './kroon.js';
 import * as laCasa from './la-casa.js';
@@ -109,7 +110,7 @@ export const LANDMARKS = [
   broadway, cemetery, chapelSquare, chapelYork, christChurch, churchStreet, cityHall, civic, connecticut, countyCourthouse,
   crossCampus, sillimanCourt, davenportPierson, divinity, downtown, durfeeWelch, dwight, elmStreet, engineering, evansHall, farnamLawrance,
   federalCourthouse, federalPlaza, gardenSculptures, green, greenChurches, greenFence, greenHall, hallOfRecords, harkness, hillhouse,
-  hillhouseEast, hospital, houses, humanities, ingalls, kline, kroon, laCasa, laboratories, lanmanWright, lawSchool,
+  hillhouseEast, hospital, houses, humanities, ingalls, jeCourtyard, kline, kroon, laCasa, laboratories, lanmanWright, lawSchool,
   linslyChittenden, louisLunch, marshHall, medical, morseCourt, morseStiles, motw, murrayCourts, murrayFranklin, nacc, oldCampus, oldCampusStatues, olmo, osborn,
   payneWhitney, peabody, phelps, powerPlant, publicLibrary, rudolph, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys,
   stations, sterling, streetHall, tombs, trinityGreen, trumbullJeHopper, trustTower, unitedChurch, universityTheatre, vanderbilt,
