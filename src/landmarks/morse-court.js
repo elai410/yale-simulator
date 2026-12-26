@@ -2,7 +2,8 @@
 // shallow steps of bluestone that water runs down to it, planters with birches, and the walls that hold up the walk along the north wing. A
 // flight of steps goes up beside the hall. (The walls and towers are in morse-stiles.js, whose frame this shares; heights are over its ground.)
 export const name = 'Morse College courtyard';
-const AT = [-262.28, -243.04, 39.47];
+const AT = [-262.28, -243.04, 39.47], C = Math.cos(AT[2] * Math.PI / 180), S = Math.sin(AT[2] * Math.PI / 180);
+export const cuts = [[[3.41, 17.88], [4.41, 17.88], [4.41, 18.88], [3.41, 18.88]].map(([x, z]) => [AT[0] + x * C + z * S, AT[1] - x * S + z * C])]; // the dining hall's main roof, known by its middle, with the walls under it
 
 export function build(k) {
   const f = k.at(...AT, 2.5), plain = { plain: true }, st = (o = {}) => k.style('concrete', { wall: '#af9a82', mat: 'granite', trim: '#c6baa6', roof: '#c6baa6', base: null, ...o }), flat = (wall, roof = wall) => st({ wall, roof, mat: 'plain' });
@@ -12,14 +13,26 @@ export function build(k) {
 
   // ---- the hall's front: x runs along it from its south end, z out into the court
   const A = [6.5, 31.2], B = [12, 9], L = Math.hypot(B[0] - A[0], B[1] - A[1]), h = f.at((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, Math.atan2(A[1] - B[1], B[0] - A[0]) * 180 / Math.PI), N = 7, sp = L / N, DECK = -1.4; home(h, 0, 1);
-  f.prism([A, B, [9.9, 9.3], [8.4, 14.9], [7.2, 17.3], [5.8, 19.8], [4.4, 24.1], [4.4, 31]], -2.6, 6.55, rock, { ...plain, roof: conc }); h.wall([-L / 2, 0.05], [L / 2, 0.05], -2.4, 6.3, conc, plain);
-  for (let i = 0; i < N; i++) { const x = (i + 0.5 - N / 2) * sp, w = (sp - 0.95) / 2 - 0.05; for (const q of [-1, 1]) h.open(x + q * (w / 2 + 0.05), DECK + 0.1, 0.05, w, 7, steel, { m: 0, proud: 0.07 });
-    if (i % 2) { h.near.box(x, 0.16, sp - 0.95, 0.12, DECK + 2.35, DECK + 2.5, dark, plain); h.near.box(x, 0.16, 0.12, 0.12, DECK, DECK + 2.35, dark, plain); } } // (doors in every other bay)
+  const chair = (F, y) => { const c = F.near; c.box(0, 0, 0.5, 0.48, y + 0.4, y + 0.46, teak, plain); c.box(0, 0.24, 0.5, 0.06, y + 0.46, y + 0.92, teak, plain); for (const q of [-1, 1]) c.box(q * 0.22, 0, 0.06, 0.48, y, y + 0.64, teak, plain); };
+  // The hall is a real room behind real openings, so that you look in between the glazing bars (drawn as bars alone: a sheet of clear glass
+  // would be the city's only see-through surface, one more thing to draw in every frame). Its part of the scan is cut out for it.
+  const room = [A, B, [10.1, 8.4], [3.6, 8.5], [3.7, 11], [0.9, 11.1], [-2.1, 8.2], [-8.9, 23.6], [-3.4, 26.1], [-3.7, 29.2], [1.2, 29.4], [4.7, 31.1]], FLOOR = DECK + 0.03, HEAD = 6.15, oak = flat('#b98d52', '#cda262'), slats = flat('#453d38'), pale = flat('#d9cbb3'), red = flat('#a8323a'), black = flat('#2b2828'), shine = flat('#ffe2ad'), glow = { flags: k.F.GLOW | k.F.PLAIN };
+  f.prism(room, HEAD, 6.6, conc, { ...plain, roof: conc }); f.parapet(room, 6.6, 0.4, rock, { th: 0.3 }); f.cap(room, FLOOR, oak);
+  for (let i = 1; i < room.length; i++) { const a = room[i], b = room[(i + 1) % room.length], d = [b[0] - a[0], b[1] - a[1]], back = i > 5 && i < 9, q = (y0, y1, s, o, x = 0, z = 0) => f.face([[a[0] + x, y0, a[1] + z], [b[0] + x, y0, b[1] + z], [b[0] + x, y1, b[1] + z], [a[0] + x, y1, a[1] + z]], s, { out: o }), l = Math.hypot(...d), n = [d[1] / l, 0, -d[0] / l], X = n[0] * 0.15, Z = n[2] * 0.15; // (the ring runs so that n points into the room)
+    q(-2.6, 6.2, rock, [-n[0], 0, -n[2]]); q(-2.6, back ? FLOOR + 2.4 : 6.2, back ? pale : rock, n, X, Z); if (back) q(FLOOR + 2.4, 6.2, slats, n, X, Z); } // (a little before the walls that the rooms next door show it)
+  h.box(0, 0.02, L, 0.4, -2.6, FLOOR + 0.04, conc, plain);
+  f.prism([[11.2, 12.9], [12.3, 8.6], [3.65, 8.6], [3.75, 11], [1.4, 11.2], [1, 12.9]], -2.6, 1.28, conc, { ...plain, roof: oak }); // (the land is still high under the north end)
+  for (let i = 0; i < N; i++) { const x = (i + 0.5 - N / 2) * sp, w = sp - 0.85, g = h.near, y0 = i === N - 1 ? 1.28 : FLOOR; // the bars of a bay; doors in every other one
+    for (let j = 1; j < 4; j++) if (!(i % 2) || j !== 2) g.box(x + (j / 4 - 0.5) * w, 0.05, 0.05, 0.08, y0, HEAD, dark, plain); else g.box(x, 0.05, 0.05, 0.08, y0 + 2.45, HEAD, dark, plain);
+    for (let y = y0 + 0.05, m = 0; y < HEAD - 0.4; y += m++ ? 1.06 : 2.4) g.box(x, 0.05, w, 0.08, y - 0.05, y + (m === 1 ? 0.09 : 0.03), dark, plain); g.box(x, 0.05, w, 0.08, y0 + 1, y0 + 1.06, dark, plain); if (i % 2) g.box(x, 0.05, 0.1, 0.1, y0, y0 + 2.45, dark, plain); }
+  { const g = h.near, V = -9.6; for (const x of [-7.5, -3.9, -0.3, 3.3]) { g.box(x, V + 1.2, 0.45, 0.45, FLOOR, HEAD, conc, plain); g.box(x, V / 2 + 0.4, 0.28, -V - 1, HEAD - 0.5, HEAD - 0.1, conc, plain); } for (const z of [-7.2, -4.6, -2]) g.box(-2, z, 15.5, 0.22, HEAD - 0.42, HEAD - 0.12, conc, plain);
+    for (const x of [-5.7, -2.1, 1.5]) { const s = g.at(x, V + 1.15); s.box(-0.5, 0, 1, 0.05, FLOOR + 2.7, FLOOR + 5.9, red, plain); s.box(0.5, 0, 1, 0.05, FLOOR + 2.7, FLOOR + 5.9, black, plain); } // two-coloured hangings
+    for (const x of [-6, -2.2, 1.6]) for (const z of [-6.2, -2.6]) { const s = g.at(x, z); s.box(0, 0, 2.5, 0.85, FLOOR + 0.7, FLOOR + 0.77, teak, plain); for (const q of [-1, 1]) { s.box(q * 0.9, 0, 0.1, 0.6, FLOOR, FLOOR + 0.7, teak, plain); for (const e of [-0.6, 0.6]) chair(s.at(e, q * 0.75, q > 0 ? 0 : 180), FLOOR); }
+      s.box(0, 0, 0.03, 0.03, 4.2, HEAD - 0.4, dark, plain); s.box(0, 0, 0.5, 0.5, 4, 4.2, shine, glow); } h.light(-2, 3, -4.5, 9, 5, 0.5); }
   for (let i = 0; i <= N; i++) h.box((i - N / 2) * sp, 0.55, 0.85, 1.1, -2.6, i % 7 ? 6.85 : 7.05, rock, { ...plain, roof: conc });
 
   // ---- the deck, its tables, and the low rail along the water
   h.box(-1.6, 2.4, 15, 4, -2.4, DECK, wood, plain); for (let i = 1; i < 10; i++) h.near.face([[-9.1, DECK + 0.01, 0.4 + i * 0.4], [5.9, DECK + 0.01, 0.4 + i * 0.4], [5.9, DECK + 0.01, 0.43 + i * 0.4], [-9.1, DECK + 0.01, 0.43 + i * 0.4]], wood, { out: [0, 1, 0] });
-  const chair = (F, y) => { const c = F.near; c.box(0, 0, 0.5, 0.48, y + 0.4, y + 0.46, teak, plain); c.box(0, 0.24, 0.5, 0.06, y + 0.46, y + 0.92, teak, plain); for (const q of [-1, 1]) c.box(q * 0.22, 0, 0.06, 0.48, y, y + 0.64, teak, plain); };
   for (const [x, z, t] of [[-3.6, 2.6, 10], [-0.7, 2.8, 40], [2, 2.5, 5]]) { const s = h.at(x, z, t); s.near.cyl(0, 0, 0.55, DECK + 0.7, DECK + 0.76, teak, { n: 10 }); s.near.box(0, 0, 0.12, 0.12, DECK, DECK + 0.7, teak, plain); for (let i = 0; i < 4; i++) chair(s.at(Math.sin(i * Math.PI / 2) * 0.85, Math.cos(i * Math.PI / 2) * 0.85, i * 90), DECK); }
   const rail = (F, pts, up = 0.9) => { for (let i = 0; i + 1 < pts.length; i++) { const [a, b] = [pts[i], pts[i + 1]], d = [b[0] - a[0], b[2] - a[2]], l = Math.hypot(...d), n = [-d[1] / l * 0.03, d[0] / l * 0.03]; F.near.box(a[0], a[2], 0.06, 0.06, a[1], a[1] + up, dark, plain);
     for (const [y, o] of [[0, [0, 1, 0]], [0, [n[0], 0, n[1]]], [0, [-n[0], 0, -n[1]]]]) { const s = o[1] ? null : Math.sign(o[0] * n[0] + o[2] * n[1]), P = (p, q, v) => [p[0] + n[0] * q, p[1] + up + v, p[2] + n[1] * q]; F.near.face(s === null ? [P(a, -1, 0.06), P(b, -1, 0.06), P(b, 1, 0.06), P(a, 1, 0.06)] : [P(a, s, 0), P(b, s, 0), P(b, s, 0.06), P(a, s, 0.06)], dark, { out: o }); } } const e = pts.at(-1); F.near.box(e[0], e[2], 0.06, 0.06, e[1], e[1] + up, dark, plain); };
