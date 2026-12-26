@@ -5,12 +5,13 @@
 import { headAt, ngon, offset, rect } from '../landmark-kit.js';
 import { BLINDS, COURTS, DORMERS } from './college-roofs.js';
 import { archRing, block, brickStack, chimney, copper, doorway, dormers, gardenWall, gatehouse, gateway, gold, grille, iron, lantern, onLand, oriel, place, portal, roundel, shield, skin } from './college-parts.js';
+import { ROOF, courts } from './trumbull-courts.js';
 
 const TR = [-148.21, -22.72, -29.02], JE = [-254.75, 174.77, -28.82], HP = [13.31, 56.13, -28.68], SM = [-430.22, -32.71, -30.33];
-const T0 = { wall: '#ab9779', roof: '#80705f', trim: '#cfc2a6', doorCol: '#8a5631' }, J0 = { wall: '#a99478', roof: '#7a807d', trim: '#cbbea2', doorCol: '#96592f' }, H0 = { wall: '#b69e74', roof: '#78828a', trim: '#d5c8a8', doorCol: '#96592f' }; // brown shingles; grey-green slate; blue-grey slate
+const T0 = { wall: '#ab9779', roof: ROOF, trim: '#cfc2a6', doorCol: '#8a5631' }, J0 = { wall: '#a99478', roof: '#7a807d', trim: '#cbbea2', doorCol: '#96592f' }, H0 = { wall: '#b69e74', roof: '#78828a', trim: '#d5c8a8', doorCol: '#96592f' }; // graduated grey-green slate; grey-green slate; blue-grey slate
 export const name = 'Trumbull, Jonathan Edwards and Hopper';
 export const styles = {
-  r3634728: ['gothic', T0], m6345: ['gothic', T0], w363808899: ['gothic', J0], w981830404: ['brickGothic', {}], r2840328: ['gothic', H0], m6338: ['brickGothic', { wall: '#9c5743', base: null }],
+  r3634728: ['gothic', T0], m6345: ['gothic', { ...T0, crenel: 0, win: { type: 'none' } }], w363808899: ['gothic', J0], w981830404: ['brickGothic', {}], r2840328: ['gothic', H0], m6338: ['brickGothic', { wall: '#9c5743', base: null }],
   w215319809: ['georgian', {}], w39360789: ['georgian', { wall: '#a2674f', win: { w: 1.2, h: 1.8, sp: 2.9 } }], w215319808: ['brickGothic', { wall: '#a2644c' }], w224973107: ['georgian', { win: { type: 'shutter' }, shut: '#2f4a3c' }], r5463450: ['georgian', { wall: '#a05e49' }], m6324: ['georgian', { wall: '#a05e49' }],
 };
 // where the scan went astray: a roof of Trumbull's that ran up to a spike; boxes on the roofs of Edwards and Hopper that are gables
@@ -88,19 +89,15 @@ export function build(k) {
     const h = T.at(0.35, 15.84); block(h, 0, 0.15, 34.4, 0.34, 2.9, 8.3, TG, 'flrt'); for (let i = 0; i < 9; i++) h.open((i - 4) * 3.72, 3.75, 0.32, 2.15, 3.9, tudor, { m: 0.24, proud: 0.09 }); block(h, 0, 0.2, 34.6, 0.5, 8.1, 8.4, lime, 'flrt'); }
   gateway(T, 40.29, 21.6, 0, lime, { W: 4.4, orders: 2, dep: 0.2, lamps: 2.3 }); { const g = T.at(35.2, 21.6), n = g.near; block(g, 0, 0.15, 7.2, 0.34, -1.5, 6.3, TG, 'flr'); for (const x of [-2, 1.5]) g.open(x, 1, 0.32, 2.4, 2.4, tudor, { m: 0.22, proud: 0.09 }); g.open(-0.2, 4.1, 0.32, 5.4, 1.2, tudor, { m: 0.18 }); }
   gateway(T, -18.66, 23.09, 0, lime, { W: 4.6, orders: 2, dep: 0.2, arms: 0.55, lamps: 2.3 }); for (const [x, z, a, w = 2.6] of [[39.47, 14.59, 180, 1.6], [-18.89, 11.96, 180], [-30.73, 11.41, -90], [-21.28, 10.51, 90], [21.4, 6.05, -90, 3.44], [31, 7.66, 90]]) gateway(T, x, z, a, lime, { ring: true, w });
-  // the master's gate on the old High Street: shut iron leaves in a deep arch ringed with granite, a shallow balcony window over it
-  { const g = onLand(T, 51.14, 4.85, 90), n = g.near; block(g, 0, 0.1, 4.7, 0.3, -1, 10.45, TG, 'flrt'); const p = g.at(0, 0.25); portal(p, 2.5, 1.55, 1.75, lime, { W: 3.5, H: 3.9, orders: 2, dep: 0.16, step: 0.2, arms: 0, gates: false }); p.face(Array.from({ length: 11 }, (_, i) => { const x = 1.25 * Math.sin((i / 10 - 0.5) * Math.PI); return [x, i % 10 ? 1.55 + 1.75 * Math.sqrt(1 - (x / 1.25) ** 2) : 0, 0.06]; }), dark, { out: [0, 0, 1] }); grille(p, 2.5, 1.55, 1.75, 0.12); archRing(n, 0, 0.25, 3.3, 1.4, 1.5, 2.35, 0.34, 0.12, TG, { jambs: false });
-    block(g, 0, 0.45, 4.4, 0.5, 5.2, 5.6, lime, 'flrtu'); g.open(0, 5.85, 0.25, 3.4, 1.5, tudor, { m: 0.22, proud: 0.09 }); g.open(0, 8.45, 0.25, 2.2, 1.55, tudor, { m: 0.2 }); lantern(g, 0, 4.55, 0.3, {}); g.pave([[-2, 0], [2, 0], [3, 7], [-3, 7]], '#b9b4aa'); }
-  // the great court's west side: a wall of glass five storeys of small panes high, beside it a gable with an oriel over a great oak door
-  { const g = T.at(-21.25, -6.86, 90); block(g, 0, 0.12, 12.9, 0.3, -1.5, 13.2, TG, 'flrt'); g.open(0, 3.7, 0.27, 9.6, 8.8, tudor, { m: 0.26, proud: 0.09 }); for (const t of [-2.4, 2.4]) g.open(t, 1.1, 0.27, 2.8, 1.35, tudor, { m: 0.18 });
-    const e = T.at(-21.25, 3.36, 90); end(e, 3.3, 3.3, [14.9, 14.9], 18.1, TG, { x: 1.3, w: 2.8, d: 0.75, rows: [[5.3, 1.7], [8.5, 1.7]], top: 10.9, lan: 0, attic: 2.9, at: 12.9, slit: 0, back: 3 }); doorway(onLand(e, -0.9, 0.3), 2, 1.75, 0.95, lime, oaken, { W: 3.9, orders: 2, dep: 0.14, step: 0.22, arms: 0 }); e.open(-1.9, 5.4, 0.3, 1.1, 1.4, tudor, { m: 0.18 }); e.open(-1.9, 8.6, 0.3, 1.1, 1.4, tudor, { m: 0.18 }); }
-  // the potty court: brick piers with an iron arch and its lantern, a walk between low walls and hedges, a gable over an oak door at its end
-  { const g = onLand(T, -35.3, -19.6, 180), n = g.near, I = iron(k); for (const t of [-1, 1]) { block(g, t * 1.95, 0, 1, 1, -1, 2.1, TB); block(g, t * 1.95, 0, 1.14, 1.14, 2.1, 2.24, lime, 'fblrtu'); for (const z of [-0.07, 0.07]) n.face(Array.from({ length: 10 }, (_, i) => [t * 1.84 + 0.27 * Math.cos(i * Math.PI / 5), 2.51 + 0.27 * Math.sin(i * Math.PI / 5), z]), I, { out: [0, 0, z] }); }
-    for (const [w, z] of [[3.5, -0.06], [3, -0.06]]) archRing(n, 0, z, w, 2.25, 2.3, w / 2 - 0.05, 0.08, 0.12, I, { jambs: false, n: 6 }); lantern(g, 0, 2.95, 0, { r: 0.24, h: 0.62, hang: 0.75 }); T.pave([[-36.7, -23], [-33.9, -23], [-33.9, 14.2], [-36.7, 14.2]], '#b9b4aa'); for (const [x, z0, z1, e] of [[-37, -19, -4.4, -1], [-37, -1.8, 10.2, -1], [-33.6, -19, 10.2, 1]]) { gardenWall(T, [[x, z0], [x, z1]], 0.55, TB, lime, { th: 0.36, step: 30 }); block(T, x + e * 0.85, (z0 + z1) / 2, 1.2, z1 - z0 - 0.5, -0.7, 1.1, hedge, 'fblrt'); }
-    const e = T.at(-35.29, 14.39, 180), m = e.near, y = 0.12; block(e, 0.91, 0.05, 9.2, 0.1, -1.5, 5.45, TB, 'f'); end(e, 2.05, 2.05, [6, 6], 7.65, TB, { w: 0, lan: 0, slit: 0 }); for (const x of [-3.1, 3.3]) for (const h of [1, 4]) e.open(x, y + h, 0.1, 0.75, 1.45, tudor, { m: 0.2 });
+  // the great court's west side: a gable with an oriel over the entryway (its doors, its great window: trumbull-courts.js)
+  end(T.at(-21.25, 3.36, 90), 3.3, 3.3, [14.9, 14.9], 18.1, TG, { x: 1.3, w: 2.8, d: 0.75, rows: [[6.7, 1.7], [9.6, 1.5]], top: 11.7, lan: 0, attic: 2.9, at: 12.9, slit: 0, back: 3 }); T.open(-20.95, 4.2, 2.06, 1.3, 1.1, tudor, { turn: 90, m: 0.18 });
+  // the potty court's end: a gable over an oak door
+  { const e = T.at(-35.29, 14.39, 180), m = e.near, y = 0.12; block(e, 0.91, 0.05, 9.2, 0.1, -1.5, 5.45, TB, 'f'); end(e, 2.05, 2.05, [6, 6], 7.65, TB, { w: 0, lan: 0, slit: 0 }); for (const x of [-3.1, 3.3]) for (const h of [1, 4]) e.open(x, y + h, 0.1, 0.75, 1.45, tudor, { m: 0.2 });
     m.open(0, y + 4.3, 0.3, 0.5, 1, tudor, { m: 0.16 }); block(m, 0, 0.36, 4.3, 0.14, y + 2.55, y + 2.75, lime, 'flrtu'); e.open(0, y, 0.3, 1.15, 2.2, oaken, { m: 0.24, proud: 0.09 }); lantern(e, 0, y + 3.05, 0.3); }
-  skin(T, COURTS.trumbull, TB, { door: true, gates: GATES.trumbull, drop: 0.13 }); gardenWall(T, [[-50, 23.7], [-22.8, 23.7]], 0.95, TG, lime); gardenWall(T, [[23, 23.7], [37.6, 23.7]], 0.95, TG, lime); gardenWall(T, [[43, 23.7], [57.4, 23.7], [57.4, 8.2]], 0.95, TG, lime); gardenWall(T, [[57.4, 1], [57.4, -8]], 0.95, TG, lime);
-  stacks(T, TRUMBULL, TG, { top: sooty }); dormers(T, DORMERS.trumbull.filter(d => d[0] !== -35.29), TG, tudor, { chimneys: TRUMBULL, blinds: BLINDS.trumbull, front: inward([[-36, 4, 14], [36.5, 6, 14]], TB, TG) });
+  courts(k, T, { TG, TB, lime, tudor, oaken, dark, hedge });
+  // brick in Potty Court and Stone Court only: the Main Court and the head of college's forecourt are granite
+  skin(T, COURTS.trumbull.filter(r => !(r[0] < 22 && r[0] > 0) && !(r[0] > 0 && Math.max(r[1], r[3]) < -4)), TB, { door: true, gates: GATES.trumbull, drop: 0.13 }); gardenWall(T, [[-50, 23.7], [-22.8, 23.7]], 0.95, TG, lime); gardenWall(T, [[23, 23.7], [37.6, 23.7]], 0.95, TG, lime); gardenWall(T, [[43, 23.7], [57.4, 23.7], [57.4, -8]], 0.95, TG, lime);
+  stacks(T, TRUMBULL, TG, { top: sooty }); dormers(T, DORMERS.trumbull.filter(d => d[0] !== -35.29 && d[0] !== 11.3), TG, tudor, { chimneys: TRUMBULL, blinds: BLINDS.trumbull, front: inward([[-36, 4, 14], [36.5, 8, 9]], TB, TG) });
 
   // ---- Jonathan Edwards
   k.home(-255, 175); const J = k.at(...JE, 2);
