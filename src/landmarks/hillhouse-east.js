@@ -1,5 +1,5 @@
 // Hillhouse Avenue, its east side from Trumbull Street up to Sachem: no. 27 (sage clapboards, brown woodwork), 31 (white boards, green
-// shutters, a mansard), 35 (a white house behind two giant columns), 37 (Graves-Gilman House, 1866), the President's House at 43 (brick, a
+// shutters, a mansard), 35 (a white house behind two giant columns), 37 (Graves-Gilman House, 1866, with its addition of 2025), the President's House at 43 (brick, a
 // great slate roof, a white portico), 51 (Graves-Dwight House, 1862) and Horchow Hall at 55 (1860, now the Jackson School).
 // Plans and heights off the laser scan, details from photographs.
 import { offset, rect } from '../landmark-kit.js';
@@ -13,7 +13,7 @@ export function build(k) {
   const siding = c => S({ wall: c, roof: c, trim: c, mat: 'clapboard' }), door = c => S({ trim: '#8a7a6d', doorCol: c }, LEAF);
   const m = { metal: flat('#85878a'), slate: S({ wall: '#767379', trim: '#767379', roof: '#767379', roofMat: 'slate' }), white: flat('#dcd6cb'), pale: flat('#cbc5bb'), brown: flat('#6b5d53'), tan: flat('#87776a'), step: flat('#90776b'), brick: S({ wall: '#815f55', roof: '#815f55', trim: '#815f55', mat: 'brick' }), // shared by all seven
     pane: S({ trim: '#dcd6cb' }, PANES), glass: S({ wall: '#6b5d53', trim: '#8a7a6d' }, SHEET), dark: door('#463d37'), red: door('#8a4a3d'), blue: door('#77848e'), light: S({ trim: '#dcd6cb', doorCol: '#c9c0b0' }, LEAF), buff: flat('#b6a592'), sand: flat('#b8a897'), boards: siding('#d6d2c8'), sage: siding('#a0a99f'), green: flat('#4a5c51'), ochre: flat('#8e8160') };
-  president(k, m); horchow(k, m); dwight(k, m); gilman(k, m); prichard(k, m); allwin(k, m); clapboards(k, m);
+  president(k, m); horchow(k, m); dwight(k, m); gilman(k, { ...m, pale: flat('#7d6a62'), tan: flat('#735c52'), red: m.dark, sand: flat('#a68f81'), terra: S({ wall: '#955f4b', roof: '#955f4b', trim: '#955f4b', mat: 'brick' }), zinc: flat('#a3a8ab'), frame: S({ trim: '#54483f' }, PANES), timber: flat('#b98d4f') }); prichard(k, m); allwin(k, m); clapboards(k, m);
 }
 // (in every house x runs along the front to the right, z towards the avenue)
 const house = (k, x, z, deg, y) => { k.home(Math.round(x), Math.round(z)); return k.at(x, z, deg, y).at(0, 0, 270); };
@@ -63,10 +63,10 @@ function dwight(k, { metal, pale, brown, tan, step, glass, dark: door }) { // no
   chimney(s, -4.6, 1, 0.8, 1.3, 11.4, 14.2, wall, brown); chimney(s, 5.2, 1, 0.8, 1.3, 11.4, 14.2, wall, brown); belt(s, B, foot, 3.35, 0.09, tan, 't');
 }
 
-function gilman(k, { metal, pale, tan: brown, glass, red: door, sand }) { // no. 37
+function gilman(k, { metal, slate, brick, pale, tan: brown, glass, red: door, sand, terra, zinc, frame, timber }) { // no. 37
   const s = house(k, 383.53, -443.65, -14.30, 0), wall = sand, foot = -2.8;
   const B = rect(0, 0.1, 14, 18), V = rect(0.2, 1.85, 4.6, 4.7), E = edges(s, B), f = s.at(-0.3, 9.9), g = s.at(-0.3, 9.1);
-  s.prism(B, foot, 10.5, wall, bare); block(s, -0.3, 9.1, 5.2, 0.8, foot, 10.5, wall, 'flr'); belt(s, B, 9.75, 0.75, 0.1, pale, 'u'); eaves(s, B, 10.5, { out: 0.85, h: 0.36, rise: 2.6, inset: 4.4, gap: 0, trim: pale, roof: metal }); for (const [e, L, i] of E) { const n = Math.round(L / 1.35); for (let j = 0; j <= n; j++) { const x = (j / n - 0.5) * (L - 0.6); if (i || Math.abs(x + 0.3) > 2.8) for (const q of [-0.14, 0.14]) block(e.near, x + q, 0, 0.13, 0.62, 9.95, 10.5, pale, 'flru'); } }
+  s.prism(B, foot, 10.5, wall, bare); block(s, -0.3, 9.1, 5.2, 0.8, foot, 10.5, wall, 'flr'); belt(s, B, 9.75, 0.75, 0.1, pale, 'u'); eaves(s, B, 10.5, { out: 0.85, h: 0.36, rise: 2.6, inset: 4.4, gap: 0, trim: pale, roof: slate }); for (const [e, L, i] of E) { const n = Math.round(L / 1.35); for (let j = 0; j <= n; j++) { const x = (j / n - 0.5) * (L - 0.6); if (i || Math.abs(x + 0.3) > 2.8) for (const q of [-0.14, 0.14]) block(e.near, x + q, 0, 0.13, 0.62, 9.95, 10.5, pale, 'flru'); } }
   block(s, -0.3, 9.9, 5.4, 0.02, 9.7, 10.5, pale, 'f'); block(s, -0.3, 9.9, 6.6, 0.85, 10.5, 10.86, pale, 'flu'); gable(s, -0.3, 9.9, 5.6, 10.86, 1.5, 7, { ov: 0.8, th: 0.3, trim: pale, roof: metal, field: brown }); for (let i = 0; i < 6; i++) block(f.near, -2.4 + i * 0.96, 0, 0.16, 0.65, 9.95, 10.5, pale, 'flru');
   s.prism(V, 11, 16.1, wall, bare); eaves(s, V, 16, { out: 0.75, h: 0.28, rise: 0.6, inset: 1.6, gap: 0.9, bh: 0.5, trim: pale, roof: metal }); for (const [e] of edges(s, V)) { windows(e, [-1.1, 1.1], 13.6, 0.85, 1.6, glass, { rise: 0.42, sill: false }); for (const x of [-1.1, 1.1]) archivolt(e, x, 14.78, 0.5, 0.16, brown); }
   // windows with low arched heads under heavy brown hoods on brackets
@@ -76,7 +76,12 @@ function gilman(k, { metal, pale, tan: brown, glass, red: door, sand }) { // no.
   { block(f, 0, 0, 2.5, 0.03, 5.9, 8.55, brown, 'f'); archivolt(f, 0, 8.55, 0.01, 1.25, brown, { z: 0.03, n: 10 }); archivolt(f, 0, 8.55, 1.2, 0.36, pale, { z: 0.16, n: 10 }); for (const q of [-1, 1]) { block(f, q * 1.38, 0, 0.36, 0.16, 5.9, 8.4, pale, 'flr'); block(f.near, q * 1.38, 0, 0.5, 0.24, 8.35, 8.57, pale, 'flrtu'); } block(f.near, 0, 0, 0.32, 0.3, 9.68, 10.15, pale, 'flru'); windows(f, [0], 6.2, 1.25, 2.6, glass, { rise: 0.62, bars: [1, 2], sill: false, m: 0.14, z: 0.03 }); }
   const pier = (p, x, z, y0, y1, r, st) => { block(p, x, z - 0.3, 0.62, 0.6, y0, y0 + 0.9, st, 'fblrt'); block(p, x, z - 0.25, 0.5, 0.5, y0 + 0.9, y1 - 0.3, st, 'fblr'); block(p, x, z - 0.32, 0.64, 0.64, y1 - 0.3, y1, st, 'fblru'); for (const [a, b] of [[1.1, 2.1], [2.35, 3.2]]) block(p.near, x, z + 0.25, 0.3, 0.04, y0 + a, Math.min(y0 + b, y1 - 0.4), st, 'flrtu'); };
   porch(f, { w: 4.2, d: 2.3, floor: 1.1, top: 5.75, ent: 0.95, cols: [-1.75, 1.75], r: 0.2, draw: pier, trim: brown, roof: metal, stone: brown, sw: 2.6, out: 0.4, dentils: 0.34 }); f.open(0, 1.1, 0, 1.7, 3.1, door, { rise: 0.35, m: 0.3 }); for (const q of [-1, 1]) f.near.face([[q * 1.5, 4.8, 2.05], [q * 0.4, 4.8, 2.05], [q * 1, 4.6, 2.05], [q * 1.5, 4.1, 2.05]], brown, { out: [0, 0, 1] });
-  chimney(s, -5.6, 2, 0.9, 1.4, 11.2, 14.6, wall, brown); chimney(s, 5.6, 2, 0.9, 1.4, 11.2, 14.6, wall, brown); belt(s, B, foot, 3.8, 0.09, brown, 't');
+  chimney(s, -5.6, 2, 0.9, 1.4, 11.2, 14.6, brick, brown); chimney(s, 5.6, 2, 0.9, 1.4, 11.2, 14.6, brick, brown); belt(s, B, foot, 3.8, 0.09, brown, 't');
+  // behind it the addition of 2025: a glazed joint, three storeys of terracotta, a fourth of zinc, set back; a timber canopy over the south door
+  const J = rect(0.4, -10.2, 9.6, 2.8), A = rect(0.7, -18, 12, 13), T = offset(A, -0.45); s.prism(J, foot, 10.6, brown, { plain: true, roof: metal }); s.prism(A, foot, 9.9, terra, { plain: true, roof: zinc }); belt(s, A, 9.7, 0.24, 0.07, zinc); s.prism(T, 9.9, 12.9, zinc, { plain: true, roof: metal }); belt(s, T, 12.75, 0.2, 0.08, zinc); s.box(1.4, -18.5, 6, 5.5, 12.9, 14.3, zinc, { plain: true, roof: metal });
+  for (const [e, , i] of edges(s, J)) if (i % 2) for (const y of [0.9, 4.1, 7.3]) windows(e, [0], y, 2.1, 2.4, frame, { bars: [2, 2], sill: false, m: 0.08 });
+  for (const [e, , i] of edges(s, A)) if (i) { const xs = i === 2 ? [-4, -1.4, 1.4, 4] : [-4.7, -1.9, -0.5, 2.3, 3.7]; for (const y of [0.9, 4.1, 7.2]) windows(e, xs, y, 1.05, 1.75, frame, { bars: [1, 2], sill: false, m: 0.07 }); block(e, 0, 0, i === 2 ? 12.1 : 13.1, 0.06, foot, 0.4, brown, 'flrt'); } for (const [e, , i] of edges(s, T)) if (i) windows(e, [-3.6, -0.6, 0.6, 3.6], 10.6, 0.95, 1.5, frame, { bars: [1, 2], sill: false, m: 0.07 });
+  { const c = s.at(5.2, -10.2, 90), lo = Math.min(0, land(c, 0, 4)); block(c, 0, 0, 2.6, 5, 3.1, 3.35, timber, 'flrtu'); for (const x of [-1.15, 1.15]) block(c, x, 4.7, 0.18, 0.18, lo - 0.5, 3.1, timber, 'flrb'); }
 }
 
 function prichard(k, { metal, white, step, pane, light: door, ochre: shut }) { // no. 35

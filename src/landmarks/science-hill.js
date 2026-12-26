@@ -1,13 +1,13 @@
 // Science Hill's Gothic laboratories round Sachem's Wood: the brick Environmental Science Center (2001) with its octagonal corner
-// tower and open porch, brownstone Sage Hall (1923) on Prospect Street, and dark Sloane Physics (1912) with its corner turret. The
+// tower and open porch, brownstone Sage Hall (1923) on Prospect Street, and dark Sloane Physics (1912) with its square tower, corner turret and great entrance oriel. The
 // walls and roofs the laser scan measured stay; the fronts, the towers it missed and the stonework are made here after photographs.
-import { headAt, ngon, rect } from '../landmark-kit.js';
+import { chamfer, headAt, ngon, offset, rect } from '../landmark-kit.js';
 
 export const name = 'Science Hill', replaces = ['m2303']; // (m2303: a container that stood before Sloane when the laser flew over)
 const RAD = Math.PI / 180, COS = Math.cos(Math.PI / 8), plain = { plain: true };
 const ESC = { wall: '#7f5f58', mat: 'brick', trim: '#a98b80', roof: '#69717c', glass: '#454e5b', base: { h: 1.0, col: '#98796f' }, win: { type: 'tudor', w: 1.35, h: 2.2, sp: 3.1, sill: 0.75 }, floorH: 3.95, crenel: 0, door: 0, doorCol: '#7c5839' };
 const SAGE = { wall: '#967c71', mat: 'ashlar', trim: '#ac9284', roof: '#69717a', glass: '#464c57', base: { h: 1.2, col: '#84695f' }, win: { type: 'tudor', w: 1.3, h: 2.1, sp: 3.4, sill: 1.0 }, floorH: 3.6, crenel: 0, door: 0, doorCol: '#7b5a3c' };
-const SLOANE = { wall: '#7f655c', mat: 'ashlar', trim: '#8f776c', roof: '#68727b', glass: '#3f454f', base: { h: 1.0, col: '#5b473f' }, win: { type: 'tudor', w: 1.6, h: 2.65, sp: 3.5, sill: 2.35 }, floorH: 5.25, crenel: 0, door: 0, doorCol: '#54402f' };
+const SLOANE = { wall: '#8a6256', mat: 'ashlar', trim: '#9c7669', roof: '#68727b', glass: '#3f454f', base: { h: 1.4, col: '#5b433b' }, win: { type: 'tudor', w: 1.6, h: 2.65, sp: 3.5, sill: 2.35 }, floorH: 5.25, crenel: 0, door: 0, doorCol: '#54402f' };
 export const cuts = [[298.2, -734.2], [304.5, -735.5], [303.4, -728.7], [301.9, -728.3], [304.9, -735], [303.1, -735.2], [299.6, -734.7], [300.4, -734.7], [298.7, -735], [306.3, -735.2]].map(([x, z]) => rect(x, z, 0.5, 0.5)); // on Sage's flat top: one machine, which the scan took for ten boxes lying across each other
 export const styles = { w217341967: ['brickGothic', ESC], w228473355: ['gothic', SAGE], w228473356: ['gothic', SLOANE] };
 
@@ -90,20 +90,67 @@ function sage(k) {
   f.box(-12.2, 13.5, 1.3, 0.95, 13, 17.9, clay, { ...plain, roof: deck }); f.near.band([[-12.85, 13.98], [-11.55, 13.98], [-11.55, 13.02], [-12.85, 13.02]], 17.5, 0.4, 0.1, clay);
 }
 
+// Sloane's north front, after photographs of 1912 and 2025: x runs west to east in its frame, so what stands left as you face the front has the higher x.
 function sloane(k) {
   k.home(340, -782); const f = k.at(349.59, -754.47, -15.4, 11.7), F = k.F, S = (win = { type: 'none' }, o = {}) => k.style('gothic', { ...SLOANE, base: null, ...o, win });
-  const stone = S(), dark = S(undefined, { wall: '#64504a', trim: '#74605a' }), pale = S(undefined, { wall: SLOANE.trim, mat: 'plain', roof: SLOANE.trim }), foot = S(undefined, { wall: '#5b473f' }), deck = S(undefined, { roof: '#837f7a', roofMat: 'flat' }), pane = S({ type: 'tudor', w: 2, h: 2, sp: 9, sill: 1 }), arched = S({ type: 'tracery', w: 2, h: 2, sp: 9, sill: 1 }), oak = S({ type: 'door', w: 2, h: 3, sp: 9, sill: 0 });
+  const stone = S(), dark = S(undefined, { wall: '#6c5047', trim: '#7c5e54' }), pale = S(undefined, { wall: SLOANE.trim, mat: 'plain', roof: SLOANE.trim }), foot = S(undefined, { wall: '#5b433b', trim: '#5b433b' }), glass = S(undefined, { trim: '#4b565f' }), deck = S(undefined, { roof: '#837f7a', roofMat: 'flat' }), copper = S(undefined, { wall: '#7fa596', trim: '#7fa596', mat: 'plain' }), steel = S(undefined, { wall: '#a9b3b1', mat: 'plain', roof: '#7d8785' });
+  const pane = S({ type: 'tudor', w: 2, h: 2, sp: 9, sill: 1 }), arched = S({ type: 'lancet', w: 2, h: 2, sp: 9, sill: 1 }), oak = S({ type: 'door', w: 2, h: 3, sp: 9, sill: 0 }), cellar = S({ type: 'punched', w: 0.8, h: 0.5, sp: 2.3, sill: 0.78 }, { wall: '#5b433b', floorH: 1.9 });
+  const BASE = 1.4, SILL = 3.2, UPPER = 8, EAVE = 11.75, SQ = { m: 0.16, proud: 0.08 };
+  const lights = (g, x, y, n, w, h) => { for (let i = 0; i < n; i++) g.open(x + (i - (n - 1) / 2) * (w + 0.2), y, 0, w, h, arched, { rise: w * 0.55, m: 0.13, proud: 0.08 }); }; // a row of arched lights
+  const mullioned = (g, x, y, w, h) => { g.open(x, y, 0, w, h, pane, SQ); g.near.box(x, 0.06, w, 0.12, y + h * 0.58, y + h * 0.58 + 0.12, pale, { ...plain, roof: pale }); }; // square-headed, with a stone bar across
+  const courses = (g, x0, x1, ys = [SILL, UPPER]) => { for (const y of ys) course(g.near, x0, x1, y - 0.2, 0.2, 0.1, pale); };
+  const plinth = (g, x0, x1, s = foot) => { g.wall([x0, 0.12], [x1, 0.12], -1.5, BASE, s, s === cellar ? { foot: 0 } : plain); g.face([[x0, BASE, 0.12], [x1, BASE, 0.12], [x1, BASE + 0.14, 0], [x0, BASE + 0.14, 0]], pale, { flags: F.TRIM, out: [0, 1, 1] }); };
+  const pipe = (g, x, top = EAVE) => { g.near.box(x, 0.13, 0.15, 0.15, 0, top, copper, { ...plain, top: false }); g.near.box(x, 0.16, 0.36, 0.26, top - 0.75, top - 0.35, copper, { ...plain, roof: copper }); };
+  // the slates carried out over the new wall, with the green copper gutter under them
+  const eaves = (g, x0, x1, y1, back) => { g.face([[x0, EAVE, 0.36], [x1, EAVE, 0.36], [x1, y1, back], [x0, y1, back]], stone, { flags: F.ROOF, out: [0, 1, 1] }); course(g, x0, x1, EAVE - 0.24, 0.24, 0.42, copper); };
+  const returns = (g, L, y, d) => { for (const x of [0, L]) g.wall([x, x ? 0 : -d], [x, x ? -d : 0], -1.5, y, dark, plain); };
+
   // the octagonal turret on the north-west corner
-  const t = f.at(-33.3, -23.8), oct = (r, a = 0) => ngon(0, 0, r / COS, 8, a); t.prism(oct(2.35), -1.5, 8.9, dark, { ...plain, top: false }); t.loft(oct(2.35), 8.9, oct(1.95), 9.6, pale, { flags: F.TRIM }); t.prism(oct(1.95), 9.6, 19.7, dark, { ...plain, top: false }); t.loft(oct(1.95), 19.3, oct(2.2), 19.75, dark, { flags: F.TRIM }); t.near.band(oct(2.35), 6.5, 0.2, 0.09, pale); t.near.band(oct(1.95), 14, 0.2, 0.09, pale);
-  t.parapet(oct(2.2), 19.75, 0.85, dark, { th: 0.4 }); t.cap(oct(2), 20.1, deck); for (let i = 0; i < 8; i++) { const a = (22.5 + i * 45) * RAD; t.at(Math.sin(a) * 2.14, Math.cos(a) * 2.14, 22.5 + i * 45).box(0, 0, 0.95, 0.42, 20.6, 21.5, dark, { ...plain, roof: pale }); } t.box(0, 0, 5.1, 5.1, -1.5, 1.9, foot, { ...plain, roof: pale });
-  // the bay between it and the gable: a mullioned window below, three arched ones above
-  const three = (g, x, y, w, h, n = 3) => { for (let i = 0; i < n; i++) g.open(x + (i - (n - 1) / 2) * (w + 0.24), y, 0, w, h, arched, { rise: w * 0.55, m: 0.14, proud: 0.08 }); };
-  { const [g, L] = side(f, [-27.6, -24.5], [-31.6, -24.5]); g.wall([0, 0], [L, 0], -0.5, 12.3, stone, plain); g.open(L / 2, 3.1, 0, 1.7, 2.8, pane, { proud: 0.1 }); three(g, L / 2, 8.3, 0.72, 2.6); g.face([[0, 12.3, 0], [L, 12.3, 0], [L, 12.7, -0.5], [0, 12.7, -0.5]], stone, { flags: F.ROOF, out: [0, 1, 0] }); course(g.near, 0, L, 7, 0.2, 0.09, pale); }
-  // the gable with its oriel on a carved bracket
-  { const [g, L] = side(f, [-18.9, -24.75], [-27.7, -24.75]), c = L / 2; gabled(g, L, -0.5, 12.9, 4.9, dark, pale, { d: 0.7 }); for (const x of [0, L]) g.wall([x, x ? 0 : -0.7], [x, x ? -0.7 : 0], -0.5, 12.9, dark, plain);
-    const bay = oriel(g, c, 4, 0.95, 0.75, 5.5, 7, 12, dark, 0.7); g.box(c, 0.16, 0.95, 0.36, -0.5, 5.9, dark, { ...plain, roof: pale }); bay.forEach(([h, l], i) => i === 1 ? three(h, l / 2, 8.3, 0.85, 2.7, 2) : three(h, l / 2, 8.3, 0.7, 2.7, 1)); g.band([[c - 2, 0], [c - 1.25, 0.95], [c + 1.25, 0.95], [c + 2, 0], [c + 2, -0.1], [c - 2, -0.1]], 7, 0.3, 0.12, pale, { slope: 0.1 });
-    for (const t of [-1, 1]) { three(g, c + t * 3.05, 8.5, 0.85, 2.7, 1); g.open(c + t * 2.55, 3.1, 0, 1.6, 2.8, pane, { m: 0.22, proud: 0.1 }); } three(g, c, 13.1, 0.75, 1.9, 2); course(g.near, 0, L, 7, 0.2, 0.09, pale); g.box(c, 0.1, L, 0.3, -0.5, 2, foot, { ...plain, roof: pale }); }
-  // the entrance further east, and the tall chimneys
-  { const [g, L] = side(f, [-1.3, -24.8], [-6.1, -24.8]), c = L / 2; gabled(g, L, -0.5, 12.6, 2.5, dark, pale, { d: 0.7 }); f.at(-3.7, -23, 90).gable(0, 0, 3.4, L, 12.6, 2.5, dark, { ov: 0, ends: false }); for (const x of [0, L]) g.wall([x, x ? 0 : -0.7], [x, x ? -0.7 : 0], -0.5, 12.6, dark, plain); archring(g, c, -0.5, 3, 1.05, 0.95, 0.45, 0.22, pale); g.open(c, 1.05, 0.02, 2.05, 2.9, oak, { rise: 0.95, m: 0.05, proud: 0.05 }); three(g, c, 8.4, 0.85, 2.6); three(g, c, 5.3, 0.6, 1.3, 2); course(g.near, 0, L, 7.4, 0.2, 0.09, pale); }
-  for (const [x, z, w, d] of [[-17.2, -15.2, 1.7, 1], [-6.5, -19.5, 1.7, 1], [1, -19.5, 1.7, 1]]) { f.box(x, z, w, d, 14, 21, dark, { ...plain, roof: deck }); f.near.band([[x - w / 2, z + d / 2], [x + w / 2, z + d / 2], [x + w / 2, z - d / 2], [x - w / 2, z - d / 2]], 20.55, 0.45, 0.1, dark); }
+  const t = f.at(-33.3, -23.8), oct = (r, a = 0) => ngon(0, 0, r / COS, 8, a); t.prism(oct(2.35), -1.5, 8.9, dark, { ...plain, top: false }); t.loft(oct(2.35), 8.9, oct(1.95), 9.6, pale, { flags: F.TRIM }); t.prism(oct(1.95), 9.6, 19.7, dark, { ...plain, top: false }); t.loft(oct(1.95), 19.3, oct(2.2), 19.75, dark, { flags: F.TRIM }); t.near.band(oct(2.35), SILL - 0.2, 0.2, 0.09, pale); t.near.band(oct(2.35), UPPER - 0.2, 0.2, 0.09, pale);
+  t.parapet(oct(2.2), 19.75, 0.85, dark, { th: 0.4 }); t.cap(oct(2), 20.1, deck); for (let i = 0; i < 8; i++) { const a = (22.5 + i * 45) * RAD; t.at(Math.sin(a) * 2.14, Math.cos(a) * 2.14, 22.5 + i * 45).box(0, 0, 0.95, 0.42, 20.6, 21.5, dark, { ...plain, roof: pale }); } t.prism(oct(2.5), -1.5, BASE, foot, { ...plain, roof: pale });
+
+  // the square tower on the north-east corner: windows of every size up its stair, a battlemented crown, two steel flues on the roof
+  { const q = [[25.9, -24.85], [34, -24.85], [34, -14.95], [25.9, -14.95]], w = f.at(29.95, -19.9), ring = (o, y, h, s, far) => (far ? f : f.near).band(q, y, h, o, s, { slope: 0.08 });
+    f.prism(q, -1.5, 21.1, dark, { ...plain, roof: deck }); ring(0.13, -1.5, BASE + 1.5, foot, true); ring(0.1, SILL - 0.2, 0.2, pale); ring(0.1, UPPER - 0.2, 0.2, pale); ring(0.12, 15, 0.22, pale); ring(0.2, 19.25, 0.3, dark, true);
+    for (const [a, b, n] of [[q[1], q[0], 4], [q[2], q[1], 5], [q[3], q[2], 4], [q[0], q[3], 5]]) { const [g, L] = side(f, a, b), p = L / (n + (n - 1) * 0.22); for (let i = 0; i < n; i++) g.box(p / 2 + i * p * 1.22, -0.23, p, 0.46, 21.1, 21.85, dark, { ...plain, roof: pale }); }
+    const [n] = side(f, q[1], q[0]), [e] = side(f, q[2], q[1]), [r] = side(f, q[0], q[3]);
+    for (const x of [1.75, 4.05, 6.35]) lights(n, x, 16.3, 2, 0.68, 1.75); lights(n, 2.6, 8.2, 2, 0.62, 2.7); n.open(6.4, 9.75, 0, 1.4, 1.4, pane, SQ); mullioned(n, 2.6, 3.4, 1.4, 2.75); lights(n, 6.4, 5.75, 1, 0.72, 1.5); n.open(6.4, 2, 0, 0.8, 1.3, pane, SQ);
+    for (const x of [3.2, 6.7]) { lights(e, x, 16.3, 2, 0.68, 1.75); e.open(x, 8.3, 0, 0.75, 2.6, pane, SQ); mullioned(e, x, 3.4, 0.75, 2.75); } e.open(4.95, 12.3, 0, 0.75, 1.8, pane, SQ); lights(r, 3.2, 16.3, 2, 0.68, 1.75);
+    for (const x of [-1.1, 0.75]) { w.cyl(x, 1.6, 0.78, 21.1, 24.6, steel, { n: 12 }); w.near.lathe(x, 1.6, [[0.78, 23], [0.92, 23.05], [0.92, 23.2], [0.78, 23.25]], steel, { n: 12 }); } }
+
+  // the narrow piece between tower and gable: a side door, a leaded window over it, a low one under the eaves
+  { const [g, L] = side(f, [25.9, -24.5], [22.2, -24.5]), c = 1.45; g.wall([0, 0], [L, 0], -1.5, EAVE, stone, plain); plinth(g, 2.75, L); eaves(g, 0, L, 12.45, -1.1); courses(g, 2.55, L); g.open(c, 0.5, 0, 1.25, 2.7, oak, { rise: 0.5, m: 0.34, proud: 0.16 }); g.near.box(c, 0.1, 2.3, 0.3, 3.55, 3.75, pale, { ...plain, roof: pale }); g.at(c, 0).box(0, 0.5, 2.1, 1, -0.5, 0.5, pale, { ...plain, roof: pale });
+    lights(g, c, 5.5, 3, 0.62, 2.7); g.open(c, 9.9, 0, 2.2, 1.45, pane, SQ); pipe(g, L - 0.15); }
+
+  // the east gable: a bay window through both storeys
+  { const [g, L] = side(f, [22.2, -24.6], [13.4, -24.6]), c = L / 2; gabled(g, L, -1.5, 12.9, 4.9, dark, pale, { d: 0.7 }); returns(g, L, 12.9, 1.8); f.at(17.8, -23.4, 90).gable(0, 0, 2.4, L, 12.9, 4.9, dark, { ov: 0, ends: false });
+    plinth(g, 0, c - 2.45, cellar); plinth(g, c + 2.45, L, cellar); courses(g, 0, c - 2.45); courses(g, c + 2.45, L);
+    const bay = oriel(g, c, 4.9, 0.95, 0.95, -1.5, -1.4, 11.45, dark, 0.65), B = [[c - 2.45, 0], [c - 1.5, 0.95], [c + 1.5, 0.95], [c + 2.45, 0], [c + 2.45, -0.1], [c - 2.45, -0.1]]; for (const y of [SILL, UPPER]) g.near.band(B, y - 0.2, 0.2, 0.1, pale, { slope: 0.06 }); g.band(B, -1.5, BASE + 1.5, 0.12, foot, { slope: 0.1 });
+    bay.forEach(([h, l], i) => { if (i === 1) { lights(h, l / 2, 8.25, 3, 0.7, 2.6); mullioned(h, l / 2, 3.45, 2.5, 2.65); } else { lights(h, l / 2, 8.25, 1, 0.7, 2.6); mullioned(h, l / 2, 3.45, 0.72, 2.65); } });
+    for (const s of [-1, 1]) { lights(g, c + s * 3.35, 8.25, 1, 0.78, 2.6); mullioned(g, c + s * 3.35, 3.45, 0.8, 2.65); } lights(g, c, 13, 2, 0.72, 1.7); g.near.box(c, 0.1, 2.3, 0.24, 14.95, 15.13, pale, { ...plain, roof: pale }); }
+
+  // the long front: rows of arched lights upstairs, mullioned windows below, a buttress on each side
+  { const [g, L] = side(f, [13.4, -24.5], [-18.9, -24.5]), X = x => 13.4 - x, c = X(-3); g.wall([0, 0], [L, 0], BASE, EAVE, stone, plain); eaves(g, 0, L, 12.45, -0.65);
+    for (const [a, b] of [[0, c - 3.6], [c + 3.6, L]]) { plinth(g, a, b, cellar); courses(g, a, b); }
+    for (const x of [10.5, 5.9, -11.8, -16.5]) for (const s of [-1, 1]) lights(g, X(x) + s * 0.87, 8.25, 2, 0.62, 2.55); for (const x of [2.1, -8.1]) { lights(g, X(x), 8.25, 2, 0.62, 2.55); mullioned(g, X(x), 3.45, 1.45, 2.65); }
+    for (const x of [11, 6.3, -12.3, -17.1]) mullioned(g, X(x), 3.45, 2.3, 2.65); for (const x of [8.65, -14.7]) g.buttress(X(x), 0, -1.5, 7, 0.85, 1.05, dark, { steps: [[SILL, 1.05], [7, 0.7]] });
+    pipe(g, 0.3); pipe(g, c - 4); pipe(g, c + 4); pipe(g, L - 0.3);
+    for (const x of [7.5, 4.2, -9.6, -15.8]) f.near.face([[x - 0.55, 14.63, -21.95], [x + 0.55, 14.63, -21.95], [x + 0.55, 15.53, -21.05], [x - 0.55, 15.53, -21.05]], glass, { flags: F.TRIM, out: [0, 1, -1] }); // skylights
+    // the entrance: a wide Tudor arch between stepped buttresses, a great oriel above it under its own battlements
+    const p = g.at(c, 0); p.box(0, 0.35, 5.6, 0.7, -1.5, 6.5, stone, { ...plain, roof: pale }); const d = p.at(0, 0.7);
+    d.open(0, 0.9, 0, 2.45, 3.1, oak, { rise: 0.95, m: 0.1, proud: 0.04 }); archring(d, 0, 0.4, 3.05, 1.32, 1.02, 0.38, 0.16, pale); for (const s of [-1, 1]) d.near.box(s * 1.98, 0.08, 0.16, 0.16, 0.6, 4.75, pale, { ...plain, top: false }); d.near.box(0, 0.08, 4.12, 0.16, 4.75, 4.93, pale, { ...plain, roof: pale }); d.box(0, 0.06, 4.5, 0.3, 5.1, 5.3, pale, { ...plain, roof: pale }); d.near.box(0, 0.02, 3.9, 0.06, 5.45, 6.2, pale, { ...plain, roof: pale }); d.at(0, 0, 0, 0.42).steps(0, 0, 4.4, 3, pale);
+    const bay = oriel(p, 0, 4.4, 1.0, 0.75, 6.2, 6.75, 11.4, dark, 0.05), B = [[-2.2, 0], [-1.45, 1], [1.45, 1], [2.2, 0], [2.2, -0.9], [-2.2, -0.9]]; bay.forEach(([h, l], i) => { const n = i === 1 ? 4 : 1, w = i === 1 ? 0.5 : 0.62; lights(h, l / 2, 7, n, w, 3.95); h.near.box(l / 2, 0.07, l - 0.12, 0.14, 8.75, 8.88, pale, { ...plain, roof: pale }); });
+    p.prism(B, 11.4, 12.5, dark, { ...plain, roof: deck }); p.band(B, 11.3, 0.24, 0.14, pale, { slope: 0.08 }); for (const x of [-0.8, 0.8]) p.box(x, 0.8, 1.25, 0.4, 12.5, 13.05, dark, { ...plain, roof: pale }); for (const s of [-1, 1]) p.box(s * 1.95, -0.2, 0.42, 1.1, 12.5, 13.05, dark, { ...plain, roof: pale });
+    for (const s of [-1, 1]) { p.buttress(s * 3.05, 0, -1.5, 8.6, 1, 2, dark, { steps: [[3.4, 1.95], [5.7, 1.5], [8.6, 1.05]] }); p.at(s * 3.05, 0.42, 90).gable(0, 0, 0.84, 0.9, 8.3, 0.85, dark, { ov: 0.05 }); p.near.box(s * 3.05, 2.02, 0.2, 0.18, 3, 3.45, copper, { ...plain, roof: copper }); } }
+
+  // the west gable, its oriel carried on a pier
+  { const [g, L] = side(f, [-18.9, -24.6], [-27.7, -24.6]), c = L / 2; gabled(g, L, -1.5, 12.9, 4.9, dark, pale, { d: 0.7 }); returns(g, L, 12.9, 0.7); plinth(g, 0, L, cellar); courses(g, 0, L);
+    const bay = oriel(g, c, 4, 0.95, 0.75, 6.4, 7.8, 11.45, dark, 0.65); g.buttress(c, 0, -1.5, 6.9, 0.9, 1, dark, { steps: [[SILL, 1], [6.9, 0.7]] }); bay.forEach(([h, l], i) => lights(h, l / 2, 8.25, i === 1 ? 2 : 1, 0.7, 2.6)); g.near.band([[c - 2, 0], [c - 1.25, 0.95], [c + 1.25, 0.95], [c + 2, 0], [c + 2, -0.1], [c - 2, -0.1]], UPPER - 0.2, 0.2, 0.1, pale, { slope: 0.06 });
+    for (const s of [-1, 1]) { lights(g, c + s * 3.2, 8.25, 1, 0.78, 2.6); mullioned(g, c + s * 2.45, 3.45, 1.5, 2.65); } lights(g, c, 13, 2, 0.72, 1.7); }
+  // the last piece before the turret, and the gable end behind it
+  { const [g, L] = side(f, [-27.7, -24.5], [-31.6, -24.5]); g.wall([0, 0], [L, 0], -1.5, EAVE, stone, plain); plinth(g, 0, L, cellar); courses(g, 0, L); eaves(g, 0, L, 12.45, -0.65); lights(g, 1.95, 8.25, 3, 0.62, 2.6); mullioned(g, 1.95, 3.45, 1.45, 2.65); pipe(g, 0.3); }
+  { const [g, L] = side(f, [-34.05, -21.6], [-34.05, -10.9]), c = L / 2; gabled(g, L, -1.5, 12.6, 5.2, dark, pale, { d: 0.6 }); plinth(g, 0, L); courses(g, 0, L); for (const s of [-1, 1]) { lights(g, c + 0.4 + s * 2.2, 8.25, 2, 0.68, 2.6); mullioned(g, c + 0.4 + s * 2.2, 3.45, 1.6, 2.65); } lights(g, c, 13, 2, 0.72, 1.7); }
+
+  // the pair of tall chimneys behind the entrance
+  for (const x of [0.2, -6.2]) { const c = f.at(x, -19.3), q = chamfer(0, 0, 1.6, 1.05, 0.22); c.prism(q, 14, 20.75, dark, { ...plain, top: false }); c.loft(q, 20.35, offset(q, 0.14), 20.55, dark, { flags: F.TRIM }); c.prism(offset(q, 0.14), 20.55, 21.1, dark, { ...plain, roof: deck }); }
 }

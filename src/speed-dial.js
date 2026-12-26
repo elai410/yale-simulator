@@ -1,4 +1,4 @@
-// The speed dial: how fast the student runs. A small round dial beside the gear (top right), from half to three times the normal
+// The speed dial: how fast the student runs. A small round dial beside the gear (top right), from half to five times the normal
 // pace. Take hold of it and point at the pace you want, roll the wheel over it, or press - and = while playing (rebindable in
 // Settings > Controls); a double click or double tap puts it back to normal. It grows under the pointer and after a tap, so its
 // numbers can be clicked too, lights up whenever it changes, and stays as you left it ('triton.pace').
@@ -6,7 +6,7 @@
 // On foot only: riding and swimming keep their own speeds. kit.js multiplies the jog and the sprint by `value`; the courtyard run
 // (hop.js) keeps runs made above the normal pace off its board, and a game of tag (tag.js) is played at the normal pace.
 
-const MIN = 0.5, MAX = 3, STEP = 0.25, TURN = 270; // TURN: degrees from one end to the other, open at the bottom
+const MIN = 0.5, MAX = 5, STEP = 0.25, TURN = 270; // TURN: degrees from one end to the other, open at the bottom
 const CSS = `
 .speed-dial { position: fixed; top: calc(12px + var(--st)); right: calc(64px + var(--sr)); z-index: 7; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line);
   background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); color: var(--ink); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
@@ -34,7 +34,7 @@ export function createSpeedDial() {
   const el = document.createElement('div'), [x0, y0] = at(-TURN / 2), [x1, y1] = at(TURN / 2), arc = `M${x0} ${y0}A40 40 0 1 1 ${x1} ${y1}`;
   el.className = 'speed-dial'; el.title = 'Running speed'; el.setAttribute('role', 'slider'); el.setAttribute('aria-label', 'Running speed');
   el.setAttribute('aria-valuemin', MIN); el.setAttribute('aria-valuemax', MAX); el.tabIndex = 0;
-  const marks = [1, 2, 3].map(n => { const d = (n - MIN) / (MAX - MIN) * TURN - TURN / 2, a = (d - 90) * Math.PI / 180; return `<text class="more" x="${50 + 28 * Math.cos(a)}" y="${53 + 28 * Math.sin(a)}">${n}</text>`; }).join('');
+  const marks = [1, 2, 3, 4, 5].map(n => { const d = (n - MIN) / (MAX - MIN) * TURN - TURN / 2, a = (d - 90) * Math.PI / 180; return `<text class="more" x="${50 + 28 * Math.cos(a)}" y="${53 + 28 * Math.sin(a)}">${n}</text>`; }).join('');
   el.innerHTML = `<svg viewBox="0 0 100 100"><path class="way" d="${arc}"/><path class="set" d="${arc}" pathLength="${TURN}"/><circle r="6"/>${marks}<text class="now" x="50" y="58"></text><text class="more" x="50" y="86">SPEED</text></svg>`;
   const way = el.querySelector('.set'), knob = el.querySelector('circle'), now = el.querySelector('.now');
   const api = {
@@ -46,7 +46,7 @@ export function createSpeedDial() {
   };
   const draw = () => {
     const v = api.value, d = (v - MIN) / (MAX - MIN) * TURN, [x, y] = at(d - TURN / 2);
-    way.setAttribute('stroke-dasharray', `${d} ${TURN * 2}`); knob.setAttribute('cx', x); knob.setAttribute('cy', y); now.textContent = say(v); now.style.fontSize = ['', '20px', '17px'][Math.max(0, say(v).length - 3)]; // (1×, 2.5×, 1.25×: clear of the marks and the ring)
+    way.setAttribute('stroke-dasharray', `${d} ${TURN * 2}`); knob.setAttribute('cx', x); knob.setAttribute('cy', y); now.textContent = say(v); now.style.fontSize = ['', '20px', '15px'][Math.max(0, say(v).length - 3)]; // (1×, 2.5×, 1.25×: clear of the marks and the ring)
     el.setAttribute('aria-valuenow', v); el.setAttribute('aria-valuetext', say(v));
   };
   const set = (v, lit = true) => {
