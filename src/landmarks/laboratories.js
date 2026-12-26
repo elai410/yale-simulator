@@ -80,7 +80,8 @@ function sterling(k) {
   // a blind arcade on a corbel table, L long, on a wall's own frame: the parapet of the wings and of the front's returns
   const arcade = (q, L, y, h) => { q.wall([0, 0.02], [L, 0.02], y, y + h, dark, plain); q.wall([L, -0.35], [0, -0.35], y, y + h, brick, plain); q.cap([[0, 0.2], [L, 0.2], [L, -0.35], [0, -0.35]], y + h, stone); const n = Math.round(L / 0.8); for (let i = 0; i <= n; i++) q.near.box(0.18 + i * (L - 0.36) / n, 0.09, 0.36, 0.18, y, y + h - 0.2, brick, { ...plain, top: false, sides: front });
     for (const [a, d] of [[y - 0.05, 0.3], [y + h - 0.24, 0.26]]) q.box(L / 2, 0.14, L, 0.28, a, a + d, stone, { ...plain, roof: stone, sides: front }); };
-  for (const [a, b] of [[[x0, -5.7], [x0, -1.6]], [[x1, -1.6], [x1, -5.7]]]) arcade(...side(g, a, b), corbel, top - corbel);
+  // (each return is a plain wall up to the parapet, just outside the measured one: a scrap of roof hung over the corner there)
+  for (const [a, b, back] of [[[-24.9, -5.9], [-24.9, -1.2], 0], [[23.95, -1.2], [23.95, -5.4], 1]]) { const [q, L] = side(g, a, b); q.wall([0, 0], [L, 0], foot, 0.75, brown, plain); q.wall([0, 0], [L, 0], 0.75, corbel, brick, plain); arcade(q, L, corbel, top - corbel); q.box(back ? L - 0.2 : 0.2, -0.9, 0.4, 1.8, 6.9, top, brick, { ...plain, roof: stone }); }
   // the two low wings beside the front (the west one after photographs of 2019 and 2021, the east one as its twin): brownstone to the heads of the
   // windows, a shield over each, buttresses between, eight-sided piers at the outer corners and a big window on each floor of the end wall
   const wing = (a, b, xs, big) => { const [q, L] = side(f, a, b), low = 5.95, up = 8; q.wall([0, 0.14], [L, 0.14], foot, 0.75, brown, plain); q.wall([0, 0.14], [L, 0.14], 0.75, low, brick, plain); arcade(q.at(0, 0.14), L, low, up - low); q.box(L / 2, 0.2, L, 0.4, foot, -3.3, brown, { ...plain, roof: stone, sides: front });
