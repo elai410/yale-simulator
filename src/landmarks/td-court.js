@@ -1,0 +1,80 @@
+// The court of Timothy Dwight College, after photographs of 2014 to 2025: walks of bluestone flags, beds of low shrubs, teak benches and hammocks, the
+// gate pavilion's plain court front, the iron verandah on Grove Street's range, the dining hall's bays and tall windows. silliman-td.js calls it: t is that
+// file's frame of the college (x away from Temple Street, z away from Grove Street), `up` whether the land has its true height (a lawn 0.95 above t, an
+// upper one 0.42 higher; the scan of the bare land lost this closed court). What stands on the higher lawn, or round the ginkgo, waits for that.
+import { ngon, rect } from '../landmark-kit.js';
+import { block, iron, lantern, lead, oriel, roundel } from './college-parts.js';
+
+// A thin bar from p to q, [x, y] at depth z, seen from the front and the back.
+const bar = (f, p, q, z, w, s) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]), a = (p[1] - q[1]) / l * w / 2, b = (q[0] - p[0]) / l * w / 2, r = [[p[0] - a, p[1] - b, z], [q[0] - a, q[1] - b, z], [q[0] + a, q[1] + b, z], [p[0] + a, p[1] + b, z]]; for (const o of [1, -1]) f.face(r, s, { flags: f.k.F.TRIM, out: [0, 0, o] }); };
+
+// The steeple's cap: a bell of dark copper under a lattice of gilt bars, then a vane with two figures. c: the steeple's frame, y: the cap's foot.
+export function bell(c, y, s, G) {
+  const n = c.near, P = [[1.62, 0], [1.6, 0.6], [1.36, 1.35], [0.92, 2.1], [0.36, 2.7]], at = (i, j, o = 0.04) => { const a = (i + 0.5) * Math.PI / 4, r = P[j][0] + o; return [Math.sin(a) * r, y + P[j][1], Math.cos(a) * r]; }; c.lathe(0, 0, [...P, [0.14, 3]].map(([r, h]) => [r, y + h]), s, { n: 8, from: 22.5, to: 382.5 });
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) for (const [p, q] of [[at(i, j), at(i + 1, j + 1)], [at(i + 1, j), at(i, j + 1)]]) n.face([p, q, [q[0], q[1] + 0.13, q[2]], [p[0], p[1] + 0.13, p[2]]], G, { flags: c.k.F.TRIM, out: [Math.sin((i + 1) * Math.PI / 4), 0.3, Math.cos((i + 1) * Math.PI / 4)] });
+  c.lathe(0, 0, [[0.07, y + 2.9], [0.04, y + 5.6]], s, { n: 5 }); n.ball(0, 0, y + 3.25, 0.17, G, { n: 6, m: 4 }); const v = n.at(0, 0, 20); block(v, 0.1, 0, 1.7, 0.04, y + 4.55, y + 4.61, G, 'fbtu'); for (const x of [-0.42, -0.14]) { block(v, x, 0, 0.2, 0.05, y + 4.61, y + 5.15, G, 'fblr'); v.ball(x, 0, y + 5.24, 0.1, G, { n: 5, m: 3 }); } v.face([[0.95, y + 4.44, 0], [1.25, y + 4.58, 0], [0.95, y + 4.72, 0]], G, { out: [0, 0, 1] });
+}
+
+export function court(k, t, up, { own, white, brick, sash, door, lime, WHITE, BRICK, row, low }) {
+  const F = k.F, P = { plain: true }, I = iron(k), L = lead(k), n = t.near, flat = c => own({}, { wall: c, trim: c, roof: c, mat: 'plain', roofMat: 'flat' });
+  const teak = flat('#a58a66'), leaf = flat('#5a7f48'), hedge = flat('#688f54'), rope = flat('#d8cfba'), flag = flat('#a9adac'), stone = own({}, { wall: '#8f6a55', mat: 'plain', trim: '#9b7863' }), shut = flat('#333f3b'), dark = own({ type: 'door' }, { ...BRICK, trim: '#8f6a55', doorCol: '#2c2b2a' }), tall = own({ type: 'arched', w: 1.7, h: 3, sp: 3.7 }, WHITE);
+  const land = (x, z) => { const p = t.pt([x, 0, z]); return k.ground(p[0], p[2]) - t.y; }, on = (x, z, turn = 0) => t.at(x, z, turn, land(x, z)).near;
+
+  // ---- the gate pavilion towards the court: smooth brownstone with a wide arch and two square openings, then plain brick with shuttered windows
+  k.home(290, 12); { const g = t.at(-20.45, -4.35, 90), m = g.near, y = land(-19.8, -4.35), T = 3.95, W = 5.55; g.arches([-W, 0.35], [W, 0.35], -1.6, T, stone, { w: 2.7, spring: y + 3.15, rise: 1.25, depth: 0.35, back: false }); for (const q of [-1, 1]) { g.face([[q * W, -1.6, 0.35], [q * W, -1.6, 0], [q * W, T, 0], [q * W, T, 0.35]], stone, { out: [q, 0, 0] }); m.open(q * 3.95, y, 0.35, 1.3, 2.1, dark, { m: 0, proud: 0.02 }); }
+    block(g, 0, 0.2, W * 2 + 0.1, 0.44, T, T + 0.2, lime, 'flrtu'); lantern(g, 0, 3.1 + Math.max(0, y - 0.6), 0.36, { r: 0.17, h: 0.45, reach: 0.5 }); block(g, 0, 0.3, W * 2 + 0.4, 0.5, 10.15, 10.5, lime, 'flrtu');
+    for (const x of [-3.6, 0, 3.6]) { for (const h of [4.5, 7.5]) { g.open(x, h, 0.25, 1.05, 1.65, sash, { m: 0.1 }); for (const q of [-1, 1]) block(m, x + q * 0.86, 0.3, 0.46, 0.08, h - 0.04, h + 1.69, shut, 'flrtu'); } m.open(x, 11.25, 0.25, 0.95, 1.4, sash, { m: 0.12 }); } roundel(m, 0, 14.75, 0.3, 0.5, white, { ring: 0.14 }); }
+  // north of it two green arched doors, south of it an arcade, white inside
+  k.home(288, 0); { const g = t.at(-22.05, -18.25, 90); for (const x of [3.825, 6.375]) { const y = land(-21.6, -18.25 - x); g.near.open(x, y, 0, 1.75, Math.min(2.55, 3.45 - y), door, { rise: 0.6, m: 0.14 }); } }
+  k.home(280, 25); { const g = t.at(-22.12, 8.85, 90), y = land(-21.6, 8.85), h = up ? 3.56 : 3.36, w = 6.375; g.arches([-w, 0.42], [w, 0.42], -1.6, h, brick, { n: 5, w: 1.75, spring: h - 1.22 + 1.6, rise: 0.875, depth: 0.42, back: false }); g.face([[-w, -1.6, 0.03], [w, -1.6, 0.03], [w, h, 0.03], [-w, h, 0.03]], white, { out: [0, 0, 1] }); block(g, 0, 0.24, w * 2, 0.46, h, h + 0.2, lime, 'flrtu');
+    for (const q of [-1, 1]) g.face([[q * w, -1.6, 0.42], [q * w, -1.6, 0], [q * w, h, 0], [q * w, h, 0.42]], brick, { out: [q, 0, 0] }); for (const i of [-2, -1, 1, 2]) { for (const r of [0.45, 0.85]) block(g.near, i * 2.55, 0.3, 1.75, 0.04, y + r, y + r + 0.05, I, 'ft'); for (let j = -3; j <= 3; j++) block(g.near, i * 2.55 + j * 0.25, 0.3, 0.03, 0.03, y, y + 0.88, I, 'flr'); } g.near.open(0, y + 0.05, 0.05, 1.1, 2.1, door, { m: 0.12 }); }
+
+  // ---- Grove Street's range: its five middle bays painted white behind an iron verandah, with an arched door
+  k.home(320, -10); { const c = t.at(0.4, -41.62), m = c.near, y = land(0.4, -40.6), e = up ? 3.6 : 3.3, W = 6.45, d = 1.75; row(c.at(0, 0, 0, up ? 0.35 : 0), -6.375, 6.375, -1.95, 3.3, k.style('georgian', { ...low, wall: '#e6e3da' }), 15);
+    c.wall([-0.98, 0.05], [0.98, 0.05], -1.6, e, white, P); m.open(0, y + 0.06, 0.06, 1.15, Math.min(2.6, e - y - 0.25), door, { rise: 0.3, m: 0.14 }); lantern(c, 0, y + 2.1, d - 0.2, { r: 0.13, h: 0.36, hang: 0.4 });
+    const r = [[-W, e, 0.03], [W, e, 0.03], [W, e - 0.22, d + 0.12], [-W, e - 0.22, d + 0.12]]; c.face(r, L, { flags: F.ROOF, out: [0, 1, 0.1] }); c.face(r.map(q => [q[0], q[1] - 0.05, q[2]]), L, { out: [0, -1, 0] }); block(m, 0, d + 0.1, W * 2, 0.05, e - 0.36, e - 0.2, I, 'fb');
+    for (const x of [-6.3, -3.83, -1.28, 1.28, 3.83, 6.3]) { const g = m.at(x, d), H = e - 0.34 - y, s = H / 5; for (const q of [-0.17, 0.17]) block(g, q, 0, 0.035, 0.035, y, y + H, I); for (let i = 0; i < 5; i++) for (const q of [-1, 1]) bar(g, [-0.17 * q, y + i * s], [0.17 * q, y + (i + 1) * s], 0, 0.028, I); for (const q of [-1, 1]) if (Math.abs(x + q) < 6.4) bar(g, [q * 0.17, y + H - 0.55], [q * 0.8, y + H], 0, 0.03, I); }
+    for (const x of [-12.75, 12.75]) roundel(m, x, 13.42, 0.22, 0.27, white, { ring: 0.1, n: 10 }); }
+
+  // ---- the range at the back: brick stoops with iron rails, and curved metal hoods over the doors
+  k.home(335, -5); for (const z of [-31.44, -18.69]) { const g = t.at(23.38, z, -90, land(22.4, z)), m = g.near, h = (up ? 3.56 : 3.22) - land(22.4, z) + 0.05; block(g, 0, 0.85, 1.9, 1.5, -0.5, 0.1, brick, 'flrt'); for (const q of [-0.9, 0.9]) { for (const z of [0.45, 1.5]) block(m, q, z, 0.04, 0.04, 0, 1, I); for (const y of [0.55, 0.96]) block(m, q, 0.98, 0.035, 1.05, y, y + 0.04, I, 'lrt'); }
+    const A = [0, 1, 2, 3].map(i => [0.95 * Math.sin(i * Math.PI / 6), h - 0.38 * (1 - Math.cos(i * Math.PI / 6)) + 0.12]); for (let i = 0; i < 3; i++) { const [[a, b], [c, d]] = [A[i], A[i + 1]], r = [[-1, b, a], [1, b, a], [1, d, c], [-1, d, c]]; g.face(r, L, { flags: F.ROOF, out: [0, 1, 0.5] }); m.face(r, L, { out: [0, -1, -0.5] }); } }
+  for (const x of [-21.1, 21.9]) lantern(t.at(x, -43.3), 0, up ? 3.35 : 3, 1.97, { r: 0.13, h: 0.36, reach: 0.4 });
+
+  // ---- the dining hall: French doors and three white bays under the lean-to, seven tall round-headed windows above it
+  k.home(310, 40); { const g = t.at(-0.98, 16, -90), m = g.near, y = land(-1.9, 16); g.wall([-12.95, 0], [13.25, 0], -1.6, 4.1, brick, P); for (const x of [-6.5, 0.5, 7.5]) oriel(g, x, 0, 2.5, 0.75, y - 0.4, y + 2.62, [[y + 0.5, 1.9]], white, sash, { foot: 0 });
+    for (const x of [-10, -3, 4, 11]) { g.open(x, y + 0.04, 0, 1.05, 2.3, sash, { m: 0.13, proud: 0.05 }); block(m, x, 0.06, 0.22, 0.14, y + 2.4, y + 2.72, lime, 'flrtu'); for (const q of [-1, 1]) if (Math.abs(x + q) < 11.5) lantern(g, x + q * 1.15, y + 1.95, 0, { r: 0.1, h: 0.28, reach: 0.2 }); }
+    const w = t.at(4.74, 18, -90); w.box(0, -0.35, 28.4, 0.7, 4.2, 9.3, brick, { plain: true, top: false }); block(w, 0, -0.2, 28.6, 0.6, 9.25, 9.6, white, 'flrtu'); for (let i = -3; i <= 3; i++) w.open(i * 3.75, 5.75, 0, 1.7, 3, tall, { rise: 0.85, m: 0.14, proud: 0.08 }); }
+  // its wing beside the lawn: tall windows with dark shutters under panels of stone; and windows in the south range, whose measured ones the lawn covers
+  k.home(325, 5); const shuttered = (g, x, y, w, h) => { g.open(x, y, 0, w, h, sash, { m: 0.12, proud: 0.05 }); for (const q of [-1, 1]) block(g.near, x + q * (w / 2 + 0.36), 0.05, 0.46, 0.08, y - 0.04, y + h + 0.04, shut, 'flrtu'); };
+  if (up) { const g = t.at(10.6, -9.86, 180); for (let i = 0; i < 6; i++) { const x = (i - 2.5) * 3.9; shuttered(g, x, 1.65, 1.15, 2.35); block(g.near, x, 0.04, 1.5, 0.1, 4.75, 5.35, lime, 'flrtu'); }
+    k.home(295, 55); for (const [x, z] of [[-16.5, 33.72], [-13.1, 34.72], [-9.3, 33.76], [-3.4, 35.02]]) shuttered(t.at(x, z, 180), 0, 2.1, 1.05, 1.7); }
+  // the oval and the swags in the portico's pediment, and the cables of its lantern
+  k.home(315, 15); { const p = t.at(-2.15, -4.4, -90), m = p.near, shade = flat('#cfcabd'), z = 2.56, O = (a, b, q) => Array.from({ length: 14 }, (_, i) => [Math.cos(i * Math.PI / 7) * a, 7.5 + Math.sin(i * Math.PI / 7) * b, q]); m.face(O(0.44, 0.6, z), white, { out: [0, 0, 1] }); m.face(O(0.32, 0.47, z + 0.02), shade, { out: [0, 0, 1] });
+    for (const q of [-1, 1]) { let a = [q * 0.5, 7.72]; for (let i = 1; i <= 5; i++) { const b = [q * (0.5 + i * 0.26), 7.72 - 0.5 * Math.sin(i / 5 * Math.PI) - i * 0.05]; bar(m, a, b, z + 0.02, 0.1, shade); a = b; } bar(m, [q * 1.8, 7.5], [q * 1.8, 6.95], z + 0.02, 0.12, shade); for (const e of [0.9, 1.7]) bar(m, [0, 4.75], [q * e, 5.68], 1.5, 0.025, I); } }
+
+  // ---- the ground: large flags of bluestone in several greys, a dark joint between them, no two courses alike, laid over the surveyed walks. Bluer than the stone is: the sun is warm
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, BLUE = ['#8799aa', '#97a7b5', '#7b8d9f', '#a3aeb6'], J = 0.07;
+  for (const [x0, x1, z0, z1] of [[-17.2, 19.4, -40.5, -36.9], [19.6, 22.2, -40.5, -12.2], [-4, 22.2, -12, -9.9], [-22, -17.6, -40.5, -9.8], [-20.2, -4.6, -6.9, -2.7], [-4.5, -2.4, -9.7, 3], [-20.6, -18, -2.4, 3.3], [-6.7, -1.1, 9.2, 22.4], [-20.6, -3, 22.8, 24.2]]) { t.pave([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], '#5f6e7c');
+    const m = Math.max(1, Math.round((z1 - z0) / 1.4)), d = (z1 - z0) / m; for (let i = 0; i < m; i++) for (let x = x0, e; x < x1 - 0.01; x = e) { e = x + (x === x0 ? 0.9 : 1.6) + rnd() * 1.1; if (x1 - e < 0.9) e = x1; const z = z0 + i * d; t.pave([[x + J, z + J], [e - J, z + J], [e - J, z + d - J], [x + J, z + d - J]], BLUE[Math.floor(rnd() * 4)]); } }
+  const bush = (x, z, r) => on(x, z).lathe(0, 0, [[r * 0.8, -0.25], [r, r * 0.5], [r * 0.82, r * 1.05], [0, r * 1.35]], rnd() < 0.35 ? hedge : leaf, { n: 7, soft: true });
+  const bed = (x0, x1, z0, z1) => { t.pave([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], '#6b5243'); const a = x1 - x0, b = z1 - z0, l = Math.max(a, b), m = Math.round(l / 1.05); for (let i = 0; i < m; i++) { const q = (i + 0.5) / m; bush(a > b ? x0 + q * a : (x0 + x1) / 2, a > b ? (z0 + z1) / 2 : z0 + q * b, 0.44 + rnd() * 0.16); } };
+  k.home(325, -8); for (const [a, b] of [[14.9, 19.6], [-18.6, -14.9]]) bed(a, b, -41.6, -40.4); k.home(338, 0); for (const [a, b] of [[-37, -33], [-29.9, -20.2], [-17.2, -12.9]]) bed(22.15, 23.3, a, b); k.home(290, 5); bed(-22.1, -21, 1.6, 2.4 + 0.6); bed(-20.2, -19.2, -11.8, -10);
+
+  // ---- on the grass and the walks: benches, hammocks
+  const bench = (x, z, turn, w = 1.8) => { const g = on(x, z, turn), a = w / 2 - 0.05; block(g, 0, 0.02, w, 0.48, 0.4, 0.46, teak, 'fblrtu'); block(g, 0, -0.25, w - 0.1, 0.05, 0.84, 0.93, teak, 'fbtu'); for (const q of [-a, a]) { block(g, q, 0.21, 0.07, 0.07, -0.1, 0.66, teak); block(g, q, -0.25, 0.07, 0.07, -0.1, 0.93, teak); block(g, q, 0, 0.09, 0.54, 0.64, 0.69, teak, 'fblrtu'); } for (let i = 0; i < 9; i++) block(g, (i / 8 - 0.5) * (w - 0.35), -0.25, 0.06, 0.03, 0.46, 0.84, teak, 'fb'); };
+  k.home(318, -8); for (const v of [[2.9, -40.9, 0], [21.6, -15.4, -90], [21.6, -35.2, -90], [-14.8, -7.2, 180], [-14.6, -2.3, 0]]) bench(...v);
+  const hammock = (x, z, turn) => { const g = on(x, z, turn), N = 6, y = u => 0.52 + 0.55 * (2 * u - 1) ** 2; for (const q of [-1, 1]) { block(g, q * 1.95, 0, 0.09, 0.09, -0.1, 1.2, teak); block(g, q * 1.95, 0, 0.1, 1.1, 0, 0.09, teak, 'fblrt'); } block(g, 0, 0, 3.9, 0.09, 0, 0.09, teak, 'fbt'); for (let i = 0; i < N; i++) { const a = i / N, b = (i + 1) / N, X = u => (u - 0.5) * 3.8, w = u => 0.08 + 0.5 * Math.sin(u * Math.PI) ** 0.6; const r = [[X(a), y(a), w(a)], [X(b), y(b), w(b)], [X(b), y(b), -w(b)], [X(a), y(a), -w(a)]]; for (const o of [1, -1]) g.face(r, rope, { out: [0, o, 0] }); } };
+  hammock(-14.2, -25.4, 20); k.home(290, 35); hammock(-13.6, 14.5, -25);
+  if (!up) return;
+
+  // ---- only on land of the true height: a round table with curved seats, round the ginkgo an eight-sided bench, earth under the magnolia
+  k.home(325, -8);
+  { const g = on(17.4, -35.4); g.lathe(0, 0, [[0.3, -0.1], [0.12, 0.1], [0.12, 0.68], [0.75, 0.7], [0.75, 0.76], [0, 0.77]], teak, { n: 12 }); for (const a of [0, 90, 180, 270]) { const r = 1.5, A = [-32, -11, 11, 32].map(d => (a + 45 + d) * Math.PI / 180), p = (q, s) => [Math.sin(q) * s, Math.cos(q) * s]; for (let i = 0; i < 3; i++) g.prism([p(A[i], r), p(A[i + 1], r), p(A[i + 1], r - 0.4), p(A[i], r - 0.4)], 0.4, 0.46, teak, { ...P, under: false }); for (const q of [A[0] + 0.1, A[3] - 0.1]) { const [x, z] = p(q, r - 0.2); block(g, x, z, 0.08, 0.3, -0.1, 0.4, teak); } } }
+  { const c = [-10.6, -30.8]; k.home(286, -10); t.pave(ngon(...c, 1.5, 16), '#6b5243'); t.pave(ngon(4.3, -33.2, 1.5, 16), '#6b5243'); const g = on(...c), O = ngon(0, 0, 1.75, 8), N = ngon(0, 0, 1.25, 8); for (let i = 0; i < 8; i++) { const j = (i + 1) % 8; g.prism([O[i], O[j], N[j], N[i]], 0.4, 0.47, teak, { ...P, under: false }); block(g, O[i][0] * 0.9, O[i][1] * 0.9, 0.09, 0.09, -0.1, 0.4, teak); } }
+  // three broad steps up to the higher lawn, a landing behind them, curved walls of brick with stone caps either side, and an iron lamp at each end
+  k.home(300, 27); const FOOT = 0.95, RISE = 0.145; for (let i = 0; i < 3; i++) { const z = 3.4 + i * 0.42, e = 5.6; block(t, -12, (z + e) / 2, 9, e - z, 0.5, FOOT + (i + 1) * RISE, flag, 'blrt', F.TRIM); }
+  const holds = l => l.slice(1).forEach((q, i) => { const p = l[i], x = q[0] - p[0], z = q[1] - p[1], w = Math.hypot(x, z), g = t.at((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, -Math.atan2(z, x) * 180 / Math.PI); block(g, 0, 0, w, 0.32, 0.4, 1.46, brick); block(g, 0, 0, w + 0.12, 0.46, 1.46, 1.56, flag, 'fblrtu', F.TRIM); });
+  holds([[-7.4, 3.3], [-6.4, 3.55], [-5, 3.95], [-3.2, 4], [-1, 3.6]]); holds([[-20.6, 3.3], [-19.6, 3.65], [-18.2, 3.7], [-16.6, 3.3]]); for (let i = 0; i < 6; i++) bush(-6.6 + i * 1.02, 4.9 + (i % 2) * 0.4, 0.45);
+  for (const x of [-7.2, -16.8]) { const g = t.at(x, 4.15, 0, 1.38).near; block(g, 0, 0, 0.5, 0.5, -0.9, 0.12, flag, 'fblrt'); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) block(g, a * 0.14, b * 0.14, 0.035, 0.035, 0.1, 2.3, I); for (const q of [0, 90]) for (let i = 0; i < 4; i++) for (const e of [-1, 1]) bar(g.at(0, 0, q), [-0.14 * e, 0.15 + i * 0.53], [0.14 * e, 0.68 + i * 0.53], 0, 0.028, I); block(g, 0, 0, 0.36, 0.36, 2.28, 2.33, I, 'fblrtu'); lantern(g, 0, 2.55, 0, { r: 0.17, h: 0.45, hang: 0.3 }); }
+}
