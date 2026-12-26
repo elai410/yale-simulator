@@ -1,4 +1,4 @@
-// Kline Tower (Philip Johnson and Richard Foster, 1964-66), the top of Science Hill, and the glass pavilion of 2020 beside it. The
+// Kline Tower (Philip Johnson and Richard Foster, 1964-66), the top of Science Hill, and the glass pavilion beside it. The
 // plan is a stubby cross on a grid of 3 m bays. A round brick shaft stands on every grid point; sandstone-coloured bands tie them
 // together at each of the twelve window storeys, and they run free at the foot (a colonnade) and at the top (three-storey slots).
 import { offset, rect } from '../landmark-kit.js';
@@ -37,11 +37,51 @@ export function build(k) {
   });
   f.prism(offset(CORNERS.map(([i, j]) => [X(i), Z(j)]), 1.35), -12, 0.25, band, plain); // the sandstone terrace, a storey high where the hill falls away
 
-  // the pavilion: a thin roof on slim white posts, a glass room, and low canopies to the tower and along the walk to the north
-  const g = k.at(425, -745, -14.81, 13.7), white = k.style('concrete', { wall: '#e6e0d5', trim: '#e6e0d5', roof: '#cfc8bb', mat: 'plain', win: { type: 'none' } }), slats = k.style('concrete', { wall: '#a67c62', trim: '#a67c62', roof: '#a67c62', mat: 'plain', win: { type: 'none' } });
-  const room = k.style('glassy', { wall: '#dcd8d0', trim: '#4b4f55', glass: '#5b6b7a', floorH: 4, win: { type: 'curtain_wall', sp: 2.4, sill: 0.02 } }), roof = rect(9.25, -0.2, 19.3, 27.6);
-  g.prism(roof, 7.72, 8.2, white, plain); g.cap(roof, 7.72, slats, { up: false }); g.prism(rect(9.5, -1, 15.4, 21.5), -1.2, 7.74, room, { top: false, foot: 0 });
-  for (let i = 0; i < 5; i++) for (const z of [-13.2, 12.8]) g.near.cyl(0.6 + i * 4.33, z, 0.13, -1.8, 7.74, white, { cap: false, n: 8 }); for (let i = 1; i < 6; i++) for (const x of [0.6, 17.92]) g.near.cyl(x, -13.2 + i * 4.33, 0.13, -1.2, 7.74, white, { cap: false, n: 8 });
-  for (const [x, z, w, d, y] of [[-3.7, -2.5, 6.9, 18.6, 3.75], [-6.3, 14, 3, 14.4, 3.45], [-6.8, -27.6, 6.6, 31.4, 3.05]]) { g.prism(rect(x, z, w, d), y - 0.36, y, white, plain); g.cap(rect(x, z, w, d), y - 0.36, white, { up: false });
-    for (let i = 0, n = Math.round(d / 5); i <= n; i++) for (const t of w > 4 && z > -20 && z < 0 ? [1] : [-1, 1]) g.near.cyl(x + t * (w / 2 - 0.35), z - d / 2 + 0.4 + i * (d - 0.8) / n, 0.1, -1.5, y - 0.3, white, { cap: false, n: 8 }); }
+  pavilion(k);
 }
+
+// The pavilion with Steep Cafe (Pelli Clarke Pelli, 2019), its terrace towards Sachem's Wood and the birch plaza behind it (Reed Hilderbrand).
+// Edges from the 2023 scan and aerial photo, the rest from photographs. x runs to the Yale Science Building, z south to the lawn, y = 0 is the cafe's floor.
+function pavilion(k) {
+  const g = k.at(425, -745, -16.2, 13.7), n = g.near, F = k.F, plain = { plain: true }, flat = c => k.style('concrete', { wall: c, trim: c, roof: c, mat: 'plain', win: { type: 'none' } });
+  const shade = flat('#84503f'), rib = flat('#6b3f33'), fascia = flat('#9d958b'), white = flat('#e6e0d5'), roof = flat('#d3cdc2'), stone = flat('#dedad1'), riser = flat('#bfb9ae'), paver = flat('#aaa6a0'), slab = flat('#a8988c'), green = flat('#688f54'), iron = flat('#34363a'), wood = flat('#a98a63'), blue = flat('#5d6e7d');
+  const pane = h => k.style('glassy', { wall: '#3b3d40', trim: '#3b3d40', glass: '#5b6b7a', floorH: h, win: { type: 'curtain_wall', sp: 2.13, sill: 0.02 } }), glass = pane(3.55);
+  const box = (f, x0, x1, z0, z1, y0, y1, s, o) => f.box((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, y0, y1, s, { ...plain, ...o }), X0 = -0.7, X1 = 18.9, Z0 = -13.4, Z1 = 13.2, M = (X0 + X1) / 2;
+
+  // the glass hall under its metal edge, and the sunshade: deep over the terrace, shallower over the plaza, narrow along the sides
+  const hall = [[X0, Z1], [X1, Z1], [X1, Z0], [X0, Z0]]; g.prism(hall, -1.2, 7.1, glass, { top: false, foot: 0, sides: i => ({ bays: i % 2 ? 12 : 9 }) }); g.prism(hall, 7.1, 8, fascia, { ...plain, roof }); g.parapet(hall, 8, 0.65, fascia, { th: 0.3 });
+  for (const x of [4.6, 12]) box(g, x - 0.85, x + 0.85, -4.2, 4.6, 8, 9.25, fascia);
+  const S = [-3, 21.2, -17.4, 19], Y = 7.02; for (const r of [[S[0], S[1], Z1, S[3]], [S[0], S[1], S[2], Z0], [S[0], X0, Z0, Z1], [X1, S[1], Z0, Z1]]) box(g, ...r, Y, Y + 0.14, shade);
+  for (let i = -5; i <= 5; i++) for (const [a, b] of [[Z1, S[3]], [S[2], Z0]]) for (const [y0, y1] of [[Y - 0.16, Y], [Y + 0.14, Y + 0.26]]) box(n, M + i * 2.13 - 0.06, M + i * 2.13 + 0.06, a, b, y0, y1, rib); // its ribs, seen from below and from above
+  for (let i = 0; i < 13; i++) for (const [a, b] of [[S[0], X0], [X1, S[1]]]) box(n, a, b, Z0 + 0.6 + i * 2.13 - 0.06, Z0 + 0.6 + i * 2.13 + 0.06, Y + 0.14, Y + 0.26, rib);
+  for (let i = -2; i <= 2; i++) g.cyl(M + i * 4.26, 16.2, 0.14, -0.6, Y, white, { cap: false, n: 8 });
+
+  // the link to the tower: a low glass passage between two entrances, reaching in between the tower's shafts
+  g.prism(rect(-5.4, -3.25, 9.4, 15.1), -1.2, 3.1, pane(3.1), { top: false, foot: 0, sides: i => ({ bays: i % 2 ? 7 : 4 }) }); g.prism(rect(-5.4, -3.25, 9.8, 15.5), 3.1, 3.85, fascia, { ...plain, roof });
+  for (const [z, t] of [[4.3, 1], [-10.8, -1]]) { const d = n.at(-3.6, z, t > 0 ? 0 : 180); box(d, -1.7, 1.7, 0, 1.5, 2.66, 2.86, fascia); for (const x of [-1.25, 0, 1.25]) box(d, x - 0.06, x + 0.06, 0, 0.14, -0.3, 2.66, iron); box(d, -1.25, 1.25, 0, 0.14, 2.5, 2.66, iron); }
+
+  // the terrace: pavers up to a curved bench of white stone, two broad tiers below it, stairs down at either end
+  const C = [M + 1, 4.2], RAD = Math.PI / 180, arc = (r, a, b) => { const m = Math.max(2, Math.ceil(Math.abs(b - a) / 6)); return Array.from({ length: m + 1 }, (_, i) => { const t = (a + (b - a) * i / m) * RAD; return [C[0] + Math.sin(t) * r, C[1] + Math.cos(t) * r]; }); };
+  const tier = (r0, r1, a, b, y0, y1) => g.prism([...arc(r1, a, b), ...arc(r0, b, a)], y0, y1, riser, { ...plain, roof: stone }), T = -0.08, W = -45, E = 42;
+  g.prism([[-10.2, 13], [-10.2, 18.6], ...arc(20.2, W, E), [24.6, 13]], -3, T, paver, plain);
+  tier(20.2, 20.8, -29, 27, -3, T + 0.45); tier(20.8, 23.5, -20, 25, -3, -0.4); tier(23.5, 25.2, -20, 25, -3, -0.88);
+  for (const [a, b, m] of [[W, -20, 10], [25, 37, 7]]) { let y = T; for (let i = 0; i < m; i++) { const r = 20.2 + i * 5 / m, R = r + 5 / m, land = Math.max(...[r, r + 2.5 / m, R].flatMap(q => arc(q, a, b)).map(p => { const [x, , z] = g.pt([p[0], 0, p[1]]); return k.ground(x, z) - 13.7; }));
+    tier(r, R, a, b, -3, y = Math.min(y, Math.max(T - (i + 1) * 0.16, land + 0.08))); } } // (never below the land they lie on)
+  const quad = (x, z, w, d, y, s) => n.face([[x, y, z], [x + w, y, z], [x + w, y, z + d], [x, y, z + d]], s, { flags: F.TRIM, out: [0, 1, 0] });
+  for (let i = 0; i < 30; i++) quad(-6 + (i * 7 % 30), 13.6 + (i * 5 % 9) * 0.68, 0.42, 1.3, T + 0.012, stone); // light slabs among the grey ones
+  for (const [x, z] of [[1.2, 17.6], [4.4, 19.7], [7.2, 17.7], [10.4, 20.6], [13.2, 17.9], [16.3, 19.8], [18.6, 17.4]]) { // tables and chairs
+    box(n, x - 0.45, x + 0.45, z - 0.45, z + 0.45, T + 0.7, T + 0.75, blue); box(n, x - 0.05, x + 0.05, z - 0.05, z + 0.05, T, T + 0.7, iron, { top: false });
+    for (const t of [-1, 1]) { const c = n.at(x + t * 0.8, z, t * 90, T); box(c, -0.22, 0.22, -0.22, 0.22, 0.4, 0.46, blue); box(c, -0.22, 0.22, 0.18, 0.22, 0.46, 0.85, blue); for (const u of [-0.19, 0.19]) box(c, u - 0.02, u + 0.02, -0.18, 0.2, 0, 0.4, iron, { top: false }); }
+  }
+
+  // the plaza: a stone floor a step above the walks, clipped green round it and along the glass, young trees in their beds
+  const P = [-3.8, 21.4, -40, -20.6], y = 0.45, hedge = (x0, x1, z0, z1, y0 = y, h = 0.42) => { const r = rect((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0), q = rect((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0 - 0.24, z1 - z0 - 0.24); g.loft(r, y0 - 0.1, q, y0 + h, green, { flags: F.PLAIN, top: true }); };
+  box(g, ...P, -1.6, y, slab); for (const [a, b, c, d] of [[P[0] - 0.05, P[1] + 0.05, P[2] - 0.05, P[2] + 0.4], [P[1] - 0.4, P[1] + 0.05, P[2] + 0.4, -32.8], [P[1] - 0.4, P[1] + 0.05, -30.6, P[3]], [P[0] - 0.05, P[0] + 0.4, P[2] + 0.4, -29.8], [P[0] - 0.05, P[0] + 0.4, -27.6, P[3]]]) box(g, a, b, c, d, y - 0.2, y + 0.16, stone);
+  hedge(P[0] + 0.45, P[1] - 0.45, P[2] + 0.45, P[2] + 2.4); for (const [a, b] of [[-37.5, -32.9], [-30.5, -20.7]]) hedge(P[1] - 2.2, P[1] - 0.45, a, b); for (const [a, b] of [[-37.5, -29.9], [-27.5, -20.7]]) hedge(P[0] + 0.45, P[0] + 2.2, a, b); hedge(-1.4, 19, -22, -20.7);
+  box(g, X0, X1, -17.4, Z0, -1.2, 0.2, stone); hedge(X0 + 0.2, X1 - 0.2, -17.2, Z0 - 0.1, 0.2, 0.35);
+  for (const [x, z, t] of [[P[0], -28.7, -1], [P[1], -31.7, 1]]) box(g, x + (t < 0 ? -0.4 : 0), x + (t < 0 ? 0 : 0.4), z - 1.1, z + 1.1, -1.2, y - 0.17, stone);
+  for (const [x, z] of [[17.2, -34.1], [2.3, -35], [2.6, -26.8], [16.2, -26.6], [11.7, -24.2], [8.1, -29.4], [7.4, -34.6], [12.4, -29.5]]) hedge(x - 0.85, x + 0.85, z - 0.85, z + 0.85, y, 0.14);
+  for (const [x, z, turn] of [[10.7, -34.8, 0], [15.6, -30.6, 90], [5.4, -25.8, 90], [4.6, -31.4, 0]]) { const t = n.at(x, z, turn, y); box(t, -0.95, 0.95, -0.36, 0.36, 0.72, 0.78, wood); for (const s of [-1, 1]) { box(t, -0.95, 0.95, s * 0.78 - 0.15, s * 0.78 + 0.15, 0.43, 0.48, wood); box(t, s * 0.6 - 0.05, s * 0.6 + 0.05, -0.86, 0.86, 0.34, 0.43, iron); box(t, s * 0.6 - 0.05, s * 0.6 + 0.05, -0.3, 0.3, 0, 0.72, iron, { top: false }); } }
+  for (const [x, z] of [[14.6, -33], [9.9, -26.6], [3.6, -29.2]]) { n.cyl(x, z, 0.07, y, y + 5, rib, { cap: false, n: 8 }); n.cyl(x, z, 0.75, y + 5, y + 5.07, white, { n: 16 }); n.cap(ring(x, z), y + 5, white, { up: false }); g.light(x, y + 0.4, z, 7, 5, 0.5); }
+}
+const ring = (x, z) => Array.from({ length: 16 }, (_, i) => [x + Math.sin(i * Math.PI / 8) * 0.75, z + Math.cos(i * Math.PI / 8) * 0.75]);
