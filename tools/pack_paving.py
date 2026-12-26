@@ -94,6 +94,8 @@ MENDED = [  # what the survey could not see or has wrong, put right by hand (x, 
     ('foot', [(297.0, -215.2), (302.0, -216.3), (300.0, -208.0), (295.4, -211.5)]), ('foot', [(292.6, -201.3), (298.0, -202.0), (294.9, -192.2), (290.6, -195.7)]),          # to their doors,
     ('walk', [(305.4, -272.0), (308.7, -265.8), (307.7, -262.7), (303.2, -264.5)]),                                                                                       # and the way by the bicycles before no. 17
     ('walk', [(109, -149.5), (120.5, -143.5), (124, -133), (118, -130), (107, -146)]),  # Schwarzman Center: no slivers of lawn along its wall on Grove Street
+    ('walk', [(128.6, -101.4), (131.4, -107.9), (128.5, -109), (125.4, -102.6)]),  # and none in the corner of the wall south of the steps
+    ('walk', [(-269, -35.6), (-301.3, -52), (-315.85, -60.5), (-314.4, -62.6), (-307.5, -59.4), (-300.3, -55.3), (-267.4, -38.7)]),  # Elm Street before the shops at 272 and 296: sidewalk from the doors to the curb
     ('lawn', [(320.4, -572.9), (323.9, -585.5), (332.9, -583.1), (329.4, -570.4)]), ('lawn', [(314.8, -552.5), (319.1, -568.2), (328.1, -565.7), (323.7, -550.0)]),  # the Watson Center's upper lawn: paved while the survey took it for a building
 ]
 
