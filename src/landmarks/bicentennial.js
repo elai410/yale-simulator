@@ -3,7 +3,7 @@
 // front of Commons stands the colonnade of 1927 for Yale's dead of the First World War, the names of its battles on the frieze. One
 // entablature runs round all of it. Measured off the 2023 laser scan and photographs, corrected for perspective.
 import { rect } from '../landmark-kit.js';
-import { classical, each, on } from './bicentennial-parts.js';
+import { bar, classical, each, on } from './bicentennial-parts.js';
 
 export const name = 'Bicentennial Buildings', replaces = ['w139759935', 'w363426802']; // Woolsey Hall with the rotunda, Commons
 const RAD = Math.PI / 180, ARCH = 12.58, GUT = 16.3; // the foot of the architrave, the flat roofs behind the parapet
@@ -12,7 +12,7 @@ const ENT = [[0, ARCH], [0.08, ARCH], [0.08, 13.3], [0.2, 13.42], [0.03, 13.42],
 export function build(k) {
   const F = k.F, UP = [0, 1, 0], DN = [0, -1, 0], st = (wall, o = {}) => k.style('limestone', { win: { type: 'none' }, base: null, cornice: null, crenel: 0, mat: 'plain', roofMat: 'flat', wall, trim: '#e5ddcd', roof: wall, ...o });
   const stone = st('#dbd3c3'), rust = st('#d3cab8', { mat: 'ashlar' }), flute = st('#dfd7c8', { mat: 'ribs' }), shade = st('#c9bfac', { trim: '#d3c9b7' }), carved = st('#c4b9a4', { trim: '#c4b9a4' }), baluster = st('#bdb29d', { mat: 'ribs' }), roof = st('#bdb9b0', { roof: '#aab4b9', roofMat: 'metal', trim: '#8c969b' });
-  const lead = st('#a5b0b5', { mat: 'ashlar', trim: '#879196' }), ink = st('#a0947d', { trim: '#a0947d' }), pane = st('#55534f', { trim: '#5a5752', glass: '#424b55', win: { type: 'sash' } }), door = st('#3f3a35', { trim: '#5a5248', doorCol: '#453d36', win: { type: 'door' } });
+  const lead = st('#a5b0b5', { mat: 'ashlar', trim: '#879196' }), ink = st('#a0947d', { trim: '#a0947d' }), iron = st('#3b3a38', { trim: '#3b3a38' }), pane = st('#55534f', { trim: '#5a5752', glass: '#424b55', win: { type: 'sash' } }), door = st('#3f3a35', { trim: '#5a5248', doorCol: '#453d36', win: { type: 'door' } });
   const solid = { plain: true }, flat = { flags: F.TRIM };
   k.home(124, -120); const o = k.at(123.84, -120.13, -29.24, 0), r = o.at(0, 0, 135), c = o.at(0, 0, -45); // r looks out of the rotunda to the street corner, c back over the plaza
   const { under, sweep, turned, column, pilaster, glass, surround, small, balusters, balcony, pediment, swag, arched, write, modillions } = classical(k, { stone, rust, flute, carved, pane });
@@ -37,11 +37,18 @@ export function build(k) {
 
   // ---- the rotunda: a ring of eight columns on pedestals before a round wall, broad steps, the dome of lead on its drum
   const front = { from: -95, to: 95, n: 20, ...flat }, facets = { from: -129.375, to: 129.375, n: 23 }, bays = [-3, -2, -1, 0, 1, 2, 3];
-  r.lathe(0, 0, [[14.36, -1.9], ...[0, 1, 2, 3, 4, 5].flatMap(i => [[14.36 - i * 0.36, -1.36 + i * 0.167], [14 - i * 0.36, -1.36 + i * 0.167]]), [12.2, -0.36], [8.5, -0.36]], carved, front);
+  // five broad steps up to a landing; from there three more to each door, cut into the plinth that carries the columns (steps and landing measured on the state's aerial photo of 2023)
+  const LAND = -0.58, PORCH = -0.16, flight = (R, foot, n, rise) => [[R, foot - 0.6], ...Array.from({ length: n }, (_, i) => [[R - i * 0.33, foot + (i + 1) * rise], [R - (i + 1) * 0.33, foot + (i + 1) * rise]]).flat()];
+  r.lathe(0, 0, [...flight(15.63, LAND - 0.85, 5, 0.17), [12.2, LAND]], carved, { ...front, n: 26 }); r.lathe(0, 0, [[11.69, PORCH], [8.5, PORCH]], carved, front);
+  for (const b of [-90, -45, 0, 45, 90]) r.lathe(0, 0, flight(12.35, LAND, 3, 0.14), carved, { from: b - 7, to: b + 7, n: 2, ...flat });
+  for (const [a, b] of [[-83.57, -51.43], [-38.57, -6.43], [6.43, 38.57], [51.43, 83.57]]) r.lathe(0, 0, [[12.38, LAND - 0.3], [12.38, 0.22], [12.3, 0.3], [11.2, 0.3], [11.2, PORCH]], rust, { from: a, to: b, n: 6 });
+  for (const b of [-45, 0, 45]) for (const t of [-1, 1]) { // a railing on either side of each door's steps
+    const q = r.near.at(0, 0, b), P = [[1.6, LAND - 0.85, 15.75], [1.45, LAND, 14.2], [1.0, LAND, 12.5], [0.96, PORCH, 11.5]].map(([x, y, z]) => [t * x, y, z]), up = ([x, y, z]) => [x, y + 0.92, z];
+    for (const p of P) bar(q, [p[0], p[1] - 0.3, p[2]], up(p), 0.05, iron); each(P, (a, b) => bar(q, up(a), up(b), 0.06, iron)); }
   r.lathe(0, 0, [[8.6, -0.5], [8.6, 4.4]], rust, facets); r.lathe(0, 0, [[8.6, 4.4], [8.6, 13]], shade, facets); r.near.lathe(0, 0, [[8.6, 4.36], [8.76, 4.44], [8.76, 4.62], [8.6, 4.7]], stone, { ...facets, ...flat });
   r.lathe(0, 0, [[8.5, 12.95], [10.6, 12.95], [10.6, ARCH], ...ENT.slice(1).map(([d, y]) => [11.8 + d, y]), [11.3, GUT], [8.8, GUT]], stone, front); for (const t of [-1, 1]) r.lathe(0, 0, [[8.5, 12.95], [10.6, 12.95], [10.6, ARCH], [11.8, ARCH]], stone, { from: t * 98 - 3, to: t * 98 + 3, n: 1, ...flat }); for (const t of [-1, 1]) r.lathe(0, 0, [[8.4, 12.95], [11.6, 12.95]], stone, { from: t * 113 - 12, to: t * 113 + 12, n: 2, ...flat }); // (its ceiling runs on into the corners) r.near.lathe(0, 0, [[11.88, 12.95], [11.93, 12.95], [11.93, 13.28], [11.88, 13.28]], stone, front);
   for (let i = -26; i <= 26; i++) { const q = r.near.at(0, 0, i * 3.46), w = 0.15, z = z => 11.8 + z; for (const t of [-1, 1]) q.face([[t * w, 14.68, z(0.2)], [t * w, 14.74, z(0.82)], [t * w, 14.96, z(0.82)], [t * w, 14.96, z(0.2)]], stone, { ...flat, out: [t, 0, 0] }); q.face([[-w, 14.74, z(0.82)], [w, 14.74, z(0.82)], [w, 14.96, z(0.82)], [-w, 14.96, z(0.82)]], stone, { ...flat, out: [0, 0, 1] }); q.face([[-w, 14.68, z(0.2)], [w, 14.68, z(0.2)], [w, 14.74, z(0.82)], [-w, 14.74, z(0.82)]], stone, { ...flat, out: DN }); }
-  for (let i = 0; i < 8; i++) { const q = r.at(0, 0, (i - 3.5) * 22.5); q.box(0, 11.2, 1.75, 1.75, -1.5, 1.36, stone, { ...solid, top: false }); q.box(0, 11.2, 1.95, 1.95, 1.36, 1.55, stone, flat); under(q.near, rect(0, 11.2, 1.95, 1.95), 1.36); q.near.box(0, 11.2, 1.95, 1.95, -0.4, -0.12, stone, flat); column(q, 0, 11.2, 1.55, ARCH, 0.57); }
+  for (let i = 0; i < 8; i++) { const q = r.at(0, 0, (i - 3.5) * 22.5); q.box(0, 11.2, 1.75, 1.75, -1.5, 1.36, stone, { ...solid, top: false }); q.box(0, 11.24, 2.08, 2.17, LAND - 0.3, 0.3, rust, solid); q.box(0, 11.2, 1.95, 1.95, 1.36, 1.55, stone, flat); under(q.near, rect(0, 11.2, 1.95, 1.95), 1.36); column(q, 0, 11.2, 1.55, ARCH, 0.57); }
   for (const i of bays) {
     const q = r.at(0, 0, i * 22.5), w = q.at(0, 8.56), up = i % 2 === 0; // on the wall of this bay
     for (const x of [-0.78, 0.78]) q.near.face([[x - 0.6, 15.86, 11.86], [x + 0.6, 15.86, 11.86], [x + 0.6, 16.4, 11.86], [x - 0.6, 16.4, 11.86]], baluster, { out: [0, 0, 1], flags: F.PLAIN | F.ROUND, uv: [0, 1, 1, 0].map((u, j) => [u * 1.8, j > 1 ? 1 : 0, 9, 0]) }); // openwork in the parapet

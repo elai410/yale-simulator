@@ -2,7 +2,7 @@
 // Gothic after James Gamble Rogers. The measured ranges stay; modelled here are the towers (Bass Tower's lantern reaches 57 m), the
 // dining halls, the gates, the coped gables, the chimneys and the slate-hung fronts of Franklin's north court.
 import { chamfer, ngon, offset, rect } from '../landmark-kit.js';
-import { archRing, balustrade, block as solid, chimney, downpipe, gardenWall, gateway, iron, lamp, lead as metal, oriel, passage, place, portal } from './college-parts.js';
+import { archRing, balustrade, block as solid, chimney, downpipe, gardenWall, gateway, iron, lamp, lead as metal, onLand, oriel, passage, place, portal } from './college-parts.js';
 
 export const name = 'Pauli Murray and Benjamin Franklin Colleges';
 const BRICK = { wall: '#9d6854', mat: 'brick', trim: '#d0c7b5', roof: '#728488', glass: '#434d5b', crenel: 0 }, LIME = { wall: '#cdc4b2', mat: 'ashlar', trim: '#d8cfbe', roof: '#aaa294', roofMat: 'flat' };
@@ -204,6 +204,14 @@ export function build(k) {
     for (const [a, c] of [[180, -0.35], [0, 0.35]]) { const f = g.at(0, 0, a), n = f.near; f.wall([-X, Z], [c - 2.6, Z], -1.8, 4.9, stone, P); f.wall([c + 2.6, Z], [X, Z], -1.8, 4.9, stone, P); f.at(c, Z).arches([-2.6, 0], [2.6, 0], -1.8, 4.9, stone, { w: 2.9, spring: 4.1, rise: 1.15, depth: 0.6 }); archRing(n, c, Z, 2.9, -1, 2.3, 1.15, 0.4, 0.18, stone);
       if (a) { slab(f, 0, Z, 4, 0.4, 5.3, 12.2, stone, { top: true }); for (const y of [5.9, 9.3]) f.open(0, y, Z + 0.2, 3.1, 2.3, lead, { m: 0.12, proud: 0.05 }); } else { oriel(f, 0, Z, 2.7, 0.9, 5.6, 9.4, [[6.4, 2.1]], stone, lead, { foot: 0.8 }); slab(n, 0, Z, 8.3, 0.14, 9.9, 10.15, stone, { top: true }); slab(n, 0, Z, 8.3, 0.12, 11.9, 12.6, stone); } for (const q of [-1, 1]) quoins(f, q * X, Z, q, 1, 4.9, 12.5); }
     for (const a of [90, 270]) { const f = g.at(0, 0, a); f.wall([-Z, X], [Z, X], -1.8, 4.9, brick, P); for (const x of [-3, 0, 3]) for (const y of [6, 9.4]) f.near.open(x, y, X, 1.45, 1.75, lead, { m: 0.18 }); } passage(g.at(0.35, 0), 2.9, 2.3, 1.15, Z - 0.3, -Z + 0.3, stone); }
+  // the ground, after the photographs of 2017: planted beds in slate curbs along the walls; the South Triangular Courtyard is paved, darker round a tree in a ring of stone bench
+  { const plain = c => own({}, { wall: c, trim: c, roof: c, mat: 'plain' }), slate = plain('#9aa0a3'), soil = plain('#7a6650'), green = [plain('#5f8a45'), plain('#7d9a4c'), plain('#8a7350')], some = i => Math.abs(Math.sin(i * 2.17) * Math.sin(i * 0.83 + 1));
+    const bed = (x, z, turn, w, d, seed, y = null) => { const f = (y === null ? onLand(b, x, z, turn) : b.at(x, z, turn, y)).near, n = Math.round(w / 0.95); f.box(0, d / 2, w, d, -0.5, 0.1, soil, { plain: true }); if (y === null) for (const [X, Z, a, c] of [[0, d, w + 0.16, 0.16], [-w / 2, d / 2, 0.16, d], [w / 2, d / 2, 0.16, d]]) slab(f, X, Z, a, c, -0.5, 0.17, slate, { top: true });
+      for (let i = 0; i < n; i++) { const s = some(i + seed), r = 0.36 + 0.2 * s, h = 0.45 + 0.75 * some(i * 1.7 + seed); f.lathe((i + 0.5) * w / n - w / 2, d * (0.38 + 0.2 * some(i + seed + 5)), [[r * 0.7, 0], [r, h * 0.45], [r * 0.7, h * 0.85], [0, h]], green[i % 5 === 3 ? 2 : i % 2], { n: 7, soft: true }); } };
+    bed(-0.2, -44.75, -1.3, 10, 1.6, 1); bed(12.6, -44.45, -1.3, 11.5, 1.6, 12); bed(25, -44.2, -1.6, 2.6, 1.3, 4); bed(31.2, -45.35, -1.3, 7.6, 0.75, 7, 0.45);
+    bed(0.4, -15.45, 178.2, 10.6, 1.6, 3); bed(15.3, -14.95, 178.2, 8.4, 1.6, 15); bed(34.2, -15.8, 178.1, 9, 1.4, 21); bed(-2.6, -4.5, 0.6, 15.6, 1.7, 9); bed(-12.7, 0.5, 129, 3.3, 1.5, 17); bed(-10.6, 3.2, 129, 3.3, 1.5, 23);
+    b.pave([[10.3, -4.4], [-12.8, -4.7], [-15, -3.3], [1, 16.4], [9.4, 19.9]]); b.pave(ngon(3, 9.4, 4.9, 24), '#9aa0a3'); b.pave(ngon(3, 9.4, 0.95, 12), '#7a6650');
+    const o = onLand(b, 3, 9.4).near; o.lathe(0, 0, [[1, 0.36], [1.6, 0.36], [1.6, 0.47], [1, 0.47], [1, 0.36]], slate, { n: 16, flags: F.TRIM }); for (let a = 22.5; a < 360; a += 45) o.at(Math.sin(a * D2) * 1.3, Math.cos(a * D2) * 1.3, a).box(0, 0, 0.16, 0.4, -0.3, 0.37, slate, { plain: true }); }
   // Franklin's own tower, at the south end on Prospect Street
   { const p = b.at(48.25, 55.8, -2.7); block(p, 4.85, 5.1, 24.7, 20.9, [[-3, 0, 3], [-2.6, 1], [-2.6, 0.6], [-3, 0, 3]], [1.1, 4.3, 7.5, 10.7, 13.9, 17.1, 21.6]); p.box(2.75, 3, 4.5, 4.5, 23.5, 26.4, brick, P); p.near.band(rect(2.75, 3, 4.5, 4.5), 26, 0.24, 0.1, stone); }
   coped(b, [55.9, -2, 12.4, 56.2, -7.3, 17.4, 56.4, -12.8, 12.9], [-60.8, -35.7, 13, -57.8, -32.4, 17, -54.4, -28.7, 12.8], [-31.2, -3.7, 12.6, -27.6, 0.2, 17, -24.1, 4.1, 12.6], [-0.4, 29.8, 13, 2.5, 33, 17, 5.4, 36.1, 13], [-9.5, -57.8, 12.94, -15, -58.05, 17.5, -19.3, -58.28, 12.9], [59.8, -53, 7.5, 53.3, -53.3, 13, 47.2, -53.6, 7.9]);
