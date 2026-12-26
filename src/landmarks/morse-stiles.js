@@ -46,7 +46,6 @@ export function build(k) {
     s.wall([-L / 2, 0.05], [L / 2, 0.05], g - 1, y1 - 0.3, conc, plain); for (let i = 0; i < n; i++) for (const q of [-1, 1]) s.open((i + 0.5 - n / 2) * st + q * (w / 2 + 0.05), g + 0.35, 0.05, w, y1 - 1 - g, steel, { m: 0, proud: 0.07 });
     for (let i = 0; i <= n; i++) s.box((i - n / 2) * st, d / 2, 0.75, d, g - 1.5, y1 + (i % 2 ? 0.05 : 0.3), rock, { plain: true, roof: conc });
   };
-  for (const [a, b, n] of [[[10.2, 14.9], [10.05, 9.5], 2], [[8.6, 17.1], [8.6, 15.2], 1], [[7.35, 19.6], [7.3, 17.4], 1], [[6, 23.8], [5.9, 19.8], 2], [[4.75, 30.6], [4.5, 24.2], 3]]) bays(a, b, n, 6.6, 0.9);
   bays([-23.7, 0.6], [-28.2, 11.6], 5, 6.8, 1.3); bays([-29.55, 12.1], [-29.8, 16.1], 2, 6.8, 0.9);
 
   // ---- the street between them: a deck over the kitchens the two colleges share. Up broad steps from Broadway, on in long low treads
@@ -72,10 +71,6 @@ export function build(k) {
   const up = f.at(-27.45, -9.7, 300.5); for (let i = 0; i < 15; i++) up.near.box(0, 0.16 + i * 0.32, 2.5, 0.32, -3, 0.84 - i * 0.165, stones[i % 3], front); up.box(1.6, 2.3, 0.7, 4.6, -3, 0.35, rock, { plain: true, roof: conc }); up.box(-1.45, 2.3, 0.4, 4.6, -3, 0.75, rock, { plain: true, roof: conc });
   const art = st({ wall: '#c4a67b', roof: '#cdb189', mat: 'plain' }); { const n = up.at(2.6, 3.2, 20).near; n.box(0, 0, 1.5, 1.5, -3, 0.1, rock, { plain: true, roof: conc }); n.box(0, 0, 0.7, 0.6, 0.1, 0.45, art, plain); n.at(0, 0, 25).box(0, 0, 1.5, 0.9, 0.45, 1.15, art, plain); n.at(0.1, 0, -20).box(0, 0, 1.1, 1.2, 1.15, 1.6, art, plain); } doors(-25.5, -4.65, 297.3, -1.7, 1, 1.4, 2.1);
   home(0, 30); f.prism([[4.8, 31.1], [4.8, 32], [-5.6, 32.4], [-5.6, 30.3], [-3.7, 30.4], [-3.6, 29], [1.2, 29.3], [3.4, 28.5]], -2.5, 1.4, rock, { plain: true, roof: conc }); home(-19, -62); f.prism([[-21.7, -65.7], [-21.1, -66.8], [-15.5, -66.1], [-15.4, -62.4], [-16.4, -59.2], [-21.5, -59]], -1.5, 3.6, rock, { plain: true, roof: conc });
-
-  // ---- Morse's fountain: a crescent of wide steps with water running down them to the terrace by the hall
-  const inner = [[9.2, 14], [8.9, 16], [11.1, 18.2], [10.4, 23], [8.4, 27], [6, 26.4], [4.4, 26.2]], outer = [[10.4, 13.6], [14, 15.6], [15.4, 19], [15.3, 24], [13.8, 29], [8.6, 30.2], [4.6, 27.2]], wet = st({ wall: '#8d8474', roof: '#8fa1a3', mat: 'plain' }); home(11, 22);
-  for (let i = 0; i < 5; i++) { const q = i / 5, m = inner.map((p, j) => [p[0] + (outer[j][0] - p[0]) * q, p[1] + (outer[j][1] - p[1]) * q]), e = i === 4 ? outer : inner.map((p, j) => [p[0] + (outer[j][0] - p[0]) * (q + 0.24), p[1] + (outer[j][1] - p[1]) * (q + 0.24)]); f.near.prism([...m, ...e.slice().reverse()], -2.6, -1.62 + i * 0.16, i === 4 ? flag : wet, plain); }
 
   // ---- the white openwork column in the forecourt towards Broadway
   { const c = f.at(...local([-264, -191.3]), 0), y0 = land(...local([-264, -191.3])), white = st({ wall: '#e6e1d5', mat: 'plain' }), P = (i, j) => { const a = i / 9 * 2 * Math.PI, r = 0.72 + 0.06 * Math.sin(j * 1.3); return [Math.sin(a) * r, y0 + j * 0.5, Math.cos(a) * r]; }; k.home(-264, -191.3);
