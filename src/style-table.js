@@ -22,4 +22,4 @@ export class StyleTable {
     this.changed?.(); return i;
   }
 }
-export const styles = new StyleTable();
+export const styles = new StyleTable(/[?&]lab=/.test(globalThis.location?.search ?? '') ? 65536 : 16384); // (in the lab every file has rows of its own: labs/landmarks.js)

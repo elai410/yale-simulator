@@ -1,9 +1,11 @@
 // The thread that paints the ground round you as you walk (ground-paint.js), so that the page never stops for it. paint-thread.js starts it and talks to it.
 // In: { world }, { paving } the files' bytes; { outlines } the buildings' (city-rings.js); { gates, plazas }, { low } what comes with the buildings;
 //     { id, piece } one piece wanted; { gone: [ids] } not wanted any more. Out: { id, px: [pixels...] }, or { failed }.
+//     { id, mural, on }: a mural's pack and how it hangs (mural-shape.js). Out: { id, shape }, or { id, torn }: what is wrong with it
 import { unpackRings } from './city-rings.js';
 import { collectNoGrass, groundData, groundWays, paintPiece, readable, setPlazas } from './ground-paint.js';
 import { readTpk } from './loader.js';
+import { muralShape } from './mural-shape.js';
 import { bbox } from './util.js';
 
 let queue = [], busy = false; const have = {}, turn = new MessageChannel(); // (a message to itself between two pieces: the page's get their turn)
@@ -15,6 +17,7 @@ turn.port1.onmessage = guarded(() => { // the finest first
 });
 onmessage = guarded(({ data: m }) => {
   if (m.piece) { queue.push(m); if (!busy) { busy = true; turn.port2.postMessage(0); } return; }
+  if (m.mural) { try { const c = muralShape(m.mural, m.on); postMessage({ id: m.id, shape: c }, [c.P, c.N, c.W, c.S, c.T, c.I].map(a => a.buffer)); } catch (e) { postMessage({ id: m.id, torn: String(e?.stack ?? e) }); } return; }
   if (m.gone) { const gone = new Set(m.gone); queue = queue.filter(q => !gone.has(q.id)); }
   if (m.world) have.world = JSON.parse(new TextDecoder().decode(m.world)); if (m.paving) have.paving = readTpk(m.paving); if (m.outlines) have.B = unpackRings(m.outlines).map(rings => ({ rings, box: bbox(rings.flat()) }));
   if (have.world && have.paving && have.B) { groundData(have); for (const k in have) delete have[k]; }

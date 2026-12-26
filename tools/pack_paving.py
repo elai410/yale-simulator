@@ -28,7 +28,7 @@ MENDED = [  # what the survey could not see or has wrong, put right by hand (x, 
     ('walk', [(176.6, 445.2), (162.9, 468.8), (168, 471.6), (181.6, 448.1)]),             # Church Street, up to the front of the bank
     ('walk', [(-307.7, 258.6), (-319.2, 252.3), (-331.4, 274.8), (-319.9, 281.1)]),        # the sunken court beside the Center for British Art: counted as part of the car park behind it
     ('drive', [(-264.4, 447.2), (-262.1, 443), (-255.9, 446.5), (-258.1, 450.6)]),       # Louis' Lunch: its drive goes on behind the shop, and none of it has a kerb
-    ('walk', [(-252.3, 451), (-248.9, 452.6), (-250, 454.7), (-253.4, 453.2)]), ('drive', [(-250.9, 451.4), (-245.2, 442.3), (-243.9, 443.1), (-248.2, 450.6), (-247.4, 451.8), (-238.6, 456.6), (-240.4, 460), (-249.9, 454.8), (-248.8, 452.6)]),
+    ('drive', [(-251.1, 451.2), (-245.2, 442.3), (-243.9, 443.1), (-248.2, 450.6), (-247.4, 451.8), (-238.6, 456.6), (-240.4, 460), (-252.3, 453.5)]),
     ('drive', [(-357.5, 371.6), (-350.6, 375.3), (-350.9, 375.9), (-357.8, 372.2)]),       # La Casa: no kerb where the car park meets the pad behind the house
     ('walk', [(-390.2, 393.9), (-330.2, 426), (-335.1, 435.3), (-343.2, 431), (-340.4, 425.6), (-392.3, 397.9)]),  # 18 High Street stands where a car park was: its pavements,
     ('walk', [(-398.5, 389.3), (-390.8, 394.2), (-395, 395.5), (-403, 410), (-407, 406)]),                         # and the light lane beside it
@@ -38,6 +38,17 @@ MENDED = [  # what the survey could not see or has wrong, put right by hand (x, 
     ('lawn', [(9.3, -173.0), (38.5, -156.6), (37.4, -154.7), (39.1, -154.6), (39.3, -152.3), (41.3, -151.0), (40.1, -148.8), (39.0, -148.4), (8.3, -165.6), (5.8, -166.7)]),  # and beside it a bed, a garden wall and a hedge: the survey calls them a walk
     ('lawn', [(-0.4, -163.8), (3.7, -161.6), (-26.4, -107.8), (-30.5, -110.1)]),            # the bed along Rose Walk runs up to the plaza's wall
     ('lawn', [(-27.3, -110.5), (-30.4, -110.1), (-30.6, -108.5), (-30.2, -106.8), (-29.3, -105.2), (-28.1, -103.8), (-26.7, -102.9), (-25, -102.5), (-22.5, -103), (-22.7, -104.4), (-27.3, -106.9)]),  # and round its corner to the steps
+    ('walk', [(-313.0, 391.1), (-304.4, 375.5), (-303.2, 376.2), (-311.8, 391.7)]),        # High Street: up to the front of number 28,
+    ('lawn', [(-341.1, 432.1), (-335.3, 435.2), (-337.4, 439.1), (-339.6, 437.9), (-338.1, 435.2), (-341.6, 433.3)]),  # and the bed before 18 High up to its wall
+    ('walk', [(-16.6, 11.4), (-12.2, 13.0), (-12.2, 13.9), (-14.2, 14.6), (-17.6, 12.7)]),  # Cross Campus: no tongue of lawn from the stairs of the library into the walk
+    ('walk', [(256.4, -688.8), (258.2, -688.2), (259.8, -686), (260.3, -688.4), (262.2, -698.3), (260.4, -698.2), (258.5, -698.7)]),  # the sidewalk of Prospect Street goes on across the drive of Ingalls Rink,
+    ('walk', [(197.9, -348.4), (198.9, -354), (199.6, -357.3), (200, -360.1), (201, -361.3), (202.8, -361.7), (205.4, -362), (207.1, -361.4), (207.2, -359.6), (214.9, -357.4), (214.9, -355.8), (205.6, -358.3), (202, -356.6), (200.3, -347.3)]),  # round the corner over the canal trail,
+    ('walk', [(200.1, -347.7), (202.2, -345.3), (204.2, -345.7), (207.2, -343.2), (205.1, -332), (200.3, -332.6), (198.2, -335.2)]),  # and up to the building beside it: counted as street
+    ('lawn', [(-91.5, 350.6), (-87.7, 344.9), (-84.9, 345.3), (-83, 351), (-84.2, 353.4), (-87.7, 353.8), (-90.5, 352.2)]),  # the bed at the corner of the Green
+    ('lawn', [(-167.2, -227.1), (-170.2, -226.4), (-172.6, -225.2), (-175.1, -223.2), (-177.9, -219.6), (-179.1, -216.9), (-180.2, -213), (-180.7, -208.5), (-180.2, -205.5), (-178.5, -202), (-176.5, -200.2), (-174.3, -199), (-170.7, -198.1),
+              (-168.4, -198.1), (-165.4, -199.3), (-163.4, -200.7), (-159.8, -204.4), (-156.9, -209.1), (-155.4, -214.5), (-155.1, -217.1), (-155.4, -219.6), (-158.2, -219.5), (-161.2, -220.2), (-164.3, -222.2), (-165.6, -223.7)]),  # the oval lawn of the Humanities Quadrangle, where a tent stood when the scan was made
+    ('lawn', [(134.45, -534.45), (135.95, -534.2), (136.3, -535.4)]),                       # Prospect Walk: the corner of a lawn, square
+    ('lawn', [(470.3, -558.1), (480.9, -555.4), (480.5, -553.9), (470.2, -556.7)]),         # a planting strip between two walks, of which the survey has only a scrap
     # 'foot': the survey counts every wide surface as road, but these are for walking and have no kerb: the asphalt in here becomes a walk. Cut exactly where a street passes
     ('foot', [(8.9, -205.1), (11.2, -204.6), (21, -202.4), (23.1, -202), (23.1, -198.2), (-101.1, 33.9), (-105.9, 31.2), (-111, 28.8), (-114.7, 26.6)]),  # Rose Walk, once High Street
     ('foot', [(-32.1, -111), (-39.9, -97), (-141.2, -153.3), (-139.4, -157), (-137, -162.2), (-134.9, -167)]),  # Alexander Walk, once Wall Street: to York Street,
@@ -54,6 +65,23 @@ MENDED = [  # what the survey could not see or has wrong, put right by hand (x, 
     ('lawn', [(-444.2, 109.2), (-440.9, 110.4), (-440.2, 113.3), (-442.7, 112.2), (-443.9, 111.4)]),  # beds along the north side of the Afro-American House's garden, either side of the walk to the door there
     ('lawn', [(-439.8, 110.6), (-438.1, 114.4), (-435.8, 115.4), (-435.3, 113.6), (-434.9, 112.6)]),
     ('lawn', [(-443.6, 113.7), (-423.4, 122.6), (-423.6, 123.2), (-435.3, 118.7), (-445.2, 113.9)]),  # and the walk between them and its lawn, as wide as it is
+    # paved forecourts the survey counts as street (the aerial photograph of 2023)
+    ('walk', [(136.9, -120.7), (144.3, -123.6), (144.7, -118.8), (144.4, -115.4), (143.5, -112.6), (142.5, -105.8), (141.1, -102.4), (139.7, -99.9), (138.1, -97.6), (136.5, -94.9), (134, -96.7), (128.3, -101.3), (130.8, -107.8), (128.6, -108.9), (132.3, -110.3), (135.1, -113.1), (136.5, -116.5)]),  # Schwarzman Center's rotunda, College and Grove Street: stone from the wall to the curb
+    ('walk', [(278.2, -181), (270, -152.6), (283, -151), (285, -158.2), (287.5, -162.4), (292.2, -175.4), (288, -177.5), (285.3, -178.3)]),  # Hillhouse Avenue by St. Mary's: from the curb over the walk to the building
+    ('walk', [(229.8, -703.5), (242.1, -702.6), (241.9, -696.9), (241.4, -692.2), (240.2, -688.2), (235.1, -688.9), (228.7, -689.5), (229.4, -695.5)]),  # Ingalls Rink's pad
+    ('walk', [(218.6, -413.5), (238, -407.3), (237, -403.5), (233, -404.4), (230.7, -392.8), (227, -394), (227.3, -396.5), (216, -400.8)]),  # the court on Prospect Street,
+    ('walk', [(214.7, -414.2), (212.2, -401.9), (214.8, -401.7), (216.8, -414)]),  # and the curb before it, straight
+    ('foot', [(-404.0, 192.5), (-405.8, 199.3), (-403.6, 200.5), (-404.0, 202.1), (-394.1, 205.6), (-393.3, 202.7), (-397.6, 199.8), (-394.6, 194.5), (-399.7, 192.3)]),  # Yale Repertory Theatre's forecourt
+    ('foot', [(-360.2, -303.9), (-363.5, -298.9), (-357.8, -294.1), (-333.5, -304.8), (-337.1, -316.4), (-344.1, -312.9)]),  # the corner of Payne Whitney Gymnasium
+    ('foot', [(-82.0, -60.7), (-83.3, -65.1), (-83.5, -65.1), (-89.7, -52.5), (-75.9, -45.2), (-71.3, -54.6)]),  # the steps of Sterling Memorial Library
+    ('foot', [(510.6, -748.5), (495.2, -720.9), (482.0, -693.8), (488.3, -691.2), (488.3, -693.6), (494.5, -704.9), (503.6, -703.4), (529.9, -694.2), (565.7, -683.0), (576.8, -681.4), (583.1, -679.4), (585.1, -684.2), (539.9, -699.5), (541.9, -704.7), (516.4, -713.9), (514.1, -709.0), (500.4, -713.9), (508.0, -725.0), (510.1, -730.9), (511.3, -735.4), (513.1, -740.0), (513.6, -745.3)]),  # Science Hill: the wide concrete way, and on along the building to Whitney Avenue
+    ('foot', [(334.9, -978.8), (333.2, -971.1), (358.1, -963.7), (358.5, -961.0), (367.4, -958.6), (371.8, -970.8), (365.7, -970.5)]),  # the way with bands of brick, from Prospect Street
+    ('walk', [(531, -115.6), (542.6, -114.5), (531.3, -92.5), (525.3, -96.6), (527.8, -101.8), (527.5, -104.2)]),  # the brick plaza on Audubon Street
+    ('foot', [(100.2, 136.7), (97.5, 142.0), (108.0, 148.0), (110.8, 142.5)]),  # a forecourt near the Green
+    ('walk', [(47.8, 388.7), (51.1, 390.4), (36.4, 418.2), (32.9, 416.5)]),  # Temple Street: the sidewalk is as wide as this
+    ('foot', [(328.7, 392.4), (322.7, 403.9), (327.7, 406.7), (324.1, 413.4), (334.0, 419.5), (343.6, 400.9)]),  # two brick plazas
+    ('foot', [(347.8, 356.7), (341.8, 367.7), (356.8, 376.3), (363.1, 365.2)]),  # further down
+    ('foot', [(-180.7, -265.2), (-187.7, -264.2), (-195.9, -257.6), (-190.1, -250.0), (-185.2, -247.1), (-161.8, -258.2), (-173.8, -269.4)]),  # the stone court beside the Humanities Quadrangle
     # 'flush': the surfaces stay as they are, only the kerbs in here are dropped, as where cars cross a sidewalk
     ('flush', [(-347.6, 400.4), (-340.9, 404.1), (-341.6, 408.2), (-349.2, 404.0)]),  # the way out of the yard between the Asian American and the Native American Cultural Center, onto Crown Street
 ]
@@ -73,8 +101,10 @@ def shape(f):  # one entry of the survey; 'm': several outlines with their holes
 
 
 def walls():
-    own = {i for f in glob.glob('src/landmarks/*.js') for m in re.findall(r'(?:gone|replaces) = \[([^\]]*)\]', open(f, encoding='utf-8').read()) for i in re.findall(r"'(\w+)'", m)}  # (built by hand, or gone)
-    city = [(bool(own & {c[2] for c in b['cells']}), g) for b in pickle.load(open(f'{RAW}/city.pkl', 'rb')) for p in b['outline'] for g in polys(p)]; built, hand = (shapely.STRtree([g for h, g in city if h == k]) for k in (False, True))
+    text = ''.join(open(f, encoding='utf-8').read() for f in glob.glob('src/landmarks/*.js')); named = lambda what: {i for m in re.findall(rf'(?:{what}) = \[([^\]]*)\]', text) for i in re.findall(r"'([\w-]+)'", m)}
+    own, gone = named('gone|replaces'), {i.split('-')[0] for i in named('gone')}  # (built by hand, or gone; and what the scan took for a building, though none ever stood there: the unmapped faces of its model)
+    def outline(b): off = union_all([shapely.Polygon(b['corners'][r[0]][:, [0, 2]]).buffer(.05, **M) for r, _, w in b['cells'] if not w]) if f"m{b['f']}" in gone else None; return [p if off is None else p.difference(off) for p in b['outline']]
+    city = [(bool(own & {c[2] for c in b['cells']}), g) for b in pickle.load(open(f'{RAW}/city.pkl', 'rb')) for p in outline(b) for g in polys(p)]; built, hand = (shapely.STRtree([g for h, g in city if h == k]) for k in (False, True))
     return built, shapely.STRtree(np.array(flat(p.buffer(-.2, **M) for p in built.geometries), object)), hand
 
 
@@ -131,15 +161,16 @@ def block(at):
         e = np.flatnonzero(np.diff(np.r_[0, bare.astype(int), 0]))
         extra += [substring(g, max(0, s[a] - 1), min(g.length, s[b - 1] + 1)).buffer(hw, quad_segs=3) for a, b in zip(e[::2], e[1::2]) if s[b - 1] - s[a] > 2]
     paved = union_all(flat([paved, *extra]), grid_size=.02).difference(asphalt, grid_size=.02).buffer(-.12, **M).buffer(.12, **M).difference(asphalt, grid_size=.02)  # drops hair-thin leftovers
-    solid = union_all([asphalt, paved], grid_size=.02); solid = union_all([solid.buffer(.45, **M).buffer(-.45, **M), *holes(solid, 2)], grid_size=.02)  # too small to be a lawn: a crack between walk and street, the thin tip of a wedge of grass, a hole of a metre or so
+    solid = union_all([asphalt, paved], grid_size=.02); solid = union_all([solid.buffer(.45, **M).buffer(-.45, **M), *(h for h in holes(solid, 7) if h.area < 2 or 2 * h.area < .9 * h.length)], grid_size=.02)  # too small to be a lawn: a crack between walk and street, the thin tip of a wedge of grass, a hole of a metre or so, or a sliver (what a tree stands in stays)
     paved = union_all(flat([paved, solid.difference(asphalt, grid_size=.02)]), grid_size=.02).difference(asphalt, grid_size=.02)
     low = [b for b in BESIDE if b.intersects(near)]
     if low: low = union_all(low); asphalt, paved = (union_all(flat([g]), grid_size=.02).difference(low, grid_size=.02) for g in (asphalt, paved))
     if mended['lawn']: asphalt, paved = (union_all(flat([g]), grid_size=.02).difference(mended['lawn'], grid_size=.02) for g in (asphalt, paved))  # (wins over every other piece)
     built = BUILT.geometries.take(BUILT.query(near)); inner = (x0 - .05, z0 - .05, x0 + S + .05, z0 + S + .05)
-    if len(built):  # on under the walls: an outline that moves a little never opens a strip along a facade (a strip under half a metre is none). Drives only on campus
+    if len(built):  # on under the walls: an outline that moves a little never opens a strip along a facade (along a wall one under 90 cm is none: too narrow for grass; elsewhere one under half a metre). Drives only on campus
         built = union_all(built); whole = lambda *g: union_all(flat(g)); deep = built.buffer(-.3, **M); paved = whole(paved)
-        def under(g, *more): touch = whole(built.intersection(g.buffer(.5, **M))); return whole(whole(g, touch, deep.intersection(touch.buffer(UNDER, **M)), *more).buffer(.25, **M).buffer(-.25, **M))
+        def shut(g, more, reach, r): touch = whole(built.intersection(g.buffer(reach, **M))); return whole(whole(g, touch, deep.intersection(touch.buffer(UNDER, **M)), *more).buffer(r, **M).buffer(-r, **M))
+        def under(g, *more): return whole(shut(g, more, .5, .25), shut(g, more, .9, .45).intersection(built.buffer(.9, **M)))
         if near.intersects(CAMPUS): asphalt = whole(under(whole(asphalt)).difference(paved, grid_size=.02))
         paved = under(paved, asphalt).difference(whole(asphalt), grid_size=.02)
     solid = union_all(flat([asphalt, paved]), grid_size=.02).buffer(.05, **M).buffer(-.05, **M)
@@ -192,22 +223,28 @@ def finish(job):  # one block again, from the clean outlines: the two surfaces, 
 class Done:  # what earlier runs worked out, by what went into it: after a correction by hand only what it touches is worked out again (minutes, else)
     def __init__(self):
         here = os.path.dirname(os.path.abspath(__file__)); text = ''.join(open(f'{here}/{n}.py', encoding='utf-8').read() for n in ('pack_paving', 'straighten', 'roadwidth', 'osm', 'packio', 'campus')); self.code = re.sub(r'\nMENDED = \[.*?\n\]\n', '', text, flags=re.S).encode() + repr([(n, os.path.getsize(f'{RAW}/{n}.json'), os.path.getmtime(f'{RAW}/{n}.json')) for n in ('paving', 'bridges', 'osm-main')]).encode()
-        self.file = f'{RAW}/paving-done.pkl'; self.had = pickle.load(open(self.file, 'rb')) if os.path.exists(self.file) else {}; self.got = {}; self.deep = np.array([int.from_bytes(hashlib.blake2b(w, digest_size=8).digest(), 'little') for w in shapely.to_wkb(DEEP.geometries)], np.uint64)
+        self.file = f'{RAW}/paving-done.pkl'; self.had, self.got = {}, {}
+        if os.path.exists(self.file):
+            try: self.had = pickle.load(open(self.file, 'rb'))
+            except Exception: print('      data/raw/paving-done.pkl cannot be read: everything anew', flush=True)
+        self.deep = np.array([int.from_bytes(hashlib.blake2b(w, digest_size=8).digest(), 'little') for w in shapely.to_wkb(DEEP.geometries)], np.uint64)
 
     def __call__(self, pool, f, jobs, stamps, order=None):
         keys = [hashlib.blake2b(b'|'.join([self.code, f.__name__.encode(), *(w if isinstance(w, bytes) else repr(w).encode() for w in s)]), digest_size=16).digest() for s in stamps]; todo = [i for i in (np.argsort(order) if order else range(len(jobs))) if keys[i] not in self.had]
         for i, r in zip(todo, pool.imap(f, [jobs[i] for i in todo])): self.had[keys[i]] = r
         self.got |= {k: self.had[k] for k in keys}; print(f'      {f.__name__}: {len(todo)} of {len(jobs)} anew', flush=True); return [self.had[k] for k in keys]
 
-    def save(self): pickle.dump(self.got, open(self.file, 'wb'))
+    def save(self):  # (whole or not at all)
+        with open(self.file + '.new', 'wb') as f: pickle.dump(self.got, f)
+        os.replace(self.file + '.new', self.file)
 
 
 def main():
-    global BUILT, DEEP
-    t0 = time.time(); BUILT, DEEP, _ = walls(); done = Done(); wkb = lambda *g: shapely.to_wkb(np.array(g, object)).tolist()
+    global BUILT, DEEP, HAND
+    t0 = time.time(); BUILT, DEEP, HAND = walls(); done = Done(); wkb = lambda *g: shapely.to_wkb(np.array(g, object)).tolist()
     with Pool(int(sys.argv[1]) if len(sys.argv) > 1 else 8, load) as pool:
         say = lambda *a: print(f'{time.time() - t0:4.0f} s:', *a, flush=True); blocks = [(i, j) for i in range(0, NC, BLOCK) for j in range(0, NC, BLOCK)]
-        def into(b): x, z = X0 + b[0] * T, Z0 + b[1] * T; q = shapely.box(x - 6, z - 6, x + BLOCK * T + 6, z + BLOCK * T + 6); return b, [m for m in MENDED if shapely.Polygon(m[1]).intersects(q)], b''.join(wkb(*BUILT.geometries.take(np.sort(BUILT.query(q)))))
+        def into(b): x, z = X0 + b[0] * T, Z0 + b[1] * T; q = shapely.box(x - 6, z - 6, x + BLOCK * T + 6, z + BLOCK * T + 6); return b, [m for m in MENDED if shapely.Polygon(m[1]).intersects(q)], b''.join(wkb(*(g for t in (BUILT, HAND) for g in t.geometries.take(np.sort(t.query(q))))))
         got = {g[0]: g[1:] for g in done(pool, block, blocks, [into(b) for b in blocks])}; say('surfaces')
         asphalt, solid = (union_all(flat(g[k] for g in got.values()), grid_size=.02) for k in (0, 1)); n0 = shapely.get_num_coordinates(asphalt) + shapely.get_num_coordinates(solid); asphalt = straight(union_all([p for p in polys(asphalt) if p.area > 15]), pool, done); solid = straight(solid, pool, done); say('outlines')
         A, S = np.array(polys(asphalt), object), np.array(polys(solid), object); near = lambda G, i, j: union_all(flat([shapely.clip_by_rect(G, X0 + i * T - 6, Z0 + j * T - 6, X0 + (i + BLOCK) * T + 6, Z0 + (j + BLOCK) * T + 6)][0]))

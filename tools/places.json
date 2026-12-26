@@ -6,10 +6,11 @@
    "name": "Asian American Cultural Center",
    "address": "295-297 Crown Street",
    "batch": 1,
-   "state": "approved",
+   "state": "built",
+   "file": "aacc.js",
    "at": [-348.5, 386],
    "ids": ["w218538620"],
-   "today": "A plain grey concrete box with wide office windows and no mural.",
+   "before": "A plain grey concrete box with wide office windows and no mural.",
    "real": [
     "three-storey red-brick double row house, 12.3 x 10.8 m, brick to 11.2 m, low ridge at 12.8 m, six bays, the two middle ones doors",
     "two-over-two windows with flat brownstone lintels and sills, blue-grey cornice on 20 brackets, four chimneys",
@@ -51,10 +52,11 @@
    "name": "La Casa Cultural",
    "address": "301 Crown Street",
    "batch": 1,
-   "state": "approved",
+   "state": "built",
+   "file": "la-casa.js",
    "at": [-361.7, 376],
-   "ids": ["w218538613"],
-   "today": "A plain brick box with a shop door, no portico and no murals.",
+   "ids": ["w218538613", "m4882"],
+   "before": "A plain brick box with a shop door, no portico and no murals.",
    "real": [
     "brick house of two tall floors over a raised basement, low attic, slate-blue bracketed cornice and string course, arched window hoods",
     "white portico with four fluted Ionic columns at the left end; varnished double doors under an arched light",
@@ -92,10 +94,11 @@
    "name": "Native American Cultural Center",
    "address": "26 High Street",
    "batch": 1,
-   "state": "approved",
+   "state": "built",
+   "file": "nacc.js",
    "at": [-323.4, 391],
    "ids": ["w218538611"],
-   "today": "A flat-topped brick box with plain windows, no gables and no banner.",
+   "before": "A flat-topped brick box with plain windows, no gables and no banner.",
    "real": [
     "two brick floors and an attic under a gable roof, ridge along High Street, dormers, white cornices",
     "white portico with Ionic columns at the left end of the High Street front",
@@ -130,10 +133,11 @@
    "name": "Afro-American Cultural Center",
    "address": "211 Park Street",
    "batch": 1,
-   "state": "approved",
+   "state": "built",
+   "file": "afam-house.js",
    "at": [-454.6, 122.7],
    "ids": ["w224889712"],
-   "today": "A plain brick house with white sash windows and a green arched door.",
+   "before": "A plain brick house with white sash windows and a green arched door.",
    "real": [
     "English Tudor house of about 1929 with slate roofs, two steep gables with twin octagonal chimneys (about 15 m)",
     "entrance in the garden court: varnished arched door under a carved shield, stone oriel beside it, tall outside chimney",
@@ -153,9 +157,10 @@
    ],
    "views": [
     {"n": "Park Street front", "from": [-480.2, 108.8, 1.7], "to": [-466, 116, 4.5]},
-    {"n": "garden side", "from": [-437.7, 117.4, 1.7], "to": [-453.3, 118.7, 5], "photo": "img/vase_211ParkSt.jpg", "shot": "before 2015"},
+    {"n": "garden side", "from": [-442.4, 114.9, 1.9], "to": [-452.3, 119.2, 4.4], "photo": "img/vase_211ParkSt.jpg", "shot": "before 2015"},
     {"n": "entrance court", "from": [-444.2, 113.7, 1.7], "to": [-452.4, 115.2, 3.5], "photo": "img/al_afam50crop.jpg", "shot": "13 April 2022"},
-    {"n": "back end", "from": [-449.6, 141.7, 1.7], "to": [-445.6, 133.6, 2.5]}
+    {"n": "back end", "from": [-449.6, 141.7, 1.7], "to": [-445.6, 133.6, 2.5]},
+    {"n": "ramp and terrace", "from": [-430.6, 119.2, 1.75], "to": [-440.5, 126.6, 3]}
    ],
    "seen": [
     {"url": "https://afam.yale.edu/", "date": "2025", "what": "entrance court"},
@@ -171,10 +176,11 @@
    "name": "MOTW Coffee & Pastries",
    "address": "296 Crown Street",
    "batch": 1,
-   "state": "approved",
+   "state": "built",
+   "file": "motw.js",
    "at": [-349.5, 416.5],
    "ids": ["w962453208"],
-   "today": "Ground floor of a beige building with dark red shop bands and no name.",
+   "before": "Ground floor of a beige building with dark red shop bands and no name.",
    "real": [
     "the whole 18 High block: dark grey-brown brick piers, blue-black metal panels, wide windows, set-back lobby with \"EIGHTEEN HIGH\" over it",
     "the shop is the first bay beside the lobby: glass from knee height between dark bars, double door in the right third",
@@ -189,9 +195,7 @@
     {"id": "motw-band", "what": "disc and \"Coffee & Pastries\" over the window", "owner": "MOTW Coffee & Pastries", "cleared": false},
     {"id": "motw-door", "what": "white disc on each door leaf", "owner": "MOTW Coffee & Pastries", "cleared": false},
     {"id": "eighteen-high", "what": "\"EIGHTEEN HIGH\" over the lobby", "owner": "18 High (the building's owner)", "cleared": false},
-    {"id": "club-pilates", "what": "white letters and disc over the second brick bay of the block", "owner": "Club Pilates", "cleared": false},
-    {"id": "soul-sweat", "what": "sign over the next shop towards Park Street", "owner": "Soul Sweat", "cleared": false},
-    {"id": "super-sandwich", "what": "green letters over the shop after that", "owner": "Super Sandwich", "cleared": false}
+    {"id": "club-pilates", "what": "white letters and disc over the second brick bay of the block", "owner": "Club Pilates", "cleared": false}
    ],
    "views": [
     {"n": "front", "from": [-342.5, 409.5, 1.7], "to": [-349.5, 416.6, 3.4], "photo": "franki/febx-0.0.jpg", "shot": "11 February 2024"},
@@ -210,10 +214,11 @@
    "name": "Louis' Lunch",
    "address": "261 Crown Street",
    "batch": 1,
-   "state": "approved",
+   "state": "built",
+   "file": "louis-lunch.js",
    "at": [-250.8, 445.6],
    "ids": ["w202233371"],
-   "today": "A small glass shopfront with a dark red band.",
+   "before": "A small glass shopfront with a dark red band.",
    "real": [
     "one-storey brick house, front 6.3 m wide in two planes, two arched windows with cream diamond panes and red shutters",
     "red arched door with a small square window and a black outer leaf, black band \"LOUIS LUNCH ... EST. 1895\", shingle skirt under it, lantern sign",

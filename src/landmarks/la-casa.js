@@ -45,7 +45,8 @@ export function build(k) {
   for (const g of [wingW, wingS]) for (const x of g === wingS ? [0.17] : [-1.26, 1.44]) for (const y of [2.12, 6]) sill(g, x, y, 1.57, pale, 0.14, 0.21, 0.155);
   for (const [y, P] of [[1.97, [[0.1, 0], [0.1, 0.12], [0, 0.14]]], [5.87, [[0, 0], [0.1, 0.01], [0.1, 0.13]]]]) mould(n, G.slice(2, 6), P.map(([d, h]) => [d, y + h]), pale);
   for (const g of [bayA, bayB, bayC]) for (const y of [1.97, 5.87]) for (const t of [-1, 1]) block(g.near, t * 0.565, 0, 0.21, 0.09, y - 0.12, y, pale, 'flr'); // (on two corbels a face, like the sills of the wing)
-  for (const [i, y] of [[5, TOP], [9, TOP], [6, 9.4], [7, 9.4], [8, 9.4]]) f.wall(G[i], G[(i + 1) % 13], B, y, brick, { plain: true }); const U = [[2.655, -13.18], [-3.35, -13.18], [-3.35, -15.4], [-5.55, -15.4], [-5.55, -13.18]]; for (let i = 0; i < 4; i++) f.wall(U[i], U[i + 1], 9.4, TOP, brick, { plain: true });
+  face(rearE, LEN[6], [], [2.71], false, -LEN[6], 9.4); sill(rearE, 2.71, 6, 1.57, pale, 0.14, 0.21, 0.155); // (what the fire escape leads to: a guess)
+  for (const [i, y] of [[5, TOP], [9, TOP], [7, 9.4], [8, 9.4]]) f.wall(G[i], G[(i + 1) % 13], B, y, brick, { plain: true }); const U = [[2.655, -13.18], [-3.35, -13.18], [-3.35, -15.4], [-5.55, -15.4], [-5.55, -13.18]]; for (let i = 0; i < 4; i++) f.wall(U[i], U[i + 1], 9.4, TOP, brick, { plain: true });
 
   // ---- the blue string, the frieze with its small attic windows, the cornice on scroll brackets; the flat roofs
   const V = [...G.slice(9), ...G.slice(0, 7)]; mould(n, V, [[0.06, 9.59], [0.06, 9.65], [0.12, 9.72], [0.12, 9.76]], slate); mould(n, V, [[0.12, 10.73], [0.19, 10.78], [0.15, 10.8], [0.15, 10.98]], slate);
@@ -123,7 +124,7 @@ export function build(k) {
   const EARTH = '#8a6450', IVY = '#4b6e47', TAR = '#636571'; // (the last as the survey's asphalt comes out)
   f.pave([[W0 - 1, Z1 - 1], [END, Z1 - 1], [END, Z4], [W0 - 1, Z4]], '#cdc6b8'); f.pave([[-1.5, 3.6], [R0 + 0.5, 3.6], [R0 + 0.5, -1], [-1.5, -1]], EARTH); f.pave([[4, Z2 + 0.5], [W0 + 0.5, Z2 + 0.5], [W0 + 0.5, Z3 - 0.5], [4, Z3 - 0.5]], EARTH);
   f.pave([[R1 - 0.5, Z0], [END, Z0], [END, Z1 - 0.5], [R1 - 0.5, Z1 - 0.5]], IVY);
-  f.pave([[-3.5, 3.56], [-6.2, 3.5], [-6.2, -4.5], [-7.5, -5.2], [-7.5, -21.5], [3.7, -21.5], [3.7, -17.2], [END, -17.2], [END, -14.8], [2, -14.8], [2, -17.08], [2.81, -17.08], [3.06, -20.74], [-5.78, -20.76], [-5, -20.2], [-5, -8], [-3.5, -8]], TAR);
+  f.pave([[-3.5, 3.56], [-6.2, 3.5], [-6.2, -4.5], [-7.5, -5.2], [-7.5, -21.5], [3.7, -21.5], [3.7, -17.2], [END, -17.2], [END, -14.8], [2, -14.8], [2, -17.08], [2.5, -17.08], [2.5, -20.2], [-5, -20.2], [-5, -8], [-3.5, -8]], TAR);
   // the bed beside the bay: a strip of earth, lowest along the landing, which stands a hand's width over it, then green, as high as the walk, up to the terrace; `wall` is where the house ends in it
   const bed = (x, z) => { const s = -7.3 - z; return 0.86 + (s > 0 ? Math.min(s, 4.46) * 0.076 + Math.max(0, s - 4.46) * 0.072 : s / 0.54 * (0.96 - back(x))); };
   const wall = z => Math.min(4.2 + Math.max(0, -7.2 - z), 5.65, 5.65 + (z + 11.8) * 1.02), ivy = rows => f.sheet(rows, soil, { flags: k.F.TRIM | k.F.ROUND });
@@ -134,7 +135,7 @@ export function build(k) {
     ivy(zs.map(([z, u]) => xs.map(([x, h]) => [x, land(f, x, z) + Math.max(0.04, h * u), z]))); }
   ivy([[-7.45, 0], [-7.75, 0.8], [-8.8, 1], [-10.3, 0.9], [-11.8, 1.1], [-12.6, 0.9], [Z3 + 0.02, 0]].map(([z, u]) => [[0, 0.1], [0.45, 0.17], [0.88, 0.14], [1, 0.02]].map(([t, h]) => { const x = wall(z) * (1 - t) + (W0 - 0.02) * t; return [x, bed(x, z) + Math.max(0.02, h * u), z]; })));
   // shrubs: a low arched sheet through [x, its back, its front, its height] ..., standing on the land or on `base`
-  const leaves = (l, flags, base = (x, z) => land(f, x, z)) => n.sheet([[0, -0.05], [0.12, 0.6], [0.5, 1], [1, 0.8]].map(([t, u]) => l.map(([x, z0, z1, h]) => { const z = z1 + (z0 - z1) * t; return [x, base(x, z) + 0.02 + u * h, z]; })), soil, { flags: flags | k.F.ROUND });
+  const leaves = (l, flags, base = (x, z) => land(f, x, z)) => n.sheet([[0, -0.05], [0.12, 0.6], [0.5, 1], [1, 0.8], ...(base === bed ? [[1.02, -0.05]] : [])].map(([t, u]) => l.map(([x, z0, z1, h]) => { const z = z1 + (z0 - z1) * t; return [x, base(x, z) + 0.02 + u * h, z]; })), soil, { flags: flags | k.F.ROUND });
   leaves([[-0.85, 0.35, 0.6, 0], [-0.6, 0.06, 0.95, 0.52], [-0.2, 0.06, 1.15, 0.8], [0.2, 0.06, 1.2, 0.84], [0.55, 0.06, 1.05, 0.6], [1, 0.06, 1.2, 0.48], [1.5, 0.06, 1.25, 0.53], [2, 0.06, 1.15, 0.5], [2.45, 0.06, 1.2, 0.7], [2.95, 0.06, 1.35, 0.8], [3.45, 0.06, 1.2, 0.76], [3.9, 0.06, 1.3, 0.84], [4.25, 0.06, 1.1, 0.66], [4.42, 0.35, 0.8, 0]], k.F.TRIM);
   leaves([[4.35, -7.25, -6.9, 0.05], [4.7, -7.6, -6.86, 0.26], [5.3, -8, -6.9, 0.3], [6.1, -7.7, -7, 0.16], [6.5, -7.7, -6.9, 0.42], [6.85, -7.75, -6.86, 0.52], [7.25, -7.7, -6.94, 0.34], [7.8, -7.75, -7.18, 0.14], [8.45, -7.6, -7.42, 0]], k.F.TRIM, bed);
   leaves([[1.2, 1.35, 1.5, 0], [1.45, 1.2, 1.9, 0.36], [1.85, 1.25, 1.98, 0.28], [2.3, 1.2, 1.92, 0.4], [2.75, 1.25, 1.85, 0.32], [3, 1.4, 1.6, 0]], k.F.ROOF); leaves([[3.5, 1.45, 1.6, 0], [3.72, 1.3, 1.95, 0.42], [4.05, 1.35, 1.9, 0.34], [4.3, 1.5, 1.7, 0]], k.F.ROOF);

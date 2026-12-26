@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Public build: node tools/build.mjs   writes dist/, which is what Cloudflare (or any static host) serves.
+// Public build: node tools/build.mjs [--signs]   writes dist/, which is what Cloudflare (or any static host) serves.
+// Signs and murals whose owners have not agreed yet (`cleared` in tools/places.json) stay out of it; --signs puts them in, for a look at it by yourself.
 //   1. copies the campus data the game loads (the packs named in src/loader.js), each checked against the manifest
 //   2. bundles src/ with esbuild: minified, code-split, content-hashed, so assets can be cached forever
 //   3. writes the page, caching and security headers
@@ -27,8 +28,9 @@ const torn = packs.filter(([f, b]) => manifest.files[f]?.bytes !== b.length).map
 if (!packs.length || torn.length) { console.error('data/pack/manifest.json does not match these packs (run their tools/pack_*.py again):', torn); process.exit(1); }
 const dataHash = createHash('sha256');
 for (const [f, b] of [...packs, ['manifest.json', Buffer.from(JSON.stringify({ files: Object.fromEntries(packs.map(([f, b]) => [f, { bytes: b.length }])) }))]]) { dataHash.update(f).update(b); put('data/pack/' + f, b); }
-// the murals in full, which the game fetches near their walls (src/murals.js); while signs are plain (src/landmarks/signs.js) only those whose owners have agreed
-const { PLAIN } = await import('../src/landmarks/signs.js'), { SHAPES } = await import('../src/landmarks/sign-shapes.js');
+// the murals in full, which the game fetches near their walls (src/murals.js); but for --signs only those whose owners have agreed
+const { SHAPES } = await import('../src/landmarks/sign-shapes.js'), PLAIN = !process.argv.includes('--signs'), open = Object.keys(SHAPES).filter(id => !SHAPES[id].cleared);
+{ const agreed = new Set(Object.values(JSON.parse(fs.readFileSync(at('tools/places.json'), 'utf8')).places).flatMap(p => p.signs ?? []).filter(s => s.cleared).map(s => s.id)), old = Object.keys(SHAPES).filter(id => SHAPES[id].cleared !== agreed.has(id)); if (old.length) { console.error(`src/landmarks/sign-shapes.js and tools/places.json do not agree on who has cleared ${old.join(', ')}: run tools/signs.py`); process.exit(1); } }
 for (const [id, s] of Object.entries(SHAPES)) if (s.near && (!PLAIN || s.cleared)) {
   const f = `data/murals/${id}.tpk.gz`, b = fs.existsSync(at(f)) ? fs.readFileSync(at(f)) : Buffer.alloc(0); if (hash(b) !== s.near.v) { console.error(`${f} is not the one src/landmarks/sign-shapes.js speaks of: run tools/signs.py`); process.exit(1); }
   dataHash.update(f).update(b); put(f, b);
@@ -43,6 +45,7 @@ const resolver = {
     b.onResolve({ filter: /^three\/(addons|examples\/jsm)\// }, a => ({ path: at('vendor/three/addons', a.path.replace(/^three\/(addons|examples\/jsm)\//, '')) }));
     b.onResolve({ filter: /labs\// }, a => ({ path: a.path, namespace: 'local-only' })); // the public build never contains labs/
     b.onResolve({ filter: /^\.{1,2}\/[^?]+\.js\?/ }, a => ({ path: path.resolve(a.resolveDir, a.path.replace(/\?.*$/, '')) })); // './parts.js?v=2' gets a fresh copy into an open tab: here it is the file itself, once
+    b.onLoad({ filter: /landmarks[\\/]signs\.js$/ }, a => { const was = /^export const PLAIN = \w+;/m, t = fs.readFileSync(a.path, 'utf8'); if (!was.test(t)) throw new Error(`src/landmarks/signs.js: no line ${was}`); return { contents: t.replace(was, `export const PLAIN = ${PLAIN};`), loader: 'js' }; });
     if (PLAIN) b.onLoad({ filter: /sign-shapes\.js$/ }, () => ({ contents: 'export const SHAPES = ' + JSON.stringify(Object.fromEntries(Object.entries(SHAPES).map(([id, { parts, near, ...s }]) => [id, s.cleared ? { ...s, parts, near } : s]))), loader: 'js' })); // a drawing whose owner has not agreed is not even in the public files
     b.onLoad({ filter: /.*/, namespace: 'local-only' }, () => ({ contents: 'export const devTools = () => {}, city = () => {}, install = () => {};', loader: 'js' }));
   },
@@ -140,4 +143,5 @@ for (const f of files) {
 }
 rows.sort((a, b) => b[0] - a[0]);
 for (const [w, f] of rows.slice(0, 12)) console.log(`${(w / 1024).toFixed(0).padStart(7)} KB  ${f}`);
+if (open.length) console.log(PLAIN ? `${open.length} signs and murals whose owners have not agreed yet are plain or left out (--signs shows them, for yourself): ${open.join(', ')}` : `for yourself only: it shows ${open.length} signs and murals whose owners have not agreed yet`);
 console.log(`${files.length} files in dist/ (${(all / 1e6).toFixed(2)} MB). The game: ${first.size} requests, ${(wire / 1e6).toFixed(2)} MB over the wire (brotli for text; data/pack is already gzip), data v=${dataV}`);

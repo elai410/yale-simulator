@@ -13,10 +13,11 @@ const V3 = THREE.Vector3, uReach = { value: 1 }; // uReach: LOD.props
 export const PROP_MAT = new THREE.ShaderMaterial({
   uniforms: { ...U, uReach },
   vertexShader: /* glsl */`attribute vec4 aCol; attribute float aEmit; uniform float uReach; varying vec3 vWorld, vN, vCol; varying float vEmit; // aCol.w: how far this kind is drawn (m)
-    void main(){ mat4 m = modelMatrix; vEmit = aEmit; float k = 1.0;
+    void main(){ mat4 m = modelMatrix; float k = 1.0;
       #ifdef USE_INSTANCING
       m = modelMatrix * instanceMatrix; float far = aCol.w * uReach; k = 1.0 - smoothstep(far * 0.86, far * 0.97, distance(m[3].xyz, cameraPosition)); // grows out of the ground at the edge of its range, never pops
       #endif
+      vEmit = aEmit < -1.5 ? (aEmit < -2.5) == (abs(m[2].x) < abs(m[2].z)) ? -0.6 : 0.0 : aEmit; // a traffic light: red (-2) for one street, green (-3) for the other
       vec4 wp = m * vec4(position * k, 1.0); vWorld = wp.xyz; vN = normalize(mat3(m) * normal); vCol = aCol.rgb;
       #ifdef USE_INSTANCING_COLOR
       if (aCol.r < 0.0) vCol = instanceColor; // -1: painted in the instance's own colour
@@ -25,11 +26,11 @@ export const PROP_MAT = new THREE.ShaderMaterial({
   fragmentShader: /* glsl */`${FOG}${SHADOW}
     uniform vec3 uLightDir, uShadeColor, uSunTint; uniform float uShade, uNight; varying vec3 vWorld, vN, vCol; varying float vEmit;
     ${LIGHT}
-    void main(){ // lanterns (aEmit) glow warm at night, bright enough for a touch of bloom
-      vec3 e = vEmit * smoothstep(0.05, 0.5, uNight) * mix(vec3(2.4, 1.55, 0.7), vec3(2.6, 1.3, 0.42), uLampWarm) * (0.85 + 0.15 * normalize(vN).y);
+    void main(){ // lanterns (aEmit) glow warm at night, bright enough for a touch of bloom; what has aEmit < 0 in its own colour
+      vec3 e = abs(vEmit) * smoothstep(0.05, 0.5, uNight) * (vEmit < 0.0 ? vCol * vCol * 2.6 : mix(vec3(2.4, 1.55, 0.7), vec3(2.6, 1.3, 0.42), uLampWarm) * (0.85 + 0.15 * normalize(vN).y));
       gl_FragColor = vec4(applyFogE(light(vCol, normalize(vN), 0.0), e, vWorld), 1.0); }`,
 });
-function proto(parts) { // [[geometry, hex | null (instance colour), emissive?], ...] -> one geometry with aCol, aEmit
+function proto(parts) { // [[geometry, hex | null (instance colour), emissive? (< 0: in its own colour)], ...] -> one geometry with aCol, aEmit
   return mergeGeometries(parts.map(([g, hex, emit = 0]) => {
     g = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(g.attributes)) if (!['position', 'normal'].includes(k)) g.deleteAttribute(k);
     const c = hex ? col3(hex) : [-1, -1, -1], n = g.attributes.position.count;
@@ -54,19 +55,19 @@ const PROTOS = {
   bench: proto([[at(new THREE.BoxGeometry(1.8, 0.06, 0.45), 0, 0.44, 0), '#9a7552'], [at(new THREE.BoxGeometry(1.8, 0.4, 0.05), 0, 0.72, -0.24), '#9a7552'],
     [at(new THREE.BoxGeometry(0.06, 0.8, 0.6), -0.85, 0.4, -0.03), DARK], [at(new THREE.BoxGeometry(0.06, 0.8, 0.6), 0.85, 0.4, -0.03), DARK]]),
   // street furniture mapped in OSM (tools/pack_furniture.py): faces +z, origin on the ground
-  stop: proto([[at(new THREE.CylinderGeometry(0.035, 0.035, 2.4, 6), 0, 1.2, 0), STEEL],
+  stop: proto([[at(new THREE.CylinderGeometry(0.035, 0.035, 2.4, 6), 0, 1.2, -0.05), STEEL],
     [at(plate(0.4, 8, Math.PI / 8), 0, 2.15, -0.01), '#f4f1ea'], [at(plate(0.37, 8, Math.PI / 8), 0, 2.15, 0.006), '#b8262c'],
     ...[-0.135, -0.045, 0.045, 0.135].map(x => [at(new THREE.BoxGeometry(0.065, 0.13, 0.01), x, 2.15, 0.024), '#f4f1ea'])]), // S T O P, as four letter blocks
-  yield: proto([[at(new THREE.CylinderGeometry(0.035, 0.035, 2.3, 6), 0, 1.15, 0), STEEL],
+  yield: proto([[at(new THREE.CylinderGeometry(0.035, 0.035, 2.3, 6), 0, 1.15, -0.045), STEEL],
     [at(plate(0.5, 3, Math.PI / 2), 0, 2.05, -0.005), '#b8262c'], [at(plate(0.3, 3, Math.PI / 2), 0, 2.07, 0.012), '#f4f1ea']]),
   signal: proto([[at(new THREE.CylinderGeometry(0.08, 0.1, 3.4, 8), 0, 1.7, 0), '#43474a'], [at(new THREE.BoxGeometry(0.34, 0.95, 0.24), 0, 3.0, 0.05), '#2c2f31'],
-    ...[['#d8352a', 3.28], ['#e2a52a', 3.0], ['#3fae6a', 2.72]].map(([c, y]) => [at(plate(0.09, 10, 0), 0, y, 0.18), c, 0.6])]),
+    ...[['#d8352a', 3.28, -2], ['#e2a52a', 3.0], ['#3fae6a', 2.72, -3]].map(([c, y, lit]) => [at(plate(0.09, 10, 0), 0, y, 0.18), c, lit])]),
   picnic: proto([[at(new THREE.BoxGeometry(1.8, 0.05, 0.76), 0, 0.75, 0), '#94704c'], ...[-0.62, 0.62].map(z => [at(new THREE.BoxGeometry(1.8, 0.045, 0.28), 0, 0.45, z), '#94704c']),
     ...[-0.7, 0.7].flatMap(x => [[at(new THREE.BoxGeometry(0.06, 0.06, 1.55), x, 0.4, 0), '#7d5d3e'], [at(new THREE.BoxGeometry(0.06, 0.78, 0.06), x, 0.38, -0.2), '#7d5d3e'], [at(new THREE.BoxGeometry(0.06, 0.78, 0.06), x, 0.38, 0.2), '#7d5d3e']])]),
   bollard: proto([[at(new THREE.CylinderGeometry(0.1, 0.11, 0.9, 8), 0, 0.45, 0), '#55595c'], [at(new THREE.SphereGeometry(0.1, 8, 4, 0, 6.3, 0, 1.6), 0, 0.9, 0), '#55595c']]),
   hoop: proto([[at(new THREE.BoxGeometry(0.045, 0.82, 0.045), -0.3, 0.41, 0), STEEL], [at(new THREE.BoxGeometry(0.045, 0.82, 0.045), 0.3, 0.41, 0), STEEL],
     [at(new THREE.BoxGeometry(0.645, 0.045, 0.045), 0, 0.82, 0), STEEL]]),
-  busstop: proto([[at(new THREE.CylinderGeometry(0.04, 0.04, 2.7, 6), 0, 1.35, 0), STEEL], [at(new THREE.BoxGeometry(0.46, 0.34, 0.03), 0, 2.45, 0), '#00356b'],
+  busstop: proto([[at(new THREE.CylinderGeometry(0.04, 0.04, 2.3, 6), 0, 1.15, 0), STEEL], [at(new THREE.BoxGeometry(0.46, 0.34, 0.03), 0, 2.45, 0), '#00356b'],
     [at(new THREE.BoxGeometry(0.4, 0.06, 0.035), 0, 2.5, 0), '#f4f1ea']]),
   shelter: proto([[at(new THREE.BoxGeometry(3.2, 0.08, 1.5), 0, 2.45, 0), '#4b4f52'], [at(new THREE.BoxGeometry(3.2, 1.9, 0.04), 0, 1.35, -0.7), '#a9c3cf'],
     ...[-1.55, 1.55].map(x => [at(new THREE.BoxGeometry(0.07, 2.45, 0.07), x, 1.22, -0.7), '#4b4f52']), [at(new THREE.BoxGeometry(2.2, 0.05, 0.35), 0, 0.46, -0.48), '#94704c']]),
@@ -74,7 +75,7 @@ const PROTOS = {
   hydrant: proto([[at(new THREE.CylinderGeometry(0.13, 0.15, 0.62, 8), 0, 0.31, 0), '#c9a227'], [at(new THREE.SphereGeometry(0.14, 8, 4, 0, 6.3, 0, 1.6), 0, 0.62, 0), '#c9a227'],
     [at(new THREE.CylinderGeometry(0.06, 0.06, 0.42, 6).rotateZ(Math.PI / 2), 0, 0.42, 0), '#c9a227']]),
   bluephone: proto([[at(new THREE.BoxGeometry(0.32, 2.5, 0.32), 0, 1.25, 0), '#1f4fa8'], [at(new THREE.BoxGeometry(0.26, 0.4, 0.04), 0, 1.35, 0.17), '#e9ecef'],
-    [at(new THREE.CylinderGeometry(0.14, 0.14, 0.32, 8), 0, 2.66, 0), '#7fb6ff', 1], [at(new THREE.ConeGeometry(0.2, 0.12, 8), 0, 2.88, 0), '#1f4fa8']]),
+    [at(new THREE.CylinderGeometry(0.14, 0.14, 0.32, 8), 0, 2.66, 0), '#7fb6ff', -1], [at(new THREE.ConeGeometry(0.2, 0.12, 8), 0, 2.88, 0), '#1f4fa8']]),
   infoboard: proto([...[-0.65, 0.65].map(x => [at(new THREE.BoxGeometry(0.08, 1.8, 0.08), x, 0.9, 0), '#3d3a33']), [at(new THREE.BoxGeometry(1.3, 0.9, 0.06), 0, 1.35, 0), '#2f4a3a'],
     [at(new THREE.BoxGeometry(1.15, 0.75, 0.01), 0, 1.35, 0.035), '#e9e2cf']]),
   postbox: proto([[at(new THREE.BoxGeometry(0.5, 0.95, 0.5), 0, 0.6, 0), '#24467e'], [at(new THREE.CylinderGeometry(0.25, 0.25, 0.5, 10, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateY(Math.PI / 2), 0, 1.07, 0), '#24467e'],

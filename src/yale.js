@@ -66,13 +66,13 @@ await createApp({
     groundData({ B, world: data, paving: PACK.paving }); stage('groundData');
 
     // the ground's paint, once it is known where walks pass through buildings and what the landmarks have round them; kerbs and lane markings
-    const passages = await city.passages, { paves, lights, murals: painted, low, errors } = await city.extras; for (const e of errors) console.error(e); stage('landmarksWait');
-    const courts = [...BEDS.map(b => ({ r: pts(b), col: '#8f897e' })), ...paves], turfFar = { value: new V3(0, 0, 1e6) }; groundWays(passages, courts); painter.tell({ gates: passages, plazas: courts }); // nature.js turfFar: where the outer blade ring is
+    const passages = await city.passages, { paves, lights, low, errors } = await city.extras; for (const e of errors) console.error(e); stage('landmarksWait');
+    const beds = BEDS.map(b => ({ r: pts(b), col: '#8f897e' })), courts = [...beds, ...paves], turfFar = { value: new V3(0, 0, 1e6) }; groundWays(passages, courts); painter.tell({ gates: passages, plazas: courts }); // nature.js turfFar: where the outer blade ring is
     const gp = groundPaint(renderer, painter), gm = groundMat(gp, turfFar); gp.noGrass(low); gp.settle(lab ? START : TITLE); ground.paint(gm); stage('groundPaint'); // (asked for now: the painter works on it while the rest is built)
     const tops = deckTops(heightAt), deck = new THREE.Mesh(new THREE.BufferGeometry(), gm), deckAt = deckHeight(heightAt), street = (x, z) => deckAt(x, z, 0, 0, true) ?? heightAt(x, z), ways = slack => ({ low: street, high: (x, z, dx, dz) => deckAt(x, z, 0, 0, true) === null ? deckAt(x, z, dx, dz, false, slack) : null }); // the roads that leave the ground (street: what stands in a street stands on its deck; ways: for kerbs and lines, which may run along a highway)
     deck.geometry.setAttribute('position', new THREE.BufferAttribute(tops.P, 3)); deck.geometry.setAttribute('normal', new THREE.BufferAttribute(tops.N, 3)); deck.geometry.setIndex(new THREE.BufferAttribute(tops.I, 1)); deck.geometry.computeBoundingSphere(); scene.add(deck); world.noCast.push(deck); layers.bridges = [deck];
     const curbs = curbLayer(ways(1.5)); scene.add(curbs.mesh); world.noCast.push(curbs.mesh); layers.curbs = [curbs.mesh]; world.kerbAt = curbs.top; // (kit.js: the scooter's wheels climb them)
-    const lanes = laneMarkings(ways(), PACK.props.A.cross, TRACKS.map(pts), heightAt); scene.add(lanes); world.noCast.push(...lanes.children); layers.lanes = lanes.children; stage('lanes');
+    const lanes = laneMarkings(ways(), PACK.props.A, TRACKS.map(pts), heightAt); scene.add(lanes); world.noCast.push(...lanes.children); layers.lanes = lanes.children; stage('lanes');
 
     // grass everywhere the survey found open ground
     // Opaque brush dabs in the ground's own paint, grouped in clumps (foliage-presets.js, tuned in labs/grasslab.html): a dense near
@@ -80,15 +80,15 @@ await createApp({
     const turf = turfField(gp, land.field), blades = grassLayer(FOLIAGE.grass, turf, 'near'), far = grassLayer(FOLIAGE.grass, turf, 'far'); scene.add(blades, far); world.noCast.push(blades, far); layers.grass = [blades, far];
     const GRASS_AHEAD = [FOLIAGE.grass.near.radius * 0.45, FOLIAGE.grass.far.radius * 0.62]; stage('grass'); // the rings sit ahead of the view: few dabs behind the camera
 
-    const props = streetProps(scene, { pack: PACK.props, ground: street, addSeg, layers, lights }); stage('props');
+    const props = streetProps(scene, { pack: PACK.props, ground: street, addSeg, layers, lights: lab ? [] : lights }); stage('props');
     // Every material exists by now: hand the shaders to the driver, which compiles them on its own threads while the rest of the
     // world is built here (kit.js waits for them before the first frame). Into a render target, as the scene is drawn (kit.js).
     { const rt = new THREE.WebGLRenderTarget(1, 1); renderer.setRenderTarget(rt); renderer.compile(scene, camera); renderer.setRenderTarget(null); rt.dispose(); stage('compileStart'); }
     sendAhead(renderer, scene); stage('sendWorld');
 
     // the buildings themselves
-    const { chunks, styles } = await city.meshes; stage('cityWait');
-    if (styles) setStyles(styles); const walls = addCity(scene, chunks, lab ? null : START); layers.buildings = walls; world.noCast.push(...uncast(walls)); const murals = muralsOn({ scene, renderer, noCast: world.noCast }); murals.set('', painted); stage('cityMeshes');
+    const { chunks, styles, murals: painted } = await city.meshes; stage('cityWait');
+    if (styles) setStyles(styles); const walls = addCity(scene, chunks, lab ? null : START); layers.buildings = walls; world.noCast.push(...uncast(walls)); const murals = muralsOn({ scene, renderer, noCast: world.noCast, painter }); murals.set('', painted()); stage('cityMeshes');
 
     // collision: every drawn building triangle. Walls stop you by their real height, roofs, ledges and stairs hold you up, rays
     // (camera, web) find real geometry. Feet and wheels pass their current height (y): they stand on whatever is within a step of it.
@@ -135,7 +135,7 @@ await createApp({
     world.relight = () => { for (let i = 0; i < trees.atlas.rows; i++) setTimeout(() => trees.atlas.rebake(i), i * 20); }; // time of day: impostors re-baked a row at a time when the sun moves
     const yale = window.yale = { water, solid: SOLID, segs, collide, layers, paintTimes, painted: () => gp.painted(yale.pos), data, B, heightAt, walk, originGround: GI.origin_ground, trees, props, curbs, murals, city: { mat: cityMat, tunnels: passages }, proj, pos: null,
       go(x, z) { this.pos.set(x, heightAt(x, z), z); } };
-    if (lab) yale.labDone = lab.install(yale, { scene, world, city, walls, gp, paved: courts, relight: props.relight });
+    if (lab) yale.labDone = lab.install(yale, { scene, world, city, walls, gp, beds, relight: props.relight });
     return world;
   },
 });

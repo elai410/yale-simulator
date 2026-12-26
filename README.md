@@ -58,8 +58,8 @@ redrawn only when they change; the city is put together in background threads; a
 ## Working on a building
 
 Every building already stands with its true outline, height and roof. A landmark file adds what the scan cannot see: portals, towers, tracery, statues.
-Narrow pieces that belong to no mapped outline (`m` and a number in the pack) wear the look of the building they run along; give one its own look, or take it out,
-by naming it in a landmark's `styles` or `gone`. A look may carry a `back`: what is different on the walls that face no street, such as plain brick without windows.
+Narrow pieces that belong to no mapped outline (`m` and a number in the pack) wear the look of the building they run along; give one its own look by naming it in a landmark's
+`styles`, or take it out by naming it in its `replaces`, and in `gone` as well if it never was a building. A look may carry a `back`: what is different on the walls that face no street, such as plain brick without windows.
 
 ```bash
 python tools/plan.py w139753873
@@ -70,12 +70,12 @@ node tools/place.mjs
 
 `plan.py` prints a building's outline and roofs in its own axes, ready to model on. `shoot.mjs` photographs a landmark in the running game a second after its
 file changed. `place.mjs` then puts every tree, lamp, bench and crosswalk where there is room for it: out of the new walls and roofs, clear of
-doors and gateways, beside a walk rather than in the middle of it (ten seconds; it rewrites two packs). `src/landmarks/harkness.js` is a good one to start
+doors and gateways, beside a walk rather than in the middle of it (half a minute; it rewrites two packs). `src/landmarks/harkness.js` is a good one to start
 from.
 
 ### Which building, and what it really looks like
 
-`tools/places.json` is the register of places that get this care, in batches: what the game shows today, what the real place has, open questions, the
+`tools/places.json` is the register of places that get this care, in batches: what the game shows today (or showed `before`), what the real place has, open questions, the
 spots to look from, where each fact was seen and when, and whose signs hang there.
 
 ```bash

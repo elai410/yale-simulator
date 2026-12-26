@@ -1,7 +1,7 @@
 # The core from the air in summer, with near infrared: leaves are bright in it, poles, wires and pavements are not.
 #   python tools/fetch_green.py   -> data/raw/summer.npy  [row, column, (red, green, blue, infrared)], 0.6 m a cell from the core's north-west corner
 # USDA's National Agriculture Imagery Program of 5 July 2023, free to use, from the USGS National Map. About 100 MB.
-import io, math, urllib.parse, urllib.request
+import io, math, time, urllib.parse, urllib.request
 from multiprocessing.pool import ThreadPool
 import numpy as np
 from PIL import Image
@@ -16,7 +16,11 @@ def merc(x, z): lon, lat = LON0 + x / KX, LAT0 - z / KZ; return 6378137 * math.r
 def tile(at):
     i, j = at; x, z = CORE['x0'] + i * T * D, CORE['z0'] + j * T * D; (a, b), (c, d) = merc(x, z + T * D), merc(x + T * D, z)
     q = dict(bbox=f'{a:.3f},{b:.3f},{c:.3f},{d:.3f}', bboxSR=3857, imageSR=3857, size=f'{T},{round(T * (d - b) / (c - a))}', format='tiff', pixelType='U8', bandIds='0,1,2,3', mosaicRule='{"mosaicMethod":"esriMosaicNorthwest","where":"Year=2023"}', interpolation='RSP_BilinearInterpolation', f='image')  # (sides in proportion, or the server stretches it)
-    A = np.asarray(Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(URL + urllib.parse.urlencode(q), headers={'User-Agent': 'campus-map-build/1.0'}), timeout=120).read())))
+    for k in range(6):
+        try: A = np.asarray(Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(URL + urllib.parse.urlencode(q), headers={'User-Agent': 'campus-map-build/1.0'}), timeout=120).read()))); break
+        except OSError as x:  # (busy, or an answer that is no picture)
+            if k == 5: raise
+            print(f'{i}, {j}: {x}, once more', flush=True); time.sleep(3 * 2 ** k)
     return at, A[np.clip(np.round((np.arange(T) + .5) * A.shape[0] / T - .5).astype(int), 0, A.shape[0] - 1)]
 
 

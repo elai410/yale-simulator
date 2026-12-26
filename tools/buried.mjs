@@ -10,7 +10,8 @@ import { LANDMARKS } from '../src/landmarks/index.js';
 import { decodeGrid, readTpk } from '../src/loader.js';
 import { pack } from './packio.mjs';
 
-const D = 0.1, DEEP = 0.6, before = process.argv[2]; // looked at every 10 cm; what lies deeper than 60 cm is meant to
+const D = 0.1, before = process.argv[2]; // looked at every 10 cm. Without packs from before to compare with, what lies deeper than 60 cm counts as meant to
+if (before && !existsSync(`${before}/dtm.tpk.gz`)) { console.error(`no packs in ${before}`); process.exit(2); }
 const old = f => { if (!existsSync(`${before}/${f}`)) return pack(f); const b = gunzipSync(readFileSync(`${before}/${f}`)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 const land = get => heights({ inner: decodeGrid(get('dtm.tpk.gz')), outer: decodeGrid(get('dtm_outer.tpk.gz')) }).heightAt, now = land(pack), then = before && land(old);
 const data = JSON.parse(new TextDecoder().decode(pack('world.json.gz'))), { rings } = outlines(decodeCity(readTpk(pack('city.tpk.gz'))));
@@ -31,8 +32,8 @@ function floors(m, heightAt) { // place -> the highest of a landmark's level fac
 
 let bad = 0; const warn = console.warn; console.warn = () => {};
 for (const m of LANDMARKS) {
-  const over = (S, f) => new Map([...S].map(([key, y]) => { const [i, j] = where(key); return [key, y - f(i * D, j * D)]; })), under = h => h < 0.005 && h > -DEEP, A = over(floors(m, now), now), B = before ? over(floors(m, then), then) : null, spots = new Map(); let n = 0;
-  for (const [key, h] of A) { if (!under(h) || (B && (!B.has(key) || under(B.get(key))))) continue; n++; const at = where(key).map(v => Math.round(v * D / 2) * 2).join(', '), s = spots.get(at) ?? [0, 0]; spots.set(at, [s[0] + 1, Math.min(s[1], h)]); }
+  const over = (S, f) => new Map([...S].map(([key, y]) => { const [i, j] = where(key); return [key, y - f(i * D, j * D)]; })), A = over(floors(m, now), now), B = before ? over(floors(m, then), then) : null, spots = new Map(); let n = 0;
+  for (const [key, h] of A) { if (B ? !(h < 0.005 && B.get(key) >= 0.005) : !(h < 0.005 && h > -0.6)) continue; n++; const at = where(key).map(v => Math.round(v * D / 2) * 2).join(', '), s = spots.get(at) ?? [0, 0]; spots.set(at, [s[0] + 1, Math.min(s[1], h)]); }
   if (n * D * D > 0.5) { bad++; console.log(`${m.name}: ${(n * D * D).toFixed(1)} m2 under the land, at ` + [...spots].sort((a, b) => b[1][0] - a[1][0]).slice(0, 5).map(([at, [c, h]]) => `(${at}) ${(c * D * D).toFixed(1)} m2, ${Math.round(-h * 100)} cm deep`).join('; ')); }
 }
 console.warn = warn; console.log(bad ? `${bad} landmarks to look at` : 'no landmark lies under the land'); process.exitCode = bad && before ? 1 : 0;
