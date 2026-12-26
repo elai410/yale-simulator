@@ -260,10 +260,10 @@
     "a green barrel awning over the whole front and round the north corner, on a cream band that lists the kinds of music",
     "a cream arched panel over the dark green doors, with the name and a toad playing the guitar",
     "white ribbed pilasters, red painted brick under the windows",
+    "at the left end a small window with a cash machine between two steel roller shutters, then a set-back entry with black doors and a steel hatch in the brick pavement",
     "towards Mory's: two windows, a red door, an iron fire escape; a round black kiosk with a gold ball"
    ],
    "ask": [
-    {"q": "What do the shop window and the two dark entries at the left end look like up close?", "view": "front"},
     {"q": "How far does the awning go round the side, and is the fire escape still there under the ivy?", "view": "side towards Mory's"}
    ],
    "signs": [

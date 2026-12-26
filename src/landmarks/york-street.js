@@ -5,7 +5,7 @@ import { ngon, rect } from '../landmark-kit.js';
 import { hood, ledge, mould, pane, plate, slab, stuff, text } from './arts-parts.js';
 import { bar } from './bicentennial-parts.js';
 import { rake } from './gothic-parts.js';
-import { block } from './hillhouse-parts.js';
+import { block, land } from './hillhouse-parts.js';
 import { PLAIN } from './signs.js';
 
 export const name = 'York Street';
@@ -34,7 +34,7 @@ export function build(k) {
   const hanging = (f, x, z0, z1, y0, y1, s, arm = 0.18) => { const n = f.near, m = (z0 + z1) / 2; n.box(x, m, 0.09, z1 - z0, y0, y1, s, { plain: true }); n.box(x, z1 / 2, 0.06, z1, y1 + arm - 0.06, y1 + arm, iron, { plain: true }); for (const z of [z0 + 0.12, z1 - 0.12]) n.box(x, z, 0.03, 0.03, y1, y1 + arm - 0.06, iron, { plain: true, top: false }); };
 
   // ---- Toad's Place, 300 York Street. f: x from the front's left (south) corner, z out over the pavement, y from the ground
-  { k.home(-181, -110); const L = 23.47, f = k.at(-187.1, -99.62, 60.05, 2.4), n = f.near, green = paint('#1f7d52'), seam = paint('#1a6b46'), ink = paint('#24523f'), red = paint('#a92f2c', { mat: 'brick' }), door = paint('#5e2a28'), deep = paint('#264a3c'), tan = paint('#d8c391'), tan2 = paint('#c2a56c');
+  { k.home(-181, -110); const L = 23.47, f = k.at(-187.1, -99.62, 60.05, 2.4), n = f.near, green = paint('#1f7d52'), seam = paint('#1a6b46'), ink = paint('#24523f'), red = paint('#a92f2c', { mat: 'brick' }), deep = paint('#264a3c'), tan = paint('#d8c391'), tan2 = paint('#c2a56c');
     const up = glazed('#eeebe2', '#4d5a66'), low = glazed('#e9e2d2', '#5c4a42'), sill = paint('#c9bda8');
     // upstairs: groups of white windows with a light over each [from, to, how many]
     for (const [a, b, c] of [[0.4, 3.4, 3], [4.3, 5.1, 1], [6, 9.1, 3], [10.1, 13.2, 3], [14.3, 19.1, 4], [20, 23, 3]]) { slab(f, a, b, 5.25, 7.5, 0, 0.07, white); pane(f, (a + b) / 2, 5.35, 0.07, b - a - 0.14, 1.45, up, { cols: c, proud: 0.015 }); pane(f, (a + b) / 2, 6.9, 0.07, b - a - 0.14, 0.5, up, { cols: c, proud: 0.015 }); slab(n, a - 0.1, b + 0.1, 5.1, 5.25, 0, 0.15, sill); }
@@ -43,9 +43,12 @@ export function build(k) {
     const pier = (g, x, w = 0.36, y = 2.5) => { slab(g, x - w / 2, x + w / 2, -1.5, y, 0, 0.16, white); for (const u of [-1, 0, 1]) quad(g.near, x + u * w * 0.28 - 0.02, x + u * w * 0.28 + 0.02, 0.35, y - 0.2, 0.165, sill, F.TRIM); slab(g, x - w / 2 - 0.05, x + w / 2 + 0.05, -1.5, 0.28, 0, 0.21, white); };
     const shop = (g, a, b, c) => { slab(g, a, b, -1.5, 1.05, 0, 0.06, red); slab(g, a, b, 1.05, 1.13, 0, 0.13, white); pane(g, (a + b) / 2, 1.13, 0, b - a, 1.37, low, { cols: c, proud: 0.03 }); };
     const entry = (a, b, s, doors) => { quad(f, a, b, -1.5, 2.5, 0.02, dark); const m = (a + b) / 2, w = 0.86; for (let i = 0; i < doors; i++) { const x = m + (i - (doors - 1) / 2) * w; quad(f, x - w / 2 + 0.02, x + w / 2 - 0.02, 0.06, 2.2, 0.035, s, F.TRIM); n.box(x + (i ? -0.32 : 0.32), 0.07, 0.04, 0.06, 0.95, 1.25, gold, { plain: true }); } };
-    quad(f, 0.3, 4.75, -1.5, 2.5, 0.03, red); slab(f, 1.2, 2.9, 1, 2.35, 0, 0.09, white); pane(f, 2.05, 1.08, 0.09, 1.54, 1.19, glazed('#eeebe2', '#5d6a70'), { cols: 2, proud: 0.015 });
-    entry(5.1, 7.5, door, 2); shop(f, 7.85, 9.15, 1); shop(f, 9.5, 13.55, 3); entry(14.2, 16, deep, 2); shop(f, 16.4, 19.9, 3); shop(f, 20.25, 21.3, 1); entry(21.3, 23.1, paint('#2d3345'), 2);
-    for (const [x, w] of [[0.18, 0.36], [4.92, 0.36], [7.68, 0.34], [9.32, 0.34], [13.87, 0.62], [16.2, 0.4], [20.07, 0.34], [L - 0.17, 0.42]]) pier(f, x, w);
+    // the left end: a small window with a cash machine between two roller shutters, then an entry with black doors and a steel hatch in the pavement before it
+    const steel = paint('#9aa3a8', { mat: 'clapboard' }), hatch = paint('#9aa0a2'), jet = paint('#232326'); quad(f, 0.3, 5.5, -1.5, 2.5, 0.03, red); for (const [a, b] of [[0.42, 1.4], [4, 5.2]]) { slab(f, a, b, -1.5, 2.25, 0.03, 0.05, steel); slab(f, a - 0.04, b + 0.04, 2.25, 2.5, 0.03, 0.16, hatch); }
+    slab(f, 1.7, 3.5, 0.85, 2.4, 0, 0.09, sill); pane(f, 2.6, 0.93, 0.09, 1.66, 1.4, low, { cols: 2, proud: 0.015 }); quad(n, 2.95, 3.38, 1.72, 1.98, 0.12, deep, F.TRIM); words(n, 'ATM', 3.165, 1.78, 0.125, 0.14, paint('#7fe08a')); slab(n, 3.5, 3.95, -1.5, 0.45, 0, 0.14, white); slab(n, 1.44, 1.66, -1.5, 0.45, 0, 0.14, white);
+    quad(f, 5.7, 7.9, -1.5, 2.5, 0.02, dark); quad(f, 5.7, 6.2, -1.5, 2.5, 0.03, red); entry(6.2, 7.9, jet, 2); { const y = (x, z) => land(f, x, z), P = (u, h) => [[5.9 + u, 1.5 + u], [8 - u, 1.5 + u], [8 - u, 2.8 - u], [5.9 + u, 2.8 - u]].map(([x, z]) => [x, y(x, z) + h, z]); n.face(P(0, 0.03), sill, { ...T, out: [0, 1, 0] }); n.face(P(0.12, 0.045), hatch, { ...T, out: [0, 1, 0] }); }
+    shop(f, 8, 9.35, 1); shop(f, 9.85, 13.55, 3); entry(14.2, 16, deep, 2); shop(f, 16.4, 19.9, 3); shop(f, 20.25, 21.3, 1); entry(21.3, 23.1, paint('#2d3345'), 2);
+    for (const [x, w] of [[0.18, 0.36], [5.5, 0.34], [7.95, 0.16], [9.6, 0.44], [13.87, 0.62], [16.2, 0.4], [20.07, 0.34], [L - 0.17, 0.42]]) pier(f, x, w);
     // the awning: a quarter barrel over a cream band, round the north corner
     const O = 1.4, B = 2.5, S = 3.2, H = 5, R = 4.6, C = 15.1, W = 2.7, N = 7, arc = Array.from({ length: N + 1 }, (_, i) => { const a = i / N * Math.PI / 2; return [O * Math.cos(a), S + (H - S) * Math.sin(a)]; });
     for (const line of [[[0, 0], [C - W / 2, 0]], [[C + W / 2, 0], [L, 0], [L, -R]]]) { mould(f, line, [[O, B], [O, S]], cream); mould(f, line, arc, green); }
@@ -64,7 +67,7 @@ export function build(k) {
     const g = f.at(L, 0, 90), m = g.near; words(m, 'FUNK HIP HOP METAL', R / 2 - O / 2, B + 0.17, O + 0.012, 0.36, ink, { wide: R + O - 0.5 }); ribs(m, [1.15, 2.3, 3.45]);
     pier(g, 0.21, 0.42); shop(g, 0.42, 1.75, 1); pier(g, 1.92, 0.34); quad(g, 2.1, R, -1.5, 2.5, 0.02, red); quad(g, 2.5, 3.5, 0.02, 2.15, 0.04, paint('#8c2b28'), F.TRIM); m.box(3.35, 0.08, 0.04, 0.08, 0.95, 1.2, gold, { plain: true });
     for (const x of [1.9, 4]) { slab(g, x - 0.52, x + 0.52, 5.3, 7.25, 0, 0.06, white); pane(g, x, 5.38, 0.06, 0.88, 1.79, up, { rows: 2, proud: 0.015 }); slab(m, x - 0.62, x + 0.62, 5.16, 5.3, 0, 0.13, sill); }
-    { const a = 5.3, b = 7, y = 4.4, q = (p, r, w = 0.05) => bar(m, p, r, w, iron); quad(g, 5.5, 6.45, y, y + 2.05, 0.03, door); ledge(m, 5.1, 6.9, 7, 7.1, 0, 0.9, iron); ledge(m, a, b, y - 0.08, y, 0, 1.1, iron); // the iron fire escape: a platform and one flight down
+    { const a = 5.3, b = 7, y = 4.4, q = (p, r, w = 0.05) => bar(m, p, r, w, iron); quad(g, 5.5, 6.45, y, y + 2.05, 0.03, paint('#5e2a28')); ledge(m, 5.1, 6.9, 7, 7.1, 0, 0.9, iron); ledge(m, a, b, y - 0.08, y, 0, 1.1, iron); // the iron fire escape: a platform and one flight down
       for (const h of [0.5, 1]) { q([a, y + h, 1.1], [b, y + h, 1.1]); q([a, y + h, 0], [a, y + h, 1.1]); } for (const x of [a, (a + b) / 2, b]) q([x, y, 1.1], [x, y + 1, 1.1]); const E = b + 3.6; for (const z of [0.3, 1.1]) { q([b, y - 0.05, z], [E, 0.1, z], 0.09); q([b, y + 0.95, z], [E, 1.05, z]); q([E, 0, z], [E, 1.05, z]); } for (let i = 1; i < 14; i++) ledge(m, b + i * 3.6 / 14 - 0.12, b + i * 3.6 / 14 + 0.12, y - i * 0.314, y - i * 0.314 + 0.03, 0.3, 0.8, iron); }
     // the round black kiosk for posters, under its gold ball, where the passage meets the pavement
     { const x = 27.2, z = -0.9, y = 0; f.lathe(x, z, [[0.68, y - 0.6], [0.68, y + 0.2], [0.55, y + 0.26], [0.55, y + 2.05], [0.64, y + 2.1]], iron, { n: 12 }); f.lathe(x, z, [[0.95, y + 2.12], [0.95, y + 2.2], [0.5, y + 2.42], [0.18, y + 2.8], [0.1, y + 3.1]], iron, { n: 12, ...T }); f.lathe(x, z, [[0, y + 2.1], [0.95, y + 2.12]], iron, { n: 12, ...T }); n.ball(x, z, y + 3.28, 0.21, gold); } }
