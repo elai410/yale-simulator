@@ -177,6 +177,39 @@ export function build(k) {
     for (let i = -2; i <= 2; i++) { g.open(i * 4.2, 2.6, 0, 2.2, 3.9, tall, { m: 0.2, proud: 0.1 }); for (const y of [3.85, 5.15]) g.near.box(i * 4.2, 0.09, 2.2, 0.1, y, y + 0.13, lime, plain); } for (let i = -2; i < 4; i++) prop(g, Math.max(-10.45, Math.min(10.45, (i - 0.5) * 4.2)), 0.7, 0.45, 5.9, 0.55);
   }
 
+  // ---- Berkeley's two courts, off photographs of 2008 to 2026. Their walks are grey flagstones, their planting beds bark
+  { const G = (x, z) => k.ground(...[L.pt([x, 0, z])].flatMap(p => [p[0], p[2]])), flat1 = c => of({ wall: c, trim: c, roof: c, mat: 'plain', roofMat: 'plain' }), FLAG = '#98a2ab', BARK = '#7d6a58', n = L.near;
+    const iron = flat1('#3b3a38'), teak = flat1('#a08d74'), yew = flat1('#4f7345'), leaf = flat1('#6f9a58'), rose = flat1('#c23a34'), ivory = flat1('#efe8d4'), clay = of({ wall: '#96705c', trim: LIME });
+    const light = of({ wall: LIME, mat: 'plain' }, { type: 'arched', w: 1, h: 2, sp: 9, sill: 1 }), entry = of({ wall: LIME, doorCol: '#5a3a2c', mat: 'plain' }, { type: 'door' });
+    const clip = (f, x, z, w, d, y0, y1) => { const r = rect(x, z, w, d); f.loft(r, y0, offset(r, -0.06), y1 - 0.18, yew, { flags: PLAIN }); f.loft(offset(r, -0.06), y1 - 0.18, offset(r, -0.24), y1, yew, { flags: PLAIN, top: true }); }; // a clipped hedge
+    const bench = (x, z, deg) => { const f = n.at(x, z, deg, G(x, z)); f.box(0, 0, 1.8, 0.46, 0.4, 0.46, teak, plain); for (const y of [0.55, 0.69, 0.83]) f.box(0, -0.24, 1.7, 0.04, y, y + 0.1, teak, plain); for (const t of SIDES) { f.box(t * 0.86, -0.24, 0.07, 0.07, 0, 0.98, teak, plain); f.box(t * 0.86, 0.2, 0.07, 0.07, 0, 0.64, teak, open); f.box(t * 0.86, 0, 0.08, 0.5, 0.64, 0.69, teak, plain); } };
+    const post = (x, z) => { const y = G(x, z), r = rect(x, z, 0.26, 0.26); n.prism(r, y - 0.4, y + 0.72, lime, open); n.spire(r, y + 0.72, y + 0.9, lime, { flags: PLAIN }); };
+    const stair = (f, y0) => { const m = f.near; f.box(0, 0.1, 2.5, 0.36, -1.5, 11.6, rubble, { ...open, sides: i => i === 2 ? false : null }); topping(m, 0, 0.1, 2.6, 0.46, 11.6, 11.78); // a stair behind tall lights, its arched door at the foot
+      f.open(0, y0, 0.28, 1.15, 2.25, entry, { rise: 0.45, m: 0.22, proud: 0.1 }); m.box(0, 0.33, 1.9, 0.14, y0 + 2.75, y0 + 2.92, cope, plain); f.box(0, 0.3, 1.5, 0.08, y0 + 3.15, 11.1, lime, plain);
+      for (const x of [-0.36, 0.36]) for (const y of [y0 + 3.4, y0 + 5.15, y0 + 7.1]) f.open(x, y, 0.34, 0.5, 1.45, light, { rise: 0.25, m: 0.05, proud: 0.03 }); };
+    const blank = (f, y0) => { f.box(0, 0.02, 2.7, 0.2, -1.5, y0 + 3, rubble, { ...open, sides: i => i === 2 ? false : null }); topping(f.near, 0, 0.02, 2.7, 0.24, y0 + 2.95, y0 + 3.05); lights(f.near, 0, y0 + 0.95, 2, 1.6); }; // a window where the measured wall puts a door that is not there
+
+    // the south court: a broad bed along the wall to the lawn, full of tulips in the college's red and white, and benches with their backs to it
+    const edge = [[52.8, -30], [55, -30.5], [58, -29.8], [61, -28.5], [64, -27.2], [66.5, -26.2], [68.6, -25.2]], at = z => { const i = Math.max(1, edge.findIndex(e => e[0] >= z)), [a, p] = edge[i - 1], [b, q] = edge[i]; return p + (q - p) * (z - a) / (b - a); };
+    for (const r of [[-57.3, 60, 6.2, 30], [-41.2, 73, 38.4, 3.9], [-42, 45.3, 37, 3.6], [-27.05, 60.8, 10.3, 28]]) L.pave(rect(...r), FLAG);
+    L.pave([...edge.map(([z, x]) => [x, z]), [-22, 68.6], [-22, 52.8]], BARK);
+    L.near.sheet(Array.from({ length: 16 }, (_, i) => { const z = 53.3 + i, w = at(Math.min(z, 68.5)); return Array.from({ length: 9 }, (_, j) => { const rim = !i || i === 15 || !j || j === 8, x = -22.35 + (w + 0.95 + 22.35) * j / 8; return [x, G(x, z) + (rim ? -0.12 : 0.2 + 0.05 * Math.sin(x * 2.3 + z * 3.1)), z]; }); }), leaf, { flags: PLAIN | k.F.ROUND });
+    for (let i = 0; i < 260; i++) { const z = 54 + (i * 0.61803 % 1) * 13.6, w = at(z) + 1.2, x = -22.7 + (w + 22.7) * (i * 0.75488 % 1), y = G(x, z) + 0.24; n.lathe(x, z, [[0.12, y - 0.12], [0.015, y + 0.2]], leaf, { n: 4 }); n.lathe(x, z, [[0.035, y + 0.17], [0.058, y + 0.24], [0.04, y + 0.32]], i % 5 < 3 ? rose : ivory, { n: 5, soft: true }); }
+    for (const [z, a] of [[59.4, 293], [63, 293], [66.4, 293]]) bench(at(z) + 0.45, z, a);
+    { const y = G(-26, 52.7), run = (x0, x1) => { L.box((x0 + x1) / 2, 52.7, x1 - x0, 0.3, y - 0.4, y + 0.16, lime, plain); for (const [a, b] of [[0.24, 0.28], [1.08, 1.14]]) n.box((x0 + x1) / 2, 52.7, x1 - x0, 0.05, y + a, y + b, iron, plain); const c = Math.round((x1 - x0) / 0.2); for (let i = 0; i <= c; i++) { const p = i % 8 ? 0.024 : 0.055; n.box(x0 + i * (x1 - x0) / c, 52.7, p, p, y + 0.16, y + 1.1, iron, open); } }; run(-27.6, -22.4); } // the railing on its stone curb inside the gate
+    { const g = L.at(-60.35, 56.7, 90); for (let i = -2; i <= 2; i++) { const x = i * 4.2, m = g.near; g.box(x, 0.06, 2.75, 0.14, 2.35, 6.85, lime, plain); for (let j = 0; j < 4; j++) for (const [y, h, rise] of [[2.55, 1.95, 0], [4.7, 1.85, 0.3]]) m.open(x + (j - 1.5) * 0.61, y, 0.13, 0.47, h, light, { rise, m: 0.03, proud: 0.03 }); }
+      for (let i = -2; i < 2; i++) for (const t of SIDES) g.box((i + 0.5) * 4.2 + t * 0.54, 0.03, 0.36, 0.08, 1.4, 6.4, clay, plain); } // the hall's windows, four lights under cusped heads, and brick beside its buttresses
+    stair(L.at(-45, 74.98, 180), 1.65); blank(L.at(-41.55, 75, 180), 1.65);
+
+    // the north court: hedges under the walls, stone posts along the lawn, the stair in the corner and the tyre that hangs from the big oak
+    for (const r of [[27.7, 62, 4.6, 25], [44.3, 60, 4, 29], [36, 72.8, 21, 3.4], [33.6, 50, 25, 4.2], [43.3, 45.5, 5.8, 8]]) L.pave(rect(...r), FLAG);
+    clip(L, 22.95, 63.2, 1.3, 19.4, 0.4, 2.65); clip(L, 35.4, 73.75, 15.6, 0.9, 1, 3.1);
+    for (let i = 0; i < 6; i++) { post(30.6 + i * 2.05, 70.9); post(31.6 + i * 2.05, 52.4); } n.box(35.7, 70.9, 10.3, 0.05, G(35, 70.9) + 0.5, G(35, 70.9) + 0.55, iron, plain); n.box(36.7, 52.4, 10.3, 0.05, G(36, 52.4) + 0.5, G(36, 52.4) + 0.55, iron, plain);
+    stair(L.at(46.93, 71.9, 270), 1.5); blank(L.at(37.5, 74.27, 180), 1.55);
+    { const x = 36.4, z = 64.6, y = G(x, z), t = n.at(x, z, 35, y + 0.95), R = 0.36, r = 0.13; L.pave(ngon(x, z, 1.5, 12), BARK); n.box(x, z, 0.03, 0.03, y + 1.42, y + 12.5, iron, open);
+      t.sheet(Array.from({ length: 17 }, (_, i) => Array.from({ length: 9 }, (_, j) => { const a = i / 16 * 2 * Math.PI, b = j / 8 * 2 * Math.PI, q = R + r * Math.cos(b); return [Math.cos(a) * q, Math.sin(a) * q, r * Math.sin(b)]; })), iron, { flags: PLAIN | k.F.ROUND, out: [0, 0, 0] }); }
+  }
+
   // ---- William L. Harkness Hall: the battlemented corner tower, a tall bay of five lights to Sterling, a crested oriel to the lawn
   k.home(49, -16); const T = rect(22.75, 118.75, 10.1, 13.3); L.prism(T, -1.5, 16.4, grey, { plain: true, roof: lead }); L.band(T, 15.95, 0.45, 0.3, lime); L.parapet(offset(T, 0.3), 16.4, 1, grey, { th: 0.45, crenel: 1.5, merlon: 0.7 }); L.spire(offset(T, -1), 16.5, 20.8, lead);
   const side = (x, z, deg, w) => { const f = L.at(x, z, deg), n = Math.round(w / 0.95); for (let i = 0; i < n; i++) f.near.box((i + 0.5) * w / n - w / 2, 0.13, 0.32, 0.26, 15.5, 16, lime, open); f.near.box(0, 0.03, w, 0.12, 3.1, 3.3, cope, { plain: true, roof: cope }); return f; }; // corbels under the parapet, a string course
