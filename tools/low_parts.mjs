@@ -16,7 +16,7 @@ import { pack, RAW } from './packio.mjs';
 const LOW = new URL('low/', RAW), raw = readFileSync(new URL('ground.f32', LOW)), F = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
 const data = JSON.parse(new TextDecoder().decode(pack('world.json.gz'))), land = heights({ inner: { meta: { x0: -1500, z0: -1800, d: 4, nx: 751, nz: 751, origin_ground: 0 }, F }, outer: decodeGrid(pack('dtm_outer.tpk.gz')) });
 const city = cityBuilder({ data, heightAt: land.heightAt, marks: LANDMARKS }), model = decodeCity(readTpk(pack('city.tpk.gz'))), lines = outlines(model), style = city.dress();
-const marks = city.landmarks(LANDMARKS, lines.rings), walls = city.walls(model, lines, style, modelRange(model, 0, 1), null); for (const e of marks.errors) console.log(e);
+const marks = city.landmarks(LANDMARKS, lines.rings), walls = city.walls(model, lines, style, modelRange(model, 0, 1), null); if (marks.errors.length) { console.error(marks.errors.join('\n')); process.exit(1); }
 
 const X0 = -1500, Z0 = -1800, N = 3000, top = new Float32Array(N * N).fill(NaN), cover = new Float32Array(N * N).fill(NaN), mark = new Uint8Array(N * N), foot = new Float32Array(N * N).fill(NaN), inside = new Uint8Array(N * N);
 function cells(ax, az, bx, bz, cx, cz, f) { // every cell whose middle lies in the triangle, and those its edges run through

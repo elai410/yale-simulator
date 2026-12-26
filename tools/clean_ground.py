@@ -4,7 +4,7 @@
 # metre at once (least squares), and held even along walks and streets. Lawns follow loosely.
 # What is uneven on purpose stays: steps and mapped walls, banks, bridges, and every wall found in the half-metre scan (retaining walls, moats,
 # sunken courts). Nothing is pulled level across a wall, and a corner of the grid beside one takes the height of its own side. Next to a
-# landmark the ground moves by 25 cm at most, and it never comes through a step that is drawn, or lets the foot of a wall show.
+# landmark the ground moves by 25 cm at most (but for the sake of a walk), and it never comes through a step that is drawn, or lets the foot of a wall show.
 # A square of the grid that straddles a wall slopes from its top to its foot. Where a walk runs along that wall the slope would take the walk down
 # with it, so in the end the walks have their say: they stay level, and the slope moves over to the lawn, the bed or the moat (true_walks).
 # Order: pack_paving.py and the city's packs, this one (a minute or two), pack_terrain.py, node tools/place.mjs. Again after a landmark or the paving changed.
@@ -242,7 +242,8 @@ def main():
     way, poor = walk > .5, ins | odd | steep; level = street_level(F1, way, (road > .5) & ~poor); there = np.isfinite(level) & ~ins; aside = np.where(there, np.abs(F1 - level), 0); about = lambda C: ndi.uniform_filter(C.astype(float), 9)
     hangs = there & (aside > .45) & (about(there & (aside < .3)) > .3 * np.maximum(about(there), 1e-6)); count = np.where(way, 3., np.where(road > .5, 1.6, .15)) * np.where(by_house, .3, 1) * np.where(steep & ~st & ~hangs, .5, 1) * ~(ins | (odd & way & ~hangs))
     true = np.where(hangs, level, F1); count = count * (points(cover < true[:-1, :-1] + 1.5) < .5); below = np.where(cover > G0 - .02, np.maximum(0, cover - G0 - .02), np.inf)
-    H = true_walks(H, true, count, free, np.minimum(H0 + least(below), near(ndi.maximum_filter) + .1), lo); np.save(f'{RAW}/ground.npy', H + ZERO)
+    H = true_walks(H, true, count, free, np.minimum(H0 + least(below), near(ndi.maximum_filter) + .1), lo)
+    np.save(f'{RAW}/ground.npy', H + ZERO)
 
     # what came of it: how far a corner on a walk lies off the line between its neighbours
     crossed = lambda C, axis: (lambda q: q[:-1] | q[1:] if axis == 0 else q[:, :-1] | q[:, 1:])(np.pad(C, ((1, 1), (0, 0)) if axis == 0 else ((0, 0), (1, 1)))); on_walk = (walk[::D, ::D] > .4) & region & ~corners(~squares(~inside))

@@ -5,6 +5,7 @@
 //   node tools/place.mjs [--list]     run it after the landmarks, the paving, the trees or the furniture changed (half a minute)
 // Reads data/raw/trees.npy (pack_trees.py), poles.json (pack_poles.py), furniture.json (pack_furniture.py), crossings.json (pack_city.py) and the packs.
 // Writes data/pack/trees.tpk.gz and props.tpk.gz (planting.js, props.js, ground.js laneMarkings).
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { cityThread } from '../src/city-build.js';
 import { unpackRings } from '../src/city-rings.js';
@@ -28,7 +29,7 @@ const watched = LANDMARKS.map(m => ({ ...m, build(k) {
   try { return m.build(k); } finally { P.open = open; }
 } }));
 await new Promise((done, fail) => { // one thread, here
-  const port = { postMessage(m) { if (m.failed) fail(new Error(m.failed)); for (const e of m.extras?.errors ?? []) console.log(e); Object.assign(got, m); if (m.whole) done(); } };
+  const port = { postMessage(m) { if (m.failed || m.extras?.errors.length) fail(new Error(m.failed ?? m.extras.errors.join('\n'))); Object.assign(got, m); if (m.whole) done(); } };
   cityThread(port, watched); port.onmessage({ data: { start: { id: 0, of: 1, near: { x: 34, z: 10, r: 80 } } } });
   for (const [file, f] of [['world', 'world.json.gz'], ['inner', 'dtm.tpk.gz'], ['outer', 'dtm_outer.tpk.gz'], ['city', 'city.tpk.gz']]) port.onmessage({ data: { file, bytes: pack(f) } });
 });
@@ -42,14 +43,15 @@ const square = (S, list, box) => { // around(x, z): the entries whose box reache
 };
 const grown = (b, m) => [b[0] - m, b[1] - m, b[2] + m, b[3] + m];
 const outline = unpackRings(got.outlines), buildings = world.buildings.map((b, i) => ({ k: b.k, rings: outline[i] ?? [] })).filter(b => b.rings.length).map(b => ({ ...b, box: bbox(b.rings.flat()) }));
-const housesBy = square(20, buildings, b => grown(b.box, 14)), indoors = (x, z) => housesBy(x, z).some(b => x > b.box[0] && x < b.box[2] && z > b.box[1] && z < b.box[3] && b.rings.some(q => inRing(q, x, z))), byYale = (x, z) => housesBy(x, z).some(b => b.k === 0);
+const turn = r => Math.sign(r.reduce((a, [x, z], i) => { const [p, q] = r.at(i - 1); return a + p * z - x * q; }, 0)); // a court is a ring that turns the other way: inside both it and the house's own outline one is outdoors, where two parts of a house overlap one is not
+const housesBy = square(20, buildings, b => grown(b.box, 14)), indoors = (x, z) => housesBy(x, z).some(b => x > b.box[0] && x < b.box[2] && z > b.box[1] && z < b.box[3] && b.rings.reduce((n, r) => n + (inRing(r, x, z) ? turn(r) : 0), 0) !== 0), byYale = (x, z) => housesBy(x, z).some(b => b.k === 0);
 const areas = Object.fromEntries(['water', 'pitch', 'wood'].map(k => [k, world.areas[k].map(a => { const rings = a.r.map(pts); return { rings, box: bbox(rings[0]) }; })]));
 const within = (list, x, z) => list.some(a => x > a.box[0] && x < a.box[2] && z > a.box[1] && z < a.box[3] && a.rings.reduce((c, r) => c !== inRing(r, x, z), false));
 const ways = world.roads.map(r => ({ w: r[0], cls: r[1], p: pts(r.slice(2)) })), pieces = []; // cls 0 walk, 1 street or drive, 2 unpaved path, 3 pedestrian street, 4 steps
 for (const w of ways) for (let i = 1; i < w.p.length; i++) pieces.push({ w: w.w, cls: w.cls, a: w.p[i - 1], b: w.p[i] });
 const piecesBy = square(20, pieces, s => grown(bbox([s.a, s.b]), 12)), toPiece = ({ a, b }, x, z) => { const ex = b[0] - a[0], ez = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * ex + (z - a[1]) * ez) / (ex * ex + ez * ez || 1))); return Math.hypot(x - a[0] - ex * t, z - a[1] - ez * t); };
-const midWalk = (x, z) => { let m = 9; for (const s of piecesBy(x, z)) if (s.cls !== 1) m = Math.min(m, toPiece(s, x, z) - Math.min(s.w / 2, 1.2)); return m; }; // metres clear of the strip people walk on
-const inStreet = (x, z) => piecesBy(x, z).some(s => s.cls === 1 && toPiece(s, x, z) < s.w / 2 + 1.5);
+const inStreet = (x, z) => piecesBy(x, z).some(s => { if (s.cls !== 1) return false; const d = toPiece(s, x, z); if (d < s.w / 2 + 1.5) return true; if (s.w < 6 || d > 9) return false; // (as wide as the survey has it, but for drives and the lanes of car parks)
+  const { a, b } = s, ex = b[0] - a[0], ez = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * ex + (z - a[1]) * ez) / (ex * ex + ez * ez || 1))), n = Math.ceil(d * 2); for (let i = 0; i <= n; i++) if (surface(x + (a[0] + ex * t - x) * i / n, z + (a[1] + ez * t - z) * i / n) !== 2) return false; return true; });
 
 // ---- the survey of the pavements: a cell's polygons are cut into rows of 4 m, each with the edges that cross it; a spot lies in a polygon if an odd number of them are to the right of it
 const byCell = new Map(decodePaving(readTpk(pack('paving.tpk.gz'))).map(c => [c.i * 1000 + c.j, c])), ROW = 4, ROWS = 128 / ROW;
@@ -73,6 +75,10 @@ const blocks = (x, z, r) => {
   if (!hard(x, z)) return false; const run = WAY.map(([c, s]) => [1, -1].map(e => { let d = 0; while (d < 3.6 && hard(x + c * e * (d + 0.3), z + s * e * (d + 0.3))) d += 0.3; return d; }));
   return run.some(([a, b], i) => { const [p, q] = run[(i + 3) % 6]; return a + b < 3.6 && Math.max(p, q) >= 3 && Math.min(p, q) >= 1.2 && Math.max(a, b) - r < 1.25; });
 };
+// Does (x, z) lie in the middle of a walk: over a metre from either edge of a strip less than 6 m wide? Nobody wants to walk round a hydrant there. (Seen on the
+// survey's pavement: the line a map draws for a walk is often not its middle, and what keeps clear of the line stands in the middle then.)
+const walkAt = (x, z) => surface(x, z) !== 2 && hard(x, z), midst = (x, z) => walkAt(x, z) && WAY.some(([c, s]) => { const run = e => { let d = 0; while (d < 5 && walkAt(x + c * e * (d + 0.3), z + s * e * (d + 0.3))) d += 0.3; return d; }, a = run(1); if (a < 1) return false; const b = run(-1); return b > 1 && a + b < 6; });
+const atKerb = (x, z) => [...WAY, ...WAY.map(([c, s]) => [-c, -s])].some(([c, s]) => surface(x + c * 1.3, z + s * 1.3) === 2); // the strip along a street, where its furniture belongs
 const onRoad = (x, z, r) => surface(x, z) === 2 || (r > 0 && (surface(x + r, z) === 2 || surface(x - r, z) === 2 || surface(x, z + r) === 2 || surface(x, z - r) === 2));
 
 // ---- what must stay clear: in front of doors, and the mouths of the ways that lead through buildings
@@ -85,6 +91,31 @@ for (const { w, cls, p } of ways) { // the landmarks' own gateways: where a walk
     const x = ax + (bx - ax) * k / n, z = az + (bz - az) * k / n, g = G(x, z), now = over(x, z, g + 1.8, g + 25); if (was !== null && now !== was) { const [ux, uz] = [(bx - ax) / L, (bz - az) / L], s = now ? -1 : 1, [mx, mz] = now ? at : [x, z]; clear.push([mx, mz, ux * s, uz * s, Math.min(w, 5) / 2 + 0.7, 6]); } was = now; at = [x, z];
   } }
 }
+// crosswalks: only where there is asphalt under them. Two that meet out on the asphalt are one
+const CROSSINGS = { // by hand, from the aerial photograph: [x, z] near the middle of one that is not there; [from x, z, to x, z, a ladder?] one more
+  gone: [[402, -583], [388.4, -582.1], [404, -590.4], [379.1, -593.1], [-37, -598.5]],
+  more: [[381.6, -584.3, 397.8, -579.9, 0], [403.8, -589.8, 402.2, -580, 1], [379.5, -596.4, 377.9, -587, 1], // Hillhouse Avenue at Sachem Street
+    [141.5, -131.2, 166.5, -119.3, 0], [166.2, -138.5, 166.8, -121, 0], [143.2, -151.2, 136.7, -138.5, 0], [146.5, -151, 160.2, -144.3, 0], // College and Grove Street
+    [-358.5, 217.5, -345.5, 219.6, 0], [-360.2, 218.3, -366.2, 228.3, 0], [-345.4, 220.8, -352.2, 231.6, 0], [-366.2, 229.3, -353.8, 233.4, 0], // York and Chapel Street
+  ],
+};
+const cross = []; { const list = [...json('crossings.json').walks.map(([a, b, c, d, l]) => [a / 10, b / 10, c / 10, d / 10, l]).filter(([a, b, c, d]) => !CROSSINGS.gone.some(p => { const [x, z] = p, hit = Math.hypot((a + c) / 2 - x, (b + d) / 2 - z) < 2; if (hit) p.hit = true; return hit; })), ...CROSSINGS.more]; for (const p of CROSSINGS.gone) if (!p.hit) console.log(`by hand: no crosswalk at ${p[0]}, ${p[1]}`);
+  const ends = list.flatMap((c, i) => [[c[0], c[1], i, 0], [c[2], c[3], i, 2]]), meets = ends.map(([x, z, i]) => surface(x, z) === 2 ? ends.filter(([a, b, k]) => k !== i && Math.hypot(a - x, b - z) < 0.6) : []);
+  ends.forEach(([x, z, i, at], n) => { if (meets[n].length !== 1) return; const [, , k, to] = meets[n][0]; if (!list[i] || !list[k] || i === k) return; const p = list[i], q = list[k], a = [p[2 - at], p[3 - at]], b = [q[2 - to], q[3 - to]], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (Math.abs((x - a[0]) * (b[1] - a[1]) - (z - a[1]) * (b[0] - a[0])) / L > 3) return; list[i] = [...a, ...b, p[4]]; list[k] = null; });
+  for (const c of list) { if (!c) continue; const [ax, az, bx, bz, ladder] = c, dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz), tx = dx / L, tz = dz / L; let a = -1, b = -1; for (let s = 0; s <= L; s += 0.25) if (surface(ax + tx * s, az + tz * s) === 2) { if (a < 0) a = s; b = s; }
+    if (b - a < 2.5) continue; const A = [ax + tx * a, az + tz * a], B = [ax + tx * b, az + tz * b];
+    cross.push(...[...A, ...B].map(v => Math.round(v * 10)), ladder); clear.push([...A, -tx, -tz, 1, 2], [...B, tx, tz, 1, 2]); }
+}
+// where the lines painted along a street stop: across another street, and at a crosswalk. [which way, from, how long], decimetres along it; what would be left between two of them, under 6 m, goes too
+const gaps = []; { const over = json('crossings.json').streets;
+  for (const [w] of world.lanes) { const { p } = ways[w], S = [0], cut = [], box = grown(bbox(p), 1); for (let i = 1; i < p.length; i++) S.push(S[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+    for (const [j, x, z, o] of over) if (j === w) { let best = 1e9, at = 0; for (let i = 1; i < p.length; i++) { const d = toPiece({ a: p[i - 1], b: p[i] }, x / 10, z / 10); if (d < best) { best = d; at = S[i - 1] + Math.sqrt(Math.max(0, Math.hypot(x / 10 - p[i - 1][0], z / 10 - p[i - 1][1]) ** 2 - d * d)); } } cut.push([at - o / 10 - 1, at + o / 10 + 1]); }
+    for (let c = 0; c < cross.length; c += 5) { const [ax, az, bx, bz] = cross.slice(c, c + 4).map(v => v / 10), ex = bx - ax, ez = bz - az; if (Math.max(ax, bx) < box[0] || Math.min(ax, bx) > box[2] || Math.max(az, bz) < box[1] || Math.min(az, bz) > box[3]) continue;
+      for (let i = 1; i < p.length; i++) { const [px, pz] = p[i - 1], dx = p[i][0] - px, dz = p[i][1] - pz, D = dx * ez - dz * ex; if (Math.abs(D) < 1e-6) continue; const t = ((ax - px) * ez - (az - pz) * ex) / D, u = ((ax - px) * dz - (az - pz) * dx) / D, half = 2.5 / Math.max(0.5, Math.abs(D) / Math.hypot(dx, dz) / Math.hypot(ex, ez)); if (t >= 0 && t <= 1 && u >= 0 && u <= 1) cut.push([S[i - 1] + (S[i] - S[i - 1]) * t - half, S[i - 1] + (S[i] - S[i - 1]) * t + half]); } }
+    if (!cut.length) continue; const end = S.at(-1), left = []; let s = 0; for (const [a, b] of [...cut.sort((a, b) => a[0] - b[0]), [end, end]]) { if (a - s >= 6) left.push([s, a]); s = Math.max(s, b); }
+    s = 0; for (const [a, b] of [...left, [end, end]]) { if (a > s) gaps.push([w, Math.round(s * 10), Math.round((a - s) * 10)]); s = b; } }
+}
 const clearBy = square(20, clear, ([x, z]) => [x - 9, z - 9, x + 9, z + 9]), inTheWay = (x, z, r) => clearBy(x, z).some(([cx, cz, nx, nz, half, out]) => { const dx = x - cx, dz = z - cz, a = dx * nx + dz * nz; return a > -1.5 && a < out + r && Math.abs(dx * nz - dz * nx) < half + r; });
 
 // What a thing at (x, z) stands on: the ground, a bridge, or a landmark's paving or terrace, if that is level all about it.
@@ -92,10 +123,10 @@ const ROUND = [[0.4, 0], [-0.4, 0], [0, 0.4], [0, -0.4]], bare = (x, z) => deckA
 const floor = (x, z) => { const g = bare(x, z), y = solid.surfaceAt(x, z, g + 0.1); return y > g + 0.02 && y < g + 0.62 && ROUND.every(([a, b]) => Math.abs(solid.surfaceAt(x + a, z + b, g + 0.1) - y) < 0.05) ? y : g; };
 const paved = square(20, got.extras.paves.filter(p => p.col !== null), p => bbox(p.r)), hard = (x, z) => surface(x, z) > 0 || paved(x, z).some(p => inRing(p.r, x, z));
 // Why something r metres wide and h high cannot stand at (x, z), or null.
-function why(x, z, r, h, { road = true, middle = 0, roof = 90 } = {}) {
+function why(x, z, r, h, { road = true, middle = false, roof = 90 } = {}) {
   if (road && onRoad(x, z, r + 0.15)) return 'road';
-  if (middle && midWalk(x, z) < middle) return 'middle of a walk';
-  if (inTheWay(x, z, r)) return 'door or gateway';
+  if (middle && midst(x, z)) return 'middle of a walk';
+  if (inTheWay(x, z, r)) return 'door, gateway or crosswalk';
   if (indoors(x, z)) return 'wall';
   const g = floor(x, z), top = Math.max(h, 2.4) - STEP_UP; if (solid.surfaceAt(x, z, g + top) > g + 0.06) return 'on something';
   const p = { x, y: g, z }; push.n = 0; solid.collideWalls(p, r + 0.08, g); if (push.n) return 'wall';
@@ -128,21 +159,22 @@ const speciesOf = (x, z, h, crown, i) => {
   if (h > 14) return slim > 0.42 ? K.oak : v < 0.32 ? K.redOak : v < 0.55 ? K.elm : v < 0.78 ? K.maple : K.oak;
   return v < 0.3 ? K.maple : v < 0.5 ? K.linden : v < 0.7 ? K.locust : K.oak;
 };
-const scan = npy('trees.npy'), poles = new Set(json('poles.json')), furniture = json('furniture.json'), known = new Map(furniture.kinds), trees = [], bushes = [], trunks = new Map(), tk = (i, j) => i * 100003 + j;
+if (createHash('sha1').update(readFileSync(new URL('trees.npy', RAW))).digest('hex') !== json('poles.json').of) throw new Error('poles.json is about other trees than trees.npy: run tools/pack_poles.py');
+const scan = npy('trees.npy'), poles = new Set(json('poles.json').rows), furniture = json('furniture.json'), known = new Map(furniture.kinds), trees = [], bushes = [], trunks = new Map(), tk = (i, j) => i * 100003 + j;
 const byTrunk = (x, z, r) => { for (let i = Math.floor((x - r) / 4); i <= Math.floor((x + r) / 4); i++) for (let j = Math.floor((z - r) / 4); j <= Math.floor((z + r) / 4); j++) if (trunks.get(tk(i, j))?.some(([a, b]) => Math.hypot(a - x, b - z) < r)) return true; return false; };
 const tops = new Map(); for (let i = 0; i < scan.rows; i++) if (!poles.has(i)) { const [x, z] = scan.A.subarray(i * 4, i * 4 + 2), k = tk(Math.floor(x / 8), Math.floor(z / 8)); (tops.get(k) ?? tops.set(k, []).get(k)).push([x, z]); }
 const byTop = (x, z, r) => { let n = 0; for (let i = Math.floor((x - r) / 8); i <= Math.floor((x + r) / 8); i++) for (let j = Math.floor((z - r) / 8); j <= Math.floor((z + r) / 8); j++) for (const [a, b] of tops.get(tk(i, j)) ?? []) if (Math.hypot(a - x, b - z) < r) n++; return n > 1; }; // is another crown's top that near?
-const plant = (x, z, h, crown, kind) => { trees.push([x, z, h, crown, kind]); const k = tk(Math.floor(x / 4), Math.floor(z / 4)); (trunks.get(k) ?? trunks.set(k, []).get(k)).push([x, z]); };
+const plant = (x, z, h, crown, kind, from = [x, z]) => { trees.push([x, z, h, crown, kind, ...from]); const k = tk(Math.floor(x / 4), Math.floor(z / 4)); (trunks.get(k) ?? trunks.set(k, []).get(k)).push([x, z]); };
 function root(x, z, h, crown, kind, what) { // its trunk where a trunk can be: the scan has the top of the crown, a few metres off as often as not
-  const r = 0.2 + h * 0.012, no = byStatue(x, z) ? 'sculpture' : why(x, z, r, 2.4, { middle: 0.35 }); if (!no) return plant(x, z, h, crown, kind), true;
-  const ok = (a, b) => !why(a, b, r, 2.4, { middle: 0.35 }) && !byTrunk(a, b, 2.5) && !byStatue(a, b), near = Math.min(6.5, Math.max(2.5, crown * 0.8 + 0.5));
+  const r = 0.2 + h * 0.012, no = byStatue(x, z) ? 'sculpture' : why(x, z, r, 2.4, { middle: true }); if (!no) return plant(x, z, h, crown, kind), true;
+  const ok = (a, b) => !why(a, b, r, 2.4, { middle: true }) && !byTrunk(a, b, 2.5) && !byStatue(a, b), near = Math.min(6.5, Math.max(2.5, crown * 0.8 + 0.5));
   const to = settle(x, z, 0.5, near, ok) ?? (no === 'road' && !byTop(x, z, 7) ? settle(x, z, 0.5, 9, ok) : null); // (a crown over the road with no other tree about has its trunk somewhere; among others it is a branch of one of them)
-  if (to) return plant(...to, h, crown, kind), note(what, 'moved', no, [x, z, Math.hypot(to[0] - x, to[1] - z)]), true;
+  if (to) return plant(...to, h, crown, kind, [x, z]), note(what, 'moved', no, [x, z, Math.hypot(to[0] - x, to[1] - z)]), true;
   if ((no === 'road' && !inStreet(x, z) && !why(x, z, r, 2.4, { road: false })) || no === 'middle of a walk' || no === 'narrow walk') return plant(x, z, h, crown, kind), note(what, 'left where it was', no === 'road' ? 'car park' : no, [x, z]), true; // (the little pits in a car park are not in the survey)
   note(what, 'left out', no, [x, z]); return false;
 }
 const statues = [], byStatue = (x, z) => statues.some(([a, b]) => Math.abs(a - x) < 3.5 && Math.abs(b - z) < 3.5); // those the landmarks have
-const props = new Map(), put = (type, x, z, rot) => { (props.get(type) ?? props.set(type, []).get(type)).push([x, z, rot]); };
+const props = new Map(), put = (type, x, z, rot, from = [x, z]) => { (props.get(type) ?? props.set(type, []).get(type)).push([x, z, rot, ...from]); if (type !== 'sculpture') stands(type, x, z); };
 for (const [ti, xd, zd, mr] of furniture.items) if (furniture.types[ti] === 'sculpture') { // sculpture comes first, trees keep clear of it; where something stands already a landmark has it
   const x = xd / 10, z = zd / 10, no = why(x, z, 0.6, 2.4); if (no) { statues.push([x, z]); note('sculpture', 'left out', no, [x, z]); } else { put('sculpture', x, z, mr / 1000); for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) { const k = tk(Math.floor((x + a) / 4), Math.floor((z + b) / 4)); (trunks.get(k) ?? trunks.set(k, []).get(k)).push([x + a, z + b]); } }
 }
@@ -161,9 +193,13 @@ const SIZE = { picnic: [0.9, 1], infoboard: [0.5, 2.2], bluephone: [0.25, 2.8], 
 const NL = 16, lamps = new Map(), lampAt = (x, z) => { const k = tk(Math.floor(x / NL), Math.floor(z / NL)); (lamps.get(k) ?? lamps.set(k, []).get(k)).push([x, z]); };
 const byLamp = (x, z) => { const i0 = Math.floor(x / NL), j0 = Math.floor(z / NL); for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) if (lamps.get(tk(i, j))?.some(([a, b]) => Math.abs(a - x) < NL && Math.abs(b - z) < NL)) return true; return false; }; // is there a lamp within 16 m already
 const types = furniture.types; let seed = 77; const r = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }, free = [];
+const near = new Map(), stands = (type, x, z) => { if (type === 'hoop' || type === 'bike') return; const k = tk(Math.floor(x / 4), Math.floor(z / 4)); (near.get(k) ?? near.set(k, []).get(k)).push([x, z]); }; // what stands already
+const byThing = (x, z, r) => { for (let i = Math.floor((x - r) / 4); i <= Math.floor((x + r) / 4); i++) for (let j = Math.floor((z - r) / 4); j <= Math.floor((z + r) / 4); j++) if (near.get(tk(i, j))?.some(([a, b]) => Math.hypot(a - x, b - z) < r)) return true; return false; };
+const AMID = new Set(['bollard', 'hoop', 'bench', 'picnic', 'infoboard', 'drinking']); // what may stand in the middle of a walk
 const fits = (type, x, z, rot) => { // null, or why not; long things are tried at both ends too
-  const [w, h] = SIZE[type], post = type === 'lamp' || type === 'signal', o = { middle: post ? 0.3 : 0, road: type !== 'bollard', roof: h > 2 ? 90 : 2.3 }, no = why(x, z, w, h, o); if (no) return no;
-  if (byTrunk(x, z, w + 0.45)) return 'tree';
+  const [w, h] = SIZE[type], o = { middle: !AMID.has(type), road: type !== 'bollard', roof: h > 2 ? 90 : 2.3 }, no = why(x, z, w, h, o); if (no) return no;
+  if (byTrunk(x, z, w + (type === 'lamp' ? 1.3 : 0.45))) return 'tree';
+  if (byThing(x, z, w + 0.45)) return 'something else';
   if (type === 'bench' || type === 'picnic') for (const e of [-0.7, 0.7]) { const n = why(x + Math.cos(rot) * e, z - Math.sin(rot) * e, w, h, o); if (n) return n; }
   return null;
 };
@@ -177,9 +213,11 @@ for (const [ti, xd, zd, mr, size] of furniture.items) {
   }
   let no = fits(type, x, z, rot); if (!no) { put(type, x, z, rot); if (type === 'lamp') lampAt(x, z); if (type === 'busstop' && size) free.push([x, z, rot]); continue; }
   const post = type === 'signal' || type === 'stop' || type === 'yield', taken = post ? (a, b) => (props.get(type) ?? []).some(([p, q]) => Math.hypot(p - a, q - b) < 1.6) : () => false; // the corner of a crossing, however wide the street really is
-  const to = settle(x, z, post ? 0.5 : 0.25, type === 'signal' ? 14 : post ? 7 : type === 'lamp' ? 3.5 : 2.5, (a, b) => !fits(type, a, b, rot) && !taken(a, b));
+  const step = post ? 0.5 : 0.25, reach = type === 'signal' ? 14 : post ? 7 : type === 'lamp' ? 3.5 : 2.5, ok = (a, b) => !fits(type, a, b, rot) && !taken(a, b), kerb = byStreet(x, z) && type !== 'bench' && type !== 'bin';
+  const to = (kerb ? settle(x, z, step, Math.min(reach, 4), (a, b) => atKerb(a, b) && ok(a, b)) : null) ?? settle(x, z, step, reach, ok);
+  if (!to && no === 'middle of a walk') { note(type, 'left where it was', no, [x, z]); put(type, x, z, rot); if (type === 'lamp') lampAt(x, z); if (type === 'busstop' && size) free.push([x, z, rot]); continue; }
   if (!to) { note(type, 'left out', no, [x, z]); continue; }
-  note(type, 'moved', no, [x, z, Math.hypot(to[0] - x, to[1] - z)]); put(type, ...to, rot); if (type === 'lamp') lampAt(...to); if (type === 'busstop' && size) free.push([...to, rot]);
+  note(type, 'moved', no, [x, z, Math.hypot(to[0] - x, to[1] - z)]); put(type, ...to, rot, [x, z]); if (type === 'lamp') lampAt(...to); if (type === 'busstop' && size) free.push([...to, rot]);
 }
 for (const [x, z, rot] of free) { const c = Math.cos(rot), s = Math.sin(rot), ends = [[-1.6, 0.7], [1.6, 0.7], [-1.6, -0.7], [1.6, -0.7], [0, 0]]; if (ends.every(([a, b]) => !why(x + c * a + s * b, z - s * a + c * b, 0.1, 2.6))) put('shelter', x, z, rot); else note('shelter', 'left out', 'no room', [x, z]); }
 const amid = (x, z) => [[2.5, 0], [-2.5, 0], [0, 2.5], [0, -2.5], [1.8, 1.8], [-1.8, 1.8], [1.8, -1.8], [-1.8, -1.8]].every(([a, b]) => hard(x + a, z + b)); // pavement on all sides
@@ -200,30 +238,27 @@ for (const { w, cls, p } of ways) {
   }
 }
 
-// ---- crosswalks: only where there is asphalt under them
-const cross = []; for (const [x0, z0, x1, z1, ladder] of json('crossings.json')) {
-  const ax = x0 / 10, az = z0 / 10, dx = x1 / 10 - ax, dz = z1 / 10 - az, L = Math.hypot(dx, dz), tx = dx / L, tz = dz / L; let a = -1, b = -1; for (let s = 0; s <= L; s += 0.25) if (surface(ax + tx * s, az + tz * s) === 2) { if (a < 0) a = s; b = s; }
-  if (b - a >= 2.5) cross.push(...[ax + tx * a, az + tz * a, ax + tx * b, az + tz * b].map(v => Math.round(v * 10)), ladder);
-}
-
 for (const k of Object.keys(tally).sort()) { const l = tally[k], d = l.filter(e => e.length > 2).map(e => e[2]).sort((a, b) => a - b); console.log(String(l.length).padStart(5), k + (d.length ? `, by ${d[d.length >> 1].toFixed(1)} m as a rule, ${d.at(-1).toFixed(1)} at most` : '')); if (LIST) console.log('       ', l.slice(0, 400).map(e => e.slice(0, 2).map(v => +v.toFixed(1)).join(',')).join('  ')); }
 
-// ---- by hand, last, so nothing else moves for it: what photos show to be elsewhere, gone or missing. [what, where it stands by now, where it should (nothing: gone)], or a tree more: [x, z, height, crown, kind]
+// ---- by hand, last, so nothing else moves for it: what photos show to be elsewhere, gone or missing. [what, where it stands by now or stood in the survey, where it should (nothing: gone)], or a tree more: [x, z, height, crown, kind]
 const BY_HAND = [
-  ['bluephone', -364.1, 389.5, -368.3, 388.7], ['lamp', -366.9, 389.7], ['tree', -370.5, 391, -369.5, 391], // La Casa: the telephone stands beside the steps, not on the ramp
+  ['bluephone', -395.3, 202.1, -393.6, 204.3], // Yale Repertory Theatre: in front of the low wall, not behind it
+  ['bluephone', -364.1, 389.5, -368.3, 388.7], ['tree', -370.5, 391, -369.5, 391], // La Casa: the telephone stands beside the steps, not on the ramp
   [-357.3, 382.2, 4.3, 1.4, 'small'],
   ['lamp', -440.4, 117, -439.2, 116.9], ['hydrant', -456, 108.6], ['tree', -448, 116], [-447.1, 116.3, 12.3, 4.4, 'linden'], // the Afro-American House: the pear before its terrace
   ['bench', -250.1, 452.7], ['hydrant', -250.9, 455.8, -253.8, 455.5], [-262.3, 448.5, 14, 5.5, 'redOak'], ['tree', -251, 457], [-251, 457, 14.1, 5.2, 'redOak'], [-246.4, 459, 13, 5, 'redOak'], // Louis' Lunch: the big oak whose branches hang into every picture of the shop, and two at the curb
-  ['lamp', -353.2, 398.2], ['stop', -344.6, 403, -342.75, 403.85], ['tree', -352, 397, -351, 397.1], ['tree', -349, 400.5, -349.8, 402], ['tree', -357.5, 395.5, -359.4, 397.2], // the Asian American Cultural Center: nothing stands before its steps, and the stop sign beside its yard's exit
+  ['lamp', -353.2, 398.2], ['stop', -344.6, 403, -342.75, 403.85], ['tree', -352, 397, -351, 397.1], ['tree', -350, 402, -349.8, 402], ['tree', -359, 398, -359.4, 397.2], // the Asian American Cultural Center: nothing stands before its steps, and the stop sign beside its yard's exit
   [-320.7, 400.8, 4.3, 1.5, 'dogwood'], [-318.7, 402, 4, 1.4, 'dogwood'], ['tree', -326.5, 413], [-326.5, 413, 6.5, 2.7, 'maple'], ['tree', -301, 426, -302, 428], // the corner of High and Crown Street
   ['lamp', -335.4, 389], // the Native American Cultural Center: no lantern stands in the car park by its terrace
-  ['lamp', 14.7, -160.4], ['+lamp', 12, -164], ['+lamp', 21.4, -158.7], ['+lamp', 30.5, -153.6], ['+lamp', 38.9, -149], ['rack', 39.6, -150.4, 41.5, -152.3], ['hydrant', -24.2, -104.8], ['hydrant', -42.2, -580], // the way from High Street to Beinecke Plaza: four lamps along the bed, none in the middle, and the bikes on the stone; two hydrants that were there twice
+  ['+lamp', 12, -164], ['+lamp', 21.4, -158.7], ['+lamp', 30.5, -153.6], ['+lamp', 38.9, -149], ['rack', 39.6, -150.4, 41.5, -152.3], ['hydrant', -24.2, -104.8], ['hydrant', -42.2, -580], ['hydrant', 303, -802.6, 296.1, -802.6], ['stop', 257.5, -690.8, 255.7, -688.1], [275.6, -161.5, 15.2, 5.5, 'plane'], // the way from High Street to Beinecke Plaza: four lamps along the bed, none in the middle, and the bikes on the stone; two hydrants that were there twice; one on Science Hill and the stop sign by Ingalls Rink, at the curb; the plane tree in the pavement before St. Mary's
+  ['+lamp', 4.8, -173.5], ['+lamp', -16.3, -150.25], ['+lamp', -23.4, -120.5], ['+lamp', -44.25, -97.5], ['+lamp', 16.7, -71.3], ['+lamp', -95.75, -141.7], ['+lamp', -125.4, -149.8], ['+lamp', 461.05, -217.9], ['+lamp', -175.7, -53.1], ['+lamp', -373.7, 16.1], ['+lamp', -269.7, 139.2], ['+lamp', -231.3, 170.4], ['+lamp', -211.8, 171.15], ['+lamp', -236.7, 74.4], ['+lamp', -172.8, 97.1], // lanterns that stood here before the ground round them was paved by the landmarks (Beinecke Plaza, Rose Walk, Cross Campus, Davenport, Branford, York and Chapel Street): they stay
+  ['+hoop', -190.02, -30.11, 1.08], ['+hoop', -189.36, -29.76, 1.08], ['+hoop', -188.7, -29.4, 1.08], ['+hoop', -188.04, -29.04, 1.08], ['+hoop', -187.38, -28.69, 1.08], ['+bike', -189.88, -30.04, 1.08], ['+bike', -189.22, -29.68, 1.02], ['+bike', -188.84, -29.48, -2.09], ['+bike', -188.56, -29.32, 1.13], ['+bike', -188.18, -29.12, -2.12], ['+bike', -187.9, -28.97, 1.12], // the bike rack at the side of Library Walk's gate: it stays
 ];
 for (const [what, ...at] of BY_HAND) {
   if (typeof what === 'number') { trees.push([what, ...at.slice(0, 3), K[at[3]]]); continue; }
-  if (what === 'rack') { for (const o of [...props.get('hoop'), ...props.get('bike')]) if (Math.hypot(o[0] - at[0], o[1] - at[1]) < 3) { o[0] += at[2] - at[0]; o[1] += at[3] - at[1]; } continue; }
+  if (what === 'rack') { let n = 0; for (const o of [...props.get('hoop'), ...props.get('bike')]) if (Math.hypot(o[0] - at[0], o[1] - at[1]) < 3) { o[0] += at[2] - at[0]; o[1] += at[3] - at[1]; n++; } if (!n) console.log(`by hand: no rack at ${at[0]}, ${at[1]}`); continue; }
   if (what[0] === '+') { props.get(what.slice(1)).push([at[0], at[1], at[2] ?? 0]); continue; }
-  const [x, z, ...to] = at, l = what === 'tree' ? trees : props.get(what) ?? [], d = l.map(o => Math.hypot(o[0] - x, o[1] - z)), i = d.indexOf(Math.min(...d)); if (!(d[i] < 2)) { if (to.length) console.log(`by hand: no ${what} at ${x}, ${z}`); continue; } // (one that shall be gone and isn't there: as it should be)
+  const [x, z, ...to] = at, l = what === 'tree' ? trees : props.get(what) ?? [], d = l.map(o => { const [a, b] = o.slice(-2); return Math.min(Math.hypot(o[0] - x, o[1] - z), 0.5 + (o.length > 4 ? Math.hypot(a - x, b - z) : 9)); }), i = d.indexOf(Math.min(...d)); if (!(d[i] < 2)) { if (to.length || d[i] < 8) console.log(`by hand: no ${what} at ${x}, ${z}; the nearest ${d[i]?.toFixed(1)} m away`); continue; } // (one that shall be gone and isn't there: as it should be)
   if (to.length) [l[i][0], l[i][1]] = to; else l.splice(i, 1);
 }
 
@@ -232,6 +267,6 @@ trees.sort((a, b) => a[2] - b[2] || a[0] - b[0]); const T = f => trees.map(f), d
 write('trees.tpk.gz', tpk({ kinds: KINDS }, { x: Int16Array.from(T(t => Math.round(t[0] * 2))), z: Int16Array.from(T(t => Math.round(t[1] * 2))), dh: Int16Array.from(dm, (h, i) => i ? h - dm[i - 1] : h), c: Uint8Array.from(T(t => Math.round(t[3] * 10))), k: Uint8Array.from(T(t => t[4])),
   bx: Int16Array.from(bushes, b => Math.round(b[0] * 2)), bz: Int16Array.from(bushes, b => Math.round(b[1] * 2)), bk: Uint8Array.from(bushes, b => b[2]) }));
 const X0 = -1638, Z0 = -1938, U = 20, inMap = ([x, z]) => x > X0 && z > Z0 && (x - X0) * U < 65535 && (z - Z0) * U < 65535, list = [...props].map(([k, l]) => [k, l.filter(inMap).sort((a, b) => Math.floor(a[0] / 64) - Math.floor(b[0] / 64) || a[1] - b[1])]).sort((a, b) => b[1].length - a[1].length), all = list.flatMap(e => e[1]);
-write('props.tpk.gz', tpk({ kinds: list.map(([k, l]) => [k, l.length]), x0: X0, z0: Z0, u: U }, { x: Uint16Array.from(all, p => Math.round((p[0] - X0) * U)), z: Uint16Array.from(all, p => Math.round((p[1] - Z0) * U)), r: Uint8Array.from(all, p => Math.round(p[2] / Math.PI * 128) & 255), h: Uint8Array.from(all, p => Math.round((floor(p[0], p[1]) - bare(p[0], p[1])) * 100)), cross: Int16Array.from(cross) }));
-console.log(`${trees.length} trees (${scan.rows} scanned, ${furniture.trees.length} mapped), ${bushes.length} bushes; ${list.map(([k, l]) => k + ' ' + l.length).join(', ')}; ${cross.length / 5} crosswalks; ${doors.length} doors, ${clear.length} places kept clear; ${((performance.now() - t0) / 1000).toFixed(0)} s`);
+write('props.tpk.gz', tpk({ kinds: list.map(([k, l]) => [k, l.length]), x0: X0, z0: Z0, u: U }, { x: Uint16Array.from(all, p => Math.round((p[0] - X0) * U)), z: Uint16Array.from(all, p => Math.round((p[1] - Z0) * U)), r: Uint8Array.from(all, p => Math.round(p[2] / Math.PI * 128) & 255), h: Uint8Array.from(all, p => Math.round((floor(p[0], p[1]) - bare(p[0], p[1])) * 100)), cross: Int16Array.from(cross), gapOf: Uint16Array.from(gaps, g => g[0]), gapAt: Uint16Array.from(gaps, g => g[1]), gapLen: Uint16Array.from(gaps, g => g[2]) }));
+console.log(`${trees.length} trees (${scan.rows} scanned, ${furniture.trees.length} mapped), ${bushes.length} bushes; ${list.map(([k, l]) => k + ' ' + l.length).join(', ')}; ${cross.length / 5} crosswalks, ${gaps.length} breaks in the lane lines; ${doors.length} doors, ${clear.length} places kept clear; ${((performance.now() - t0) / 1000).toFixed(0)} s`);
 process.exit(0);

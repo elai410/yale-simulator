@@ -79,9 +79,10 @@ export function plate(f, P, z, t, s, { flags = f.k.F.TRIM } = {}) {
 // Lettering in single strokes, each a flat bar: a capital is 4 wide and 6 high on this grid.
 const FONT = { A: '0026 2640 1232', B: '0006 0636 0333 0030 3633 3330', C: '4606 0600 0040', D: '0006 0626 2644 4442 4220 2000', E: '0006 0646 0333 0040', F: '0006 0646 0333', G: '4606 0600 0040 4043 4323', H: '0006 4046 0343', I: '2026', J: '4640 4000 0002', K: '0006 0246 1340', L: '0600 0040', M: '0006 0623 2346 4640', N: '0006 0640 4046', O: '0006 0646 4640 4000', P: '0006 0646 4643 4303', Q: '0006 0646 4640 4000 2240', R: '0006 0646 4643 4303 2340', S: '4606 0603 0343 4340 4000', T: '0646 2026', U: '0600 0040 4046', V: '0620 2046', W: '0610 1023 2330 3046', X: '0046 0640', Y: '0623 2346 2320', Z: '0646 4600 0040',
   0: '0006 0646 4640 4000', 1: '2026 2615', 2: '0646 4643 4303 0300 0040', 3: '0646 4640 4000 0343', 4: '0603 0343 4640', 5: '4606 0603 0343 4340 4000', 6: '4606 0600 0040 4043 4303', 7: '0646 4610', 8: '0006 0646 4640 4000 0343', 9: '4303 0306 0646 4640 4000', '-': '1333', '\'': '2624' };
+export const spell = str => { for (const c of str) if (c !== ' ' && !FONT[c]) throw new Error(`no "${c}" among the letters (arts-parts.js FONT)`); return str; };
 export function text(f, str, x, y, z, h, s, { gap = 0.34, bold = 0.11, center = false } = {}) {
   const u = h / 6, adv = c => c === ' ' ? 2.4 * u : ('I1\''.includes(c) ? 1.6 : 4) * u + gap * h * 0.62, W = [...str].reduce((a, c) => a + adv(c), 0) - gap * h * 0.62; let p = center ? x - W / 2 : x; const b = h * bold / 2;
-  for (const c of str) { const off = 'I1\''.includes(c) ? -1.2 * u : 0;
+  for (const c of spell(str)) { const off = 'I1\''.includes(c) ? -1.2 * u : 0;
     for (const t of (FONT[c] ?? '').split(' ').filter(Boolean)) { const [ax, ay, bx, by] = [...t].map(Number), P = [p + off + ax * u, y + ay * u], Q = [p + off + bx * u, y + by * u], L = Math.hypot(Q[0] - P[0], Q[1] - P[1]), d = [(Q[0] - P[0]) / L, (Q[1] - P[1]) / L], m = [-d[1] * b, d[0] * b], e = [d[0] * b, d[1] * b];
       f.face([[P[0] - e[0] + m[0], P[1] - e[1] + m[1], z], [Q[0] + e[0] + m[0], Q[1] + e[1] + m[1], z], [Q[0] + e[0] - m[0], Q[1] + e[1] - m[1], z], [P[0] - e[0] - m[0], P[1] - e[1] - m[1], z]], s, { flags: f.k.F.TRIM, out: [0, 0, 1] }); }
     p += adv(c); }

@@ -16,8 +16,14 @@ D4 = DTM[::4 // CORE['d'], ::4 // CORE['d']].copy()
 # (src/landmarks/british-art.js builds walls, stair and pavement over it.) (x, z): metres over the ground at the origin
 COURT = {-3.3: [(-332, 272), (-332, 276), (-328, 264), (-328, 268), (-328, 272), (-328, 276), (-324, 264), (-324, 268), (-324, 272), (-324, 276), (-324, 280), (-320, 264), (-320, 268), (-320, 272), (-320, 276), (-320, 280), (-320, 284), (-316, 264), (-316, 268), (-316, 272), (-316, 276), (-312, 264), (-312, 268)],
          -2.6: [(-324, 260)], -1.7: [(-320, 260)], -.7: [(-316, 260)], .3: [(-320, 288), (-316, 288), (-320, 292)], .34: [(-336, 276)], 1.15: [(-312, 260)], 1.25: [(-316, 256)]}
-for y, spots in COURT.items():
-    for x, z in spots: D4[(z - CORE['z0']) // 4, (x - CORE['x0']) // 4] = ZERO + y
+MENDED = [(x, z, y) for y, spots in COURT.items() for x, z in spots] + [  # and corners that stand wrong in the scan: x, z, metres over the ground at the origin
+    (-92, 448, 0), (-88, 448, -.6), (-84, 448, -1.3),                                # the way in from Chapel Street behind the theater: a yard beside it, held by a wall
+    (-172, 128, 1.6), (-172, 132, 1.6), (-176, 140, 1.6), (-180, 144, 1.6),          # High Street beside Harkness Tower: corners down in the areaway, which took the sidewalk with them
+    (140, -540, -1.2), (140, -536, -1.2), (144, -536, -1.2), (152, -536, -1.2), (156, -536, -1.2), (136, -536, -1.2), (136, -532, -1.2), (136, -528, -1.2),  # Prospect Walk before Murray College: walled light wells the game has not
+    (208, -356, .35),                                                                # Prospect Street over the end of the canal trail: one corner down in the cutting
+    (16, -168, 1), (32, -160, 1.4),                                                  # behind the garden wall beside Beinecke Plaza: the higher garden there, which made two mounds of the level bed before it
+]
+for x, z, y in MENDED: D4[(z - CORE['z0']) // 4, (x - CORE['x0']) // 4] = ZERO + y
 write('dtm.tpk.gz', grid(D4, {'x0': CORE['x0'], 'z0': CORE['z0'], 'd': 4, 'nx': D4.shape[1], 'nz': D4.shape[0]}))
 
 

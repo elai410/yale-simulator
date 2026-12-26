@@ -30,14 +30,14 @@ export function cityBuilder({ data, heightAt, marks }) {
         S.crenel[i] = s.crenel ? 1 : 0; S.street[i] = s.ground === 'glass' ? 3 : s.ground ? 2 : 0; S.door[i] = s.door;
       };
       data.buildings.forEach((b, i) => { const p = data.buildings[b.as] ?? b; put(i, p.id, styleOf(p, wears(b))); });
-      backs.forEach((i, j) => { const b = data.buildings[i], [p, o] = wears(b); S.back[i] = n + j; put(n + j, b.id, styleOf(b, [p, { ...o, ...o.back }])); });
+      backs.forEach((i, j) => { const b = data.buildings[i], [p, o] = wears(b); S.back[i] = n + j; put(n + j, b.id, styleOf(b, [p, { ...o, ...o.back, win: { ...o.win, ...o.back.win } }])); });
       styles.n = Math.max(top, all); return S;
     },
     // the measured buildings but for what landmarks take the place of. D, O: decodeCity, outlines (city-mesh.js); range, early: buildWalls
     walls(D, O, style, range, early) {
       const roads = []; for (const [i] of data.lanes) { const r = data.roads[i]; for (let k = 2; k + 3 < r.length; k += 2) roads.push([r[k] / 10, r[k + 1] / 10, r[k + 2] / 10, r[k + 3] / 10, r[0] / 2]); }
       const gates = [...data.gates.map(g => g.map((v, i) => i ? v / 10 : v)), ...PASSAGES].map(g => [g[0], Array.from({ length: (g.length - 1) / 2 }, (_, i) => [g[1 + i * 2], g[2 + i * 2]])]);
-      const skip = B(); for (const m of marks) for (const id of m.replaces ?? []) byId.has(id) ? skip[byId.get(id)] = 1 : console.warn('landmark: no building', id);
+      const skip = B(); for (const m of marks) for (const id of [...m.replaces ?? [], ...m.gone ?? [], ...Object.keys(m.styles ?? {})]) if (!byId.has(id)) console.warn(`landmark ${m.name}: no building ${id}`); else if (m.replaces?.includes(id)) skip[byId.get(id)] = 1;
       return buildWalls(D, O, { ground: heightAt, base: Float32Array.from(data.buildings, b => b.g), style, roads, gates, skip, cuts: marks.flatMap(m => m.cuts ?? []), range }, early);
     },
     // some of the landmarks, modelled by hand on top of or in place of the measured buildings, in the same kind of parts.
@@ -94,11 +94,11 @@ async function run({ id, of, near, ports = [] }, file, port, all) {
   const others = lead ? Promise.all(ports.map(p => new Promise(r => { p.onmessage = e => r(e.data); }))) : null; // (from the start: what comes early must be heard)
   const [world, inner, outer] = await Promise.all(['world', 'inner', 'outer'].map(file)); lap('files');
   const data = JSON.parse(new TextDecoder().decode(world)), land = heights({ inner: decodeGrid(inner), outer: decodeGrid(outer) }), C = cityBuilder({ data, heightAt: land.heightAt, marks: all }), n = C.rows;
-  const first = n + Math.floor((styles.cap - n) / of) * id, packs = [], rows = []; // first: where its own rows of the style table begin, behind those of the measured buildings
+  const who = PLANS[of - 1].flatMap((p, i) => i && !p.marks ? [] : [i]), share = Math.floor((styles.cap - n) / who.length), first = n + share * who.indexOf(id), packs = [], rows = []; // first: where its own rows of the style table begin, behind those of the measured buildings; who: the threads that build landmarks
   const free = all.filter(m => !m.measured), mine = lead ? all.filter(m => m.measured || plan.marks) : plan.marks ? free.filter((m, i) => i % plan.marks[1] === plan.marks[0]) : [];
   const make = rings => {
     if (!mine.length) return say({ extras: { paves: [], lights: [], murals: [], low: new Float32Array(0), errors: [] } });
-    styles.n = first; const { parts, ...rest } = C.landmarks(mine, rings), low = lowFaces(parts, land.heightAt); rows.push([first, styles.data.slice(first * ROW, styles.n * ROW)]); packs.push(...parts.pack()); lap('landmarks');
+    styles.n = first; const { parts, ...rest } = C.landmarks(mine, rings), low = lowFaces(parts, land.heightAt); if (styles.n > first + share) rest.errors.push(`thread ${id} needs ${styles.n - first} rows of the style table, its share is ${share}`); rows.push([first, styles.data.slice(first * ROW, styles.n * ROW)]); packs.push(...parts.pack()); lap('landmarks');
     say({ extras: { ...rest, low } }, [low.buffer]);
   };
   if (plan.walls) {

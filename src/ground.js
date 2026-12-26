@@ -165,8 +165,15 @@ export const laneMat = () => new THREE.ShaderMaterial({ // (a function of its ow
       gl_FragColor = vec4(applyFog(light(col, vec3(0.0, 1.0, 0.0), 0.0), vWorld), a);
     }`,
 });
-// heightFn(x, z, dx, dz): the height a line running that way lies at (over a bridge or under it); tracks: railway lines, [[x, z] ...], always on the land itself
-export function laneMarkings({ low, high }, crossings = [], tracks = [], land = low) {
+// what is left of a street's line without its gaps, [from, how long, from, how long ...] in metres along it
+const pieces = (p, gaps) => {
+  if (!gaps) return [p]; const S = [0], out = []; for (let i = 1; i < p.length; i++) S.push(S[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+  const at = s => { let i = 1; while (i < p.length - 1 && S[i] < s) i++; const t = (s - S[i - 1]) / (S[i] - S[i - 1] || 1); return [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * t, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * t]; };
+  for (let i = 0, s = 0; i <= gaps.length; i += 2) { const e = gaps[i] ?? S.at(-1); if (e - s > 0.2) out.push([at(s), ...p.filter((_, j) => S[j] > s + 0.01 && S[j] < e - 0.01), at(e)]); s = e + gaps[i + 1]; }
+  return out;
+};
+// low, high(x, z, dx, dz): the height a line running that way lies at, under a bridge or over it. cross, gapOf, gapAt, gapLen: the crosswalks, and where the lines of a street stop (tools/place.mjs); tracks: railway lines, [[x, z] ...], always on the land itself
+export function laneMarkings({ low, high }, { cross: crossings, gapOf, gapAt, gapLen }, tracks = [], land = low) {
   const CELL = 800, STEP = 5, cells = new Map();
   const cell = (x, z) => { const k = Math.floor(x / CELL) * 100003 + Math.floor(z / CELL); let c = cells.get(k); if (!c) cells.set(k, c = { P: [], N: [], C: [], I: [] }); return c; };
   const deck = (x, z, dx, dz) => high(x, z, dx, dz) ?? low(x, z);
@@ -191,21 +198,23 @@ export function laneMarkings({ low, high }, crossings = [], tracks = [], land = 
       s += L;
     }
   };
-  for (const { w, cls, p, lanes: L } of ROADS) {
-    if (cls !== 1 || !L) continue;
+  const gaps = new Map(); gapOf.forEach((w, i) => { if (!gaps.has(w)) gaps.set(w, []); gaps.get(w).push(gapAt[i] / 10, gapLen[i] / 10); });
+  ROADS.forEach(({ w, cls, p, lanes: L }, i) => {
+    if (cls !== 1 || !L) return;
     const n = L.back + L.fwd, half = w / 2 - 0.3; // 0.3 m gutter each side
-    if (!n) continue;
+    if (!n) return;
     let x = -half + (L.pl ? 2.2 : 0) + (L.bl ? 1.7 : 0);
     const lw = (half - (L.pr ? 2.2 : 0) - (L.br ? 1.7 : 0) - x) / n;
-    if (lw < 2.4) continue; // squeezed by a mapped sidewalk: paint nothing rather than lanes that don't fit
-    if (L.bl) line(offsetLine(p, x), 0.07, 0);
+    if (lw < 2.4) return; // squeezed by a mapped sidewalk: paint nothing rather than lanes that don't fit
+    const P = pieces(p, gaps.get(i)), along = (x, hw, col, dash) => { for (const q of P) line(offsetLine(q, x), hw, col, dash); };
+    if (L.bl) along(x, 0.07, 0);
     for (let k = 1; k < n; k++) {
       x += lw;
-      if (k === L.back) { line(offsetLine(p, x - 0.13), 0.065, 1); line(offsetLine(p, x + 0.13), 0.065, 1); } // double yellow
-      else line(offsetLine(p, x), 0.075, 0, [3, 9]);
+      if (k === L.back) { along(x - 0.13, 0.065, 1); along(x + 0.13, 0.065, 1); } // double yellow
+      else along(x, 0.075, 0, [3, 9]);
     }
-    if (L.br) line(offsetLine(p, x + lw), 0.07, 0);
-  }
+    if (L.br) along(x + lw, 0.07, 0);
+  });
   // crosswalks: broad bars along the traffic, or a pair of lines across the road; from kerb to kerb (tools/place.mjs)
   for (let i = 0; i < crossings.length; i += 5) {
     const ax = crossings[i] / 10, az = crossings[i + 1] / 10, dx = crossings[i + 2] / 10 - ax, dz = crossings[i + 3] / 10 - az, L = Math.hypot(dx, dz), tx = dx / L, tz = dz / L;

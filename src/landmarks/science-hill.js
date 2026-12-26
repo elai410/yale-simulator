@@ -3,7 +3,7 @@
 // walls and roofs the laser scan measured stay; the fronts, the towers it missed and the stonework are made here after photographs.
 import { chamfer, headAt, ngon, offset, rect } from '../landmark-kit.js';
 
-export const name = 'Science Hill', replaces = ['m2303']; // (m2303: a container that stood before Sloane when the laser flew over)
+export const name = 'Science Hill', gone = ['m2303'], replaces = gone; // (m2303: a container that stood before Sloane when the laser flew over)
 const RAD = Math.PI / 180, COS = Math.cos(Math.PI / 8), plain = { plain: true };
 const ESC = { wall: '#7f5f58', mat: 'brick', trim: '#a98b80', roof: '#69717c', glass: '#454e5b', base: { h: 1.0, col: '#98796f' }, win: { type: 'tudor', w: 1.35, h: 2.2, sp: 3.1, sill: 0.75 }, floorH: 3.95, crenel: 0, door: 0, doorCol: '#7c5839' };
 const SAGE = { wall: '#967c71', mat: 'ashlar', trim: '#ac9284', roof: '#69717a', glass: '#464c57', base: { h: 1.2, col: '#84695f' }, win: { type: 'tudor', w: 1.3, h: 2.1, sp: 3.4, sill: 1.0 }, floorH: 3.6, crenel: 0, door: 0, doorCol: '#7b5a3c' };
@@ -11,7 +11,13 @@ const SLOANE = { wall: '#8a6256', mat: 'ashlar', trim: '#9c7669', roof: '#68727b
 export const cuts = [[298.2, -734.2], [304.5, -735.5], [303.4, -728.7], [301.9, -728.3], [304.9, -735], [303.1, -735.2], [299.6, -734.7], [300.4, -734.7], [298.7, -735], [306.3, -735.2]].map(([x, z]) => rect(x, z, 0.5, 0.5)); // on Sage's flat top: one machine, which the scan took for ten boxes lying across each other
 export const styles = { w217341967: ['brickGothic', ESC], w228473355: ['gothic', SAGE], w228473356: ['gothic', SLOANE] };
 
-export function build(k) { environment(k); sage(k); sloane(k); }
+export function build(k) { environment(k); sage(k); sloane(k); garage(k); }
+
+// The stair house of the garage on Prospect Street: the walk from Kline Tower leads through it (aerial photo of 2023). What its door is like is a guess.
+function garage(k) {
+  k.home(262, -817); const door = k.style('concrete', { wall: '#b9b0a1', trim: '#8b857b', glass: '#414e5c', base: null, doorCol: '#4b5259', win: { type: 'door', w: 1.9, h: 2.35, sp: 9, sill: 0 } });
+  k.at(249.66, -816.7, 84.67).open(0, 0.02, 0, 1.9, 2.35, door, { m: 0.12, proud: 0.06 });
+}
 
 // A frame whose x runs along the wall from a to b (left to right from outside) and whose z points outward, and the wall's length.
 const side = (f, a, b) => [f.at(a[0], a[1], -Math.atan2(b[1] - a[1], b[0] - a[0]) / RAD), Math.hypot(b[0] - a[0], b[1] - a[1])];

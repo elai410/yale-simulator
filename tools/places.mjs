@@ -2,7 +2,7 @@
 //   node tools/places.mjs [batch]                      the list
 //   node tools/places.mjs links <place or batch>       Street View and Mapillary at the spots kept for a place. For a person to open: what they see
 //                                                      there they can tell; no program reads those pictures, Google does not allow it
-//   node tools/places.mjs shoot <place or batch> [--url http://localhost:5173/] [--out .snaps/places] [--refs <folder>] [--hour 15.5]
+//   node tools/places.mjs shoot <place or batch> [--url http://localhost:5190/] [--out .snaps/places] [--refs <folder>] [--hour 15.5]
 //                                                      the game from the same spots; with a folder of reference photographs (<folder>/<place>/<photo>)
 //                                                      also one sheet per place, the photograph beside the game
 //   node tools/places.mjs check                        is every entry whole, and are its buildings on the map?
@@ -30,7 +30,7 @@ if (what === 'links') {
   }
   console.log(wrong.length ? wrong.join('\n') : `${Object.keys(places).length} places, all whole`); process.exit(wrong.length ? 1 : 0);
 } else if (what === 'shoot') {
-  const url = arg('url', 'http://localhost:5173/'), out = resolve(arg('out', '.snaps/places')), refs = arg('refs', ''), hour = +arg('hour', 15.5); mkdirSync(out, { recursive: true });
+  const url = arg('url', 'http://localhost:5190/'), out = resolve(arg('out', '.snaps/places')), refs = arg('refs', ''), hour = +arg('hour', 15.5); mkdirSync(out, { recursive: true });
   const { chromium } = await import('playwright'), b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu', '--force_high_performance_gpu', '--host-resolver-rules=MAP api.open-meteo.com 127.0.0.1:9'] }), page = await b.newPage({ viewport: { width: 1280, height: 720 } }), errors = new Set(); page.on('pageerror', e => errors.add(String(e.stack ?? e).slice(0, 300)));
   await page.addInitScript(() => { Element.prototype.requestPointerLock = async () => {}; }); await page.goto(`${url}?t=${hour}`, { waitUntil: 'commit', timeout: 60000 }); await page.waitForFunction(() => window.triton?.bench && window.yale?.pos && window.triton.ui, null, { timeout: 90000 });
   await page.evaluate(() => { triton.ui.play(); triton.setQuality('high'); triton.hideAvatar = true; }); await page.addStyleTag({ content: 'body > *:not(canvas), .minimap { opacity: 0 !important; }' }); await page.waitForTimeout(3000);

@@ -40,15 +40,16 @@ console.log('triangles', JSON.stringify(by), 'wrong way', JSON.stringify(why));
 console.log(`bad numbers ${bad}; triangles facing against their normal ${inward}; roof area ${area.toFixed(0)} m2 covered ${tri.toFixed(0)} m2, ${holes} roofs with holes, ${worst.length} wrong by over 0.5 m2`, JSON.stringify(worst.slice(0, 6)));
 console.log(`${rings} outlines, ${none} buildings without one; ${out.tunnels.length} gateways; door faces ${doors}, shop fronts ${street}`);
 
-const { cityThread } = await import('../src/city-build.js'), { LANDMARKS } = await import('../src/landmarks/index.js'), wrong = [], t4 = performance.now(); let chunks = [], cw = 0, naming = null; const lost = new Map();
+const { cityThread } = await import('../src/city-build.js'), { LANDMARKS } = await import('../src/landmarks/index.js'), { styles } = await import('../src/style-table.js'), wrong = [], half = [0, 0], free = LANDMARKS.filter(m => !m.measured).map(m => m.name); let rows0 = Infinity; const t4 = performance.now(); let chunks = [], cw = 0, naming = null; const lost = new Map();
 await new Promise((done, fail) => { // one thread, here
   const port = { postMessage(m) { if (m.failed) return fail(new Error(m.failed)); wrong.push(...m.extras?.errors ?? []); chunks = m.meshes?.chunks ?? chunks; if (m.whole) done(); } };
   cityThread(port, LANDMARKS.map(m => ({ ...m, build(k) { // which landmark a broken number comes from
     const part = k.part; k.part = small => { const p = part(small); if (!p.told) { const v = p.v; p.told = true; p.v = function (x, y, z, ...o) { if (!Number.isFinite(x + y + z)) lost.set(naming, (lost.get(naming) ?? 0) + 1); return v.call(this, x, y, z, ...o); }; } return p; };
-    naming = m.name; try { return m.build(k); } finally { k.part = part; } } })));
+    naming = m.name; const row = styles.n; rows0 = Math.min(rows0, row); try { return m.build(k); } finally { k.part = part; if (!m.measured) half[free.indexOf(m.name) % 2] += styles.n - row; } } })));
   port.onmessage({ data: { start: { id: 0, of: 1, near: { x: 34, z: 10, r: 80 } } } });
   for (const [file, f] of [['world', 'world.json.gz'], ['inner', 'dtm.tpk.gz'], ['outer', 'dtm_outer.tpk.gz'], ['city', 'city.tpk.gz']]) port.onmessage({ data: { file, bytes: load(f) } });
 });
 let all = 0; for (const c of chunks) { all += c.I.length / 3; for (const v of c.P) if (!Number.isFinite(v)) cw++; }
 console.log(`with ${LANDMARKS.length} landmarks: ${chunks.length} chunks, ${(all / 1e3).toFixed(0)}k triangles in ${(performance.now() - t4).toFixed(0)} ms; bad numbers ${cw}`, [...lost].map(([n, k]) => `${n} ${k}`).join(', ')); for (const e of wrong) console.log(e);
+{ const room = Math.floor((styles.cap - rows0) / 3); console.log(`rows of the style table: ${rows0} for the measured buildings; two threads that share the landmarks need ${half.join(' and ')}, each has ${room}`); if (Math.max(...half) > room) wrong.push(''); } // (city-build.js PLANS: the lead and two others have rows for landmarks)
 process.exitCode = bad || cw || wrong.length || inward > I * 0.001 || Math.abs(tri / area - 1) > 0.002 ? 1 : 0;

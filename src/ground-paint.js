@@ -16,7 +16,7 @@ const CLS_GROUND = '#00ff00', CLS_WOOD = '#007000', CLS_PAVED = '#00ff80', CLS_A
 const lazy = (o, make) => { let p = null; return Object.defineProperty(o, 'path', { get: () => p ??= make() }); }; // .path: its canvas path, made when first painted
 const ringPath = rings => { const P = new Path2D(); for (const r of rings) { P.moveTo(...r[0]); for (const p of r.slice(1)) P.lineTo(...p); P.closePath(); } return P; };
 let BLD = [], AREAS = {}, GATES = [], PLAZAS = [], OWN = null; export let ROADS = [], PAVING = []; // set by groundData()
-export const setPlazas = l => { PLAZAS = l.map(p => ({ ...p, box: bbox(p.r) })); OWN = null; }; // OWN: the outlines that a landmark's own paving reaches into
+export const setPlazas = l => { PLAZAS = l.map(p => ({ ...p, box: bbox(p.r) })); OWN = null; }; // OWN: the buildings that landmarks' own pavings reach into, and which
 // B: buildings with outlines; world: world.json; paving: the packed survey
 export function groundData({ B, world, paving }) {
   OWN = null; BLD = B.filter(b => b.rings.length).map(({ rings, box }) => lazy({ box }, () => ringPath(rings))); const boxed = list => list.map(a => { const rings = a.r.map(pts); return { rings, box: bbox(rings[0]), n: a.n, t: a.t }; });
@@ -78,8 +78,8 @@ export function paintGroundInto(c, R) {
   c.lineCap = 'round';
   for (const [w, a] of [[3.0, 0.05], [1.5, 0.07]]) { c.strokeStyle = `rgba(40,30,20,${a})`; c.lineWidth = w; for (const { path, box } of BLD) if (inView(box, WALL)) c.stroke(path); }
   c.fillStyle = WALK; for (const { path, box } of BLD) if (inView(box)) c.fill(path, 'evenodd'); // the floor of a cloister, or a strip before a front that stands further back than the survey has it
-  OWN ??= BLD.filter(({ box: b }) => PLAZAS.some(({ col, box: p }) => col && b[0] < p[2] && b[2] > p[0] && b[1] < p[3] && b[3] > p[1]));
-  for (const { path, box: b } of OWN) if (inView(b)) { c.save(); c.clip(path, 'evenodd'); for (const { r, box, col } of PLAZAS) if (col && inView(box)) { c.fillStyle = col; trace(c, [r]); c.fill(); } c.restore(); } // (but a landmark's own paving goes right up to its walls)
+  OWN ??= BLD.flatMap(b => { const [x0, z0, x1, z1] = b.box, own = PLAZAS.filter(({ col, box: p }) => col && x0 < p[2] + 1.5 && x1 > p[0] - 1.5 && z0 < p[3] + 1.5 && z1 > p[1] - 1.5); return own.length ? [{ b, own }] : []; });
+  for (const { b, own } of OWN) if (inView(b.box)) { c.save(); c.clip(b.path, 'evenodd'); for (const { r, box, col } of own) if (inView(box)) { c.fillStyle = col; trace(c, [r]); c.fill(); } c.restore(); } // (but a landmark's own paving goes right up to its walls)
   c.lineCap = 'butt'; c.strokeStyle = WALK; for (const { w, p, box } of GATES) if (inView(box, w)) { lineOf(c, p); c.lineWidth = w + 0.3; c.stroke(); } c.lineCap = 'round'; // the floor of a gateway
   if (R.fine) paintJoints(c, cells);
   CULL = null;

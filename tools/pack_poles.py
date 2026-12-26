@@ -3,7 +3,7 @@
 #   python tools/pack_poles.py   -> data/raw/poles.json, rows of trees.npy that tools/place.mjs leaves out   (seconds; after pack_trees.py and fetch_green.py)
 # On the campus every one of them was looked at in the state's photo of March 2023, 7.5 cm to the dot: what stood there with branches stays a tree,
 # even with no leaf in July (behind a tall building that leans over it in the picture, in its shade, cut down in between). Further out only the plain cases go.
-import json
+import hashlib, json
 import numpy as np
 from scipy.spatial import cKDTree
 from campus import CORE, RAW
@@ -45,4 +45,4 @@ if __name__ == '__main__':
     for l, v in ((TREES, False), (POLES, True)):
         d, i = by.query(l); no[i[d < 1.5]] = v
         for p in np.array(l)[d >= 1.5]: print('the scan has nothing at', *p)
-    json.dump(np.flatnonzero(no).tolist(), open(f'{RAW}/poles.json', 'w')); print(f'{no.sum()} of {len(T)} are no trees, {(no & here).sum()} of them on the campus')
+    json.dump({'of': hashlib.sha1(open(f'{RAW}/trees.npy', 'rb').read()).hexdigest(), 'rows': np.flatnonzero(no).tolist()}, open(f'{RAW}/poles.json', 'w')); print(f'{no.sum()} of {len(T)} are no trees, {(no & here).sum()} of them on the campus')

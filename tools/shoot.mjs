@@ -22,7 +22,7 @@ if (!arg('serve', false)) {
 // It stays out of the way of whatever else the PC is doing: low priority, and the slower of two graphics chips (--gpu high: the faster one).
 const { chromium } = await import('playwright'), os = await import('node:os'); try { if (arg('prio', 'low') === 'low') os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL); } catch {} // (--prio normal: when the PC is so busy that a modest process never gets its turn)
 const browser = await chromium.launch({ channel: arg('channel', 'chrome'), headless: true, timeout: 180000, args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu', arg('gpu', 'low') === 'high' ? '--force_high_performance_gpu' : '--force_low_power_gpu', '--disable-gpu-vsync'] });
-let page = null, errors = [], size = '', loadS = 0, gpu = '';
+let page = null, errors = [], size = '', loadS = 0, gpu = '', lens = 55; // (lens: the game's own; said with every picture, for otherwise it eases back from the last --fov through several of them)
 async function open() {
   const t0 = Date.now();
   await page?.close(); errors = []; const [w, h] = (size || '1280x800').split('x').map(Number); page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
@@ -32,6 +32,7 @@ async function open() {
   await page.waitForFunction(() => !!window.triton?.bench && !!window.yale?.pos && !!window.yale.labDone, null, { timeout: 900000, polling: 500 });
   await page.addStyleTag({ content: 'body > *:not(canvas) { display: none !important; }' });
   loadS = +((Date.now() - t0) / 1000).toFixed(1);
+  lens = await page.evaluate(() => triton.camera.fov);
   gpu = await page.evaluate(() => { triton.renderer.setAnimationLoop(null); const g = triton.renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL).replace(/^ANGLE \(|, D3D11\)$/g, '') : '?'; });
   await page.evaluate(() => yale.labDone.then(() => { triton.live.weather = false; triton.tod.weather.on = 0; })); // (the real weather stays out of the pictures: under clouds every colour looks dull)
 }
@@ -52,8 +53,8 @@ async function shoot(job) {
         eye = [e[0], S.heightAt(...e) + +h, e[1]]; at = [a[0], y + t[1], a[1]];
       } else { const [p, q] = s.split('>').map(num); if (!q || p.length < 3) return 'cannot read the view ' + s; eye = [p[0], S.heightAt(p[0], p[2]) + p[1], p[2]]; at = [q[0], S.heightAt(q[0], q[2]) + q[1], q[2]]; }
       if ([...eye, ...at].some(v => !Number.isFinite(v))) return 'cannot read the view ' + s;
-      S.pos.set(at[0], S.heightAt(at[0], at[2]), at[2]); T.hideAvatar = true; T.freeCam = { pos: eye, at, fov }; await S.murals.ready(eye); T.step(8); return { jpg: T.renderer.domElement.toDataURL('image/jpeg', 0.9).split(',')[1] }; // (read in the same task that drew it: a page whose loop is stopped does not repaint for a screenshot)
-    }, { s, F: r, fov: job.fov || undefined });
+      S.pos.set(at[0], S.heightAt(at[0], at[2]), at[2]); T.hideAvatar = true; T.freeCam = { pos: eye, at, fov }; await S.murals.ready(eye, fov); T.step(8); return { jpg: T.renderer.domElement.toDataURL('image/jpeg', 0.9).split(',')[1] }; // (read in the same task that drew it: a page whose loop is stopped does not repaint for a screenshot)
+    }, { s, F: r, fov: job.fov || lens });
     if (!got.jpg) { r.error = [r.error, got].filter(Boolean).join('; '); continue; }
     const f = join(job.out, `${job.name}-${name}.jpg`); writeFileSync(f, Buffer.from(got.jpg, 'base64')); files.push(f.replaceAll('\\', '/'));
   }

@@ -36,7 +36,7 @@ def flat(p): return [c for x, z in p for c in (dm(x), dm(z))]
 def rings(g, tol=.5): return [[flat(list(r.coords)[:-1]) for r in (p.exterior, *p.interiors)] for p in shapely.get_parts(g.simplify(tol)) if p.geom_type == 'Polygon' and p.area > 4]
 
 
-HANDS = {i for f in glob.glob('src/landmarks/*.js') for i in re.findall(r'\b[wrm]\d{3,}\b', open(f, encoding='utf8').read())}  # buildings with parts made by hand: those were fitted to the boxes as measured
+HANDS = {i for f in glob.glob('src/landmarks/*.js') for i in re.findall(r'\b[wrm]\d{3,}(?:-\d+)?\b', open(f, encoding='utf8').read())}  # buildings with parts made by hand: those were fitted to the boxes as measured
 GRID = 12; _s, _t = np.meshgrid(*[(np.arange(GRID) + .5) / GRID * 2 - 1] * 2)
 
 
@@ -158,23 +158,37 @@ def city(BLD):
     print(f"{len(M['mp'])} models, {len(BLD)} buildings ({len(strips)} are strips along another), {len(M['px'])} points, {len(M['cy'])} corners, {len(M['own'])} roof faces, {len(M['fk'])} dormers and chimneys ({LOST[1]} of {LOST[0]} left out, {LOST[2]} trimmed); kinds", dict(zip(*np.unique([e['k'] for e in BLD], return_counts=True))))
 
 
+def legs(p, ladder):  # a crosswalk mapped round a corner is one over either street: cut where it turns by more than 40 degrees; both stop short of that corner, so that their lines meet there and do not cross
+    P = [np.array(q, float) for q in p]; k = [0]; back = 1.5 if ladder else 1.0
+    for i in range(1, len(P) - 1):
+        a, b = P[i] - P[k[-1]], P[i + 1] - P[i]
+        if a @ b < .77 * np.hypot(*a) * np.hypot(*b): k.append(i)
+    k.append(len(P) - 1)
+    for i, j in zip(k, k[1:]):
+        l = np.hypot(*(P[j] - P[i])); u = (P[j] - P[i]) / max(l, 1e-6) * back; a, b = P[i] + u * (i > 0), P[j] - u * (j < len(P) - 1)
+        if l > 3 + back * ((i > 0) + (j < len(P) - 1)): yield flat([a, b]) + [ladder]
+
+
 def streets():
-    roads, lanes, cross, gates = [], [], [], []; decks = {i for d in json.load(open(f'{RAW}/bridges.json'))['decks'] for i in d['ids']}
+    roads, lanes, cross, gates, meet = [], [], [], [], defaultdict(list); decks = {i for d in json.load(open(f'{RAW}/bridges.json'))['decks'] for i in d['ids']}
     for w in osm.WAYS.values():
         t = w.get('tags', {}); hw = t.get('highway', ''); p = osm.line(w)
         if len(p) < 2 or t.get('indoor') == 'yes' or t.get('tunnel') == 'yes': continue
         hw = {'trunk': 'primary', 'motorway': 'primary', 'motorway_link': 'primary_link', 'trunk_link': 'primary_link', 'secondary_link': 'primary_link'}.get(hw, hw)
         if t.get('footway') == 'crossing' and t.get('crossing') not in ('unmarked', 'no') and t.get('crossing:markings') != 'no':
             L = shapely.LineString(p)
-            if 3 < L.length < 40: cross.append(flat([p[0], p[-1]]) + [1 if t.get('crossing:markings') in ('zebra', 'ladder', 'zebra:double', 'ladder:skewed') or t.get('crossing') == 'zebra' else 0])
+            if 3 < L.length < 40: cross += legs(p, 1 if t.get('crossing:markings') in ('zebra', 'ladder', 'zebra:double', 'ladder:skewed') or t.get('crossing') == 'zebra' else 0)
         if (t.get('tunnel') == 'building_passage' or t.get('covered') in ('yes', 'arcade')) and hw in WIDTH: gates.append([4.2 if hw in CAR else 2.6] + flat(p))
         if hw not in WIDTH or t.get('area') == 'yes': continue
         q = list(shapely.LineString(p).simplify(.35).coords); wd = road_width({**t, 'highway': hw})
         cls = 3 if hw == 'pedestrian' else 1 if hw in CAR else 2 if hw in ('path', 'track', 'bridleway') or t.get('surface') in ('fine_gravel', 'gravel', 'dirt', 'ground', 'compacted') else 4 if hw == 'steps' else 0
         up = 1 if t.get('bridge') or int(t.get('layer', '0') or 0) > 0 else 0
         roads.append([wd, cls] + flat(q))
-        if cls == 1 and hw != 'service' and (not up or w['id'] in decks): x = cross_section({**t, 'highway': hw}); lanes.append([len(roads) - 1, x['back'], x['fwd'], *x['bike'], *x['park']])
-    return roads, lanes, cross, gates
+        if cls == 1 and hw != 'service' and (not up or w['id'] in decks):
+            x = cross_section({**t, 'highway': hw}); lanes.append([len(roads) - 1, x['back'], x['fwd'], *x['bike'], *x['park']])
+            for i, n in enumerate(p): a, b = p[max(i - 1, 0)], p[min(i + 1, len(p) - 1)]; meet[n].append((len(roads) - 1, wd / 2, math.atan2(b[1] - a[1], b[0] - a[0])))
+    crossings = [[i, *flat([n]), round(max(o / abs(s) for j, o, v in l if (s := math.sin(v - u)) and abs(s) > .5) * 10)] for n, l in meet.items() for i, _, u in l if any(abs(math.sin(v - u)) > .5 for *_, v in l)]
+    return roads, lanes, cross, gates, crossings  # crossings: where another street runs across [street, x, z, how far that one reaches along it to either side], decimetres
 
 
 def land():
@@ -194,10 +208,10 @@ def plazas():  # the paved squares, and the walks mapped with their true shapes,
 
 
 def main():
-    t0 = time.time(); BLD = []; city(BLD); roads, lanes, cross, gates = streets(); A = land()
+    t0 = time.time(); BLD = []; city(BLD); roads, lanes, cross, gates, crossings = streets(); A = land()
     W = {'v': 1, 'origin': [LAT0, LON0, round(KX, 4), round(KZ, 4)], 'zero': ZERO, 'buildings': BLD, 'roads': roads, 'lanes': lanes, 'gates': gates, 'areas': A, 'paved': plazas()}
     write('world.json.gz', json.dumps(W, separators=(',', ':'), ensure_ascii=False).encode())
-    with open(f'{RAW}/crossings.json', 'w') as f: json.dump(cross, f)  # (tools/place.mjs)
+    with open(f'{RAW}/crossings.json', 'w') as f: json.dump({'walks': cross, 'streets': crossings}, f)  # (tools/place.mjs)
     print(f"{len(roads)} ways ({len(lanes)} with lanes), {len(cross)} crosswalks, {len(gates)} gateways,", ', '.join(f'{k} {len(v)}' for k, v in A.items()), f'; {time.time() - t0:.0f} s')
 
 
