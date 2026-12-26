@@ -49,6 +49,7 @@ function gate(k) {
     n.ball(t * 0.32, 2.37, 6.87, 0.09, stone, { n: 8, m: 4 }); n.box(t * 0.32, 2.3, 0.1, 0.14, 6.62, 6.84, stone, flat);
   }
   n.ball(0, 2.36, 6.87, 0.19, stone, { n: 12, m: 6 });
+  n.box(5.2, -2.45, 0.05, 0.5, 5.62, 5.68, dark, flat); n.lathe(5.2, -2.6, [[0.25, 5.1], [0.17, 5.22], [0.13, 5.45], [0.06, 5.56], [0, 5.62]], dark, { n: 10, soft: true }); // the bell, on the side of the graves
   [...'THE DEAD SHALL BE RAISED.'].forEach((ch, i) => { // cut into the lintel
     const x0 = -1.93 + i * 0.155, at = p => [x0 + p[0] * 0.028, 5.93 + p[1] * 0.053];
     for (const run of (FONT[ch] ?? '').split(' ')) for (let j = 0; j + 3 < run.length; j += 2) { const [a, b] = [at([+run[j], +run[j + 1]]), at([+run[j + 2], +run[j + 3]])], L = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / L * 0.016, (b[1] - a[1]) / L * 0.016];
@@ -72,7 +73,7 @@ function chapel(k) {
   for (let i = 0; i + 1 < a.length; i++) { const [p, q] = [b[i], b[i + 1]]; f.face([a[i], a[i + 1], q, p].map(([x, y]) => [x, y, 3.95]), brick, { flags: T, out: [0, 0, 1] }); f.face([[...p, 3.95], [...q, 3.95], [...q, 0], [...p, 0]], brick, { flags: k.F.ROOF, out: [p[0] + q[0], 1, 0] }); }
   for (const t of [-1, 1]) { f.box(t * 2.2, 3.72, 0.5, 0.5, 3.75, 4.3, brick, { flags: T, roof: brick }); f.cap(rect(t * 2.2, 3.72, 0.5, 0.5), 3.75, brick, { flags: T, up: false }); n.open(t * 0.36, 5.05, 3.65, 0.44, 1.3, light, { rise: 0.42, m: 0.1 }); n.box(t * 1.55, 3.68, 0.6, 0.06, 1.5, 2.4, fan, { plain: true }); }
   n.box(0, 3.72, 1.7, 0.16, 4.87, 4.99, brick, { flags: T }); n.open(0, 0.32, 3.65, 1.7, 3.2, fan, { rise: 1.05, m: 0.2, proud: 0.1 }); n.box(0, 3.76, 1.5, 0.14, 0.3, 2.45, fan, { plain: true, roof: fan }); n.steps(0, 3.65, 2.6, 2, brick);
-  const gilt = k.style('brownstone', { ...o, mat: 'plain', wall: '#d8b04a', trim: '#d8b04a', win: NONE }); for (const t of [-1, 1]) n.face([[0, 6.55, 3.7], [t * 0.36, 6.82, 3.72], [t * 0.4, 6.6, 3.72], [t * 0.24, 6.42, 3.72], [0, 6.45, 3.7]], gilt, { flags: T, out: [0, 0, 1] }); // the gilded moth
+  const bronze = k.style('brownstone', { ...o, mat: 'plain', wall: '#7d6b58', trim: '#7d6b58', win: NONE }); for (const t of [-1, 1]) n.face([[0, 6.55, 3.7], [t * 0.36, 6.82, 3.72], [t * 0.4, 6.6, 3.72], [t * 0.24, 6.42, 3.72], [0, 6.45, 3.7]], bronze, { flags: T, out: [0, 0, 1] }); // the moth
   for (const t of [-1, 1]) { const g = n.at(t * 3.8, 0, t * 90); for (const x of [-0.85, 0, 0.85]) g.open(x, 1.6, 0, 0.5, 1.9, light, { rise: 0.45, m: 0.12 }); g.open(0, 5, 0, 0.42, 1.1, light, { rise: 0.4, m: 0.1 }); for (const x of [-1.7, -4.2]) n.open(0.2 + t * 2.5, 1.3, x - 3.4, 0.8, 1.9, light, { turn: t * 90, rise: 0.3, m: 0.12 }); }
 }
 
@@ -89,7 +90,7 @@ function leaf(g, L, s, sag, o) {
 const WALL = [[-71.9, -272.7], [-124.3, -559.2], [39.6, -517.6], [128.4, -422.6], [181.4, -360.2], [139.8, -157]], FENCES = [[[139.8, -157], [32.6, -215.5]], [[20, -222.8], [-71.9, -272.7]]];
 const along = (a, b, step, fn) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / step)), d = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; for (let i = 0; i < n; i++) { const p = i / n, q = (i + 1) / n; fn([a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p], [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q], d, L / n, i); } };
 function enclosure(k, iron, T) {
-  const s = plainRow(k, { wall: '#8a6b5b', mat: 'granite', trim: '#9d8070', roof: '#9d8070' }), W = k.at(0, 0, 0, 0), h = (p, n, q) => k.ground(p[0] - n[0] * q, p[1] - n[1] * q); // (n: to the inside; q > 0: outside)
+  const s = plainRow(k, { wall: '#6f5049', mat: 'granite', trim: '#9d8070', roof: '#9d8070' }), W = k.at(0, 0, 0, 0), h = (p, n, q) => k.ground(p[0] - n[0] * q, p[1] - n[1] * q); // (n: to the inside; q > 0: outside)
   const N = WALL.map((_, i) => { const [p, q] = [Math.max(0, i - 1), Math.min(4, i)].map(j => { const [a, b] = [WALL[j], WALL[j + 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(a[1] - b[1]) / L, (b[0] - a[0]) / L]; }), c = 1 + p[0] * q[0] + p[1] * q[1]; return [(p[0] + q[0]) / c, (p[1] + q[1]) / c]; }); // the corners are mitred, so that the walls meet
   for (let i = 0; i < 5; i++) along(WALL[i], WALL[i + 1], 13, (a, b, d, _, j) => {
     k.home(...a); const n = [-d[1], d[0]], m = [j ? n : N[i], Math.hypot(b[0] - WALL[i + 1][0], b[1] - WALL[i + 1][1]) < 1 ? N[i + 1] : n], E = [a, b];
@@ -99,9 +100,9 @@ function enclosure(k, iron, T) {
   });
   WALL.forEach((p, i) => { k.home(...p); const g = k.at(...p, i % 5 ? 11.9 : -29.5), y = Math.max(0, ...[-1.5, 1.5].map(q => h(p, N[i], q) - g.y)) + 2.5; g.loft(rect(0, 0, 1.3, 1.3), -1.5, rect(0, 0, 0.95, 0.95), y, s, { flags: k.F.PLAIN }); g.box(0, 0, 1.12, 1.12, y, y + 0.2, s, { plain: true, roof: s }); }); // square pillars at the corners, leaning in as they rise
   for (const [A, B] of FENCES) along(A, B, 8.6, (a, b, d, L, i) => { // pickets between cast-iron posts, each stretch level with its own ground
-    k.home(...a); const y0 = k.ground(...a), y1 = k.ground(...b), g = k.at(...a, -Math.atan2(d[1], d[0]) * 180 / Math.PI, y0).near, m = Math.round(L / 0.28), up = u => (y1 - y0) * u;
-    if (i) { g.box(0, 0, 0.26, 0.26, -0.5, 0.4, iron, { plain: true }); for (const p of [-1, 1]) for (const q of [-1, 1]) g.box(p * 0.12, q * 0.12, 0.06, 0.06, 0.4, 2.05, iron, { plain: true, top: false }); g.box(0, 0, 0.3, 0.3, 1.1, 1.2, iron, { plain: true }); g.box(0, 0, 0.3, 0.3, 2.05, 2.2, iron, { plain: true }); g.loft(rect(0, 0, 0.3, 0.3), 2.2, rect(0, 0, 0.44, 0.44), 2.34, iron, { ...T, top: true }); g.lathe(0, 0, [[0.05, 2.34], [0.13, 2.5], [0.05, 2.6], [0, 2.68]], iron, { n: 6 }); } // an open pier, its coved cornice and its urn
-    for (let j = 1; j < m; j++) bar(g, j * L / m, up(j / m) + 0.08, up(j / m) + 1.95, 0.02, iron, T); for (const [y, t] of [[0.18, 0.06], [1.45, 0.05], [1.68, 0.06]]) rail(g, 0, y, L, up(1) + y, t, iron, T);
+    k.home(...a); const y0 = k.ground(...a), y1 = k.ground(...b), g = k.at(...a, -Math.atan2(d[1], d[0]) * 180 / Math.PI, y0).near, m = Math.round(L / 0.21), up = u => (y1 - y0) * u;
+    if (i) { g.box(0, 0, 0.26, 0.26, -0.5, 0.4, iron, { plain: true }); for (const p of [-1, 1]) for (const q of [-1, 1]) g.box(p * 0.12, q * 0.12, 0.06, 0.06, 0.4, 2.05, iron, { plain: true, top: false }); g.box(0, 0, 0.3, 0.3, 1.1, 1.2, iron, { plain: true }); g.box(0, 0, 0.3, 0.3, 2.05, 2.2, iron, { plain: true }); g.loft(rect(0, 0, 0.3, 0.3), 2.2, rect(0, 0, 0.44, 0.44), 2.34, iron, { ...T, top: true }); g.lathe(0, 0, [[0.07, 2.34], [0.09, 2.4], [0.17, 2.5], [0.17, 2.66], [0.22, 2.72], [0, 2.73]], iron, { n: 8 }); } // an open pier, its coved cornice and its urn
+    for (let j = 1; j < m; j++) { const x = j * L / m, y = up(j / m); bar(g, x, y + 0.08, y + 1.76, 0.02, iron, T); for (const t of [-1, 1]) g.face([[x - 0.045, y + 1.74, t * 0.014], [x + 0.045, y + 1.74, t * 0.014], [x, y + 2.02, t * 0.014]], iron, { ...T, out: [0, 0, t] }); } for (const [y, t] of [[0.18, 0.06], [1.45, 0.05], [1.68, 0.06]]) rail(g, 0, y, L, up(1) + y, t, iron, T);
   });
 }
 
@@ -112,7 +113,7 @@ const read = (text, sizes, each) => { let p = 0; const next = n => { let v = 0; 
 const across = q => q / 10 - 230, along_ = q => q / 10 - 310;
 function graves(k) {
   let seed = 1797; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, F = k.F, grid = k.at(37.6, -220.8, -11.9, 0), flat = c => plainRow(k, { mat: 'plain', roofMat: 'plain', ...c });
-  const pale = flat({ wall: '#cfcbc0', trim: '#b9b6ad', roof: '#a9a69c' }), warm = flat({ wall: '#b8aa94', trim: '#a0958a', roof: '#c2b7a2' }), red = flat({ wall: '#8f6450', trim: '#7d5648', roof: '#a07661' }), dark = flat({ wall: '#6a6766', trim: '#585759', roof: '#7b7976' });
+  const pale = flat({ wall: '#cfcbc0', trim: '#b9b6ad', roof: '#a9a69c' }), warm = flat({ wall: '#b8aa94', trim: '#a0958a', roof: '#c2b7a2' }), red = flat({ wall: '#83594a', trim: '#745045', roof: '#936a59' }), dark = flat({ wall: '#6a6766', trim: '#585759', roof: '#7b7976' });
   const T3 = [F.PLAIN, F.TRIM, F.ROOF | F.FLAT], tone = r => { const s = r < 0.56 ? pale : r < 0.76 ? warm : r < 0.89 ? red : dark; return [s, T3[Math.floor(rnd() * 3)]]; };
   const at = (u, v) => { const [x, , z] = grid.pt([u, 0, v]); k.home(x, z); return k.at(x, z, 78.1, k.ground(x, z)); }; // +x runs along the row
   // a tablet: square, round-headed, with shoulders, or peaked; its back and front and the narrow sides, thinning to an edge at the top
@@ -134,7 +135,8 @@ function graves(k) {
     if (H > 1.75) return monument(f, [0, 0, 1, 2, 3, 5][Math.floor(rnd() * 6)], t, H);
     if (wide > 0.75 && H > 0.6) return monument(h, H < 1.05 ? 4 : 1 + Math.floor(rnd() * 2), t, H);
     if (H > 1.3 && rnd() < 0.4) return monument(h, [0, 1, 2, 3][Math.floor(rnd() * 4)], t, H);
-    tablet(h, 0.25 + Math.min(0.18, H * 0.13) + rnd() * 0.05, H, style, row, (rnd() - 0.5) * 0.09);
+    const w = 0.25 + Math.min(0.18, H * 0.13) + rnd() * 0.05, stands = H > 0.95 && rnd() < 0.4; if (stands) h.box(0, 0, w * 2 + 0.22, 0.4, -0.3, 0.2, row[0], { flags: F.TRIM, under: false }); // some on a plinth
+    tablet(h, w, H, style, row, stands ? 0 : (rnd() - 0.5) * 0.09);
   });
   // the clipped hedges and ground cover (the evergreens are trees: tools/place.mjs)
   const leaf = flat({ wall: '#5f8550', trim: '#5f8550', roof: '#749a5c' }), P = { flags: F.PLAIN };
@@ -144,10 +146,10 @@ function graves(k) {
     const at3 = (i, t, q) => [E[i][0] + n[0] * t, y[i] + q, E[i][1] + n[1] * t]; W.face([at3(0, 1, h), at3(1, 1, h), at3(1, -1, h), at3(0, -1, h)], warm, { flags: F.ROOF | F.FLAT, out: [0, 1, 0] }); for (const t of [-1, 1]) W.face([at3(0, t, -0.25), at3(1, t, -0.25), at3(1, t, h), at3(0, t, h)], warm, { flags: F.TRIM, out: [n[0] * t, 0, n[1] * t] }); });
   const world = (a, b) => { const [x, , z] = grid.pt([across(a), 0, along_(b)]); return [x, z]; };
   read(CURBS, [2, 2, 2, 2], (a, b, c, d) => curb(world(a, b), world(c, d), 0.2, 0.24));
-  for (const line of EDGES.split(' ')) { let last = null; read(line, [2, 2], (a, b) => { const p = world(a, b); if (last) curb(last, p, 0.16, 0.09); last = p; }); }
-  // the oldest stones, brought here from the Green, lean against the west and the north wall
-  for (const i of [0, 1, 2]) { const [A, B] = [WALL[i], WALL[i + 1]], L = Math.hypot(B[0] - A[0], B[1] - A[1]), d = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], n = [-d[1], d[0]]; for (let q = 4; q < L - 3; q += 1.15 + rnd() * 0.9) { const x = A[0] + d[0] * q + n[0] * 0.72, z = A[1] + d[1] * q + n[1] * 0.72; k.home(x, z);
-    tablet(k.at(x, z, Math.atan2(n[0], n[1]) * 180 / Math.PI, k.ground(x, z)).near, 0.2 + rnd() * 0.1, 0.45 + rnd() * 0.55, 1 + Math.floor(rnd() * 2), [rnd() < 0.6 ? red : dark, T3[Math.floor(rnd() * 3)]], -0.24); } }
+  for (const line of EDGES.split(' ')) { let last = null; read(line, [2, 2], (a, b) => { const p = world(a, b); if (last) curb(last, p, 0.16, 0.05); last = p; }); }
+  // the oldest stones, brought here from the Green, stand edge to edge against the west and the north wall
+  for (const i of [0, 1, 2]) { const [A, B] = [WALL[i], WALL[i + 1]], L = Math.hypot(B[0] - A[0], B[1] - A[1]), d = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], n = [-d[1], d[0]]; for (let q = 4; q < L - 3; q += 0.62 + rnd() * 0.06) { const x = A[0] + d[0] * q + n[0] * 0.52, z = A[1] + d[1] * q + n[1] * 0.52; k.home(x, z);
+    tablet(k.at(x, z, Math.atan2(n[0], n[1]) * 180 / Math.PI, k.ground(x, z)).near, 0.24 + rnd() * 0.055, 0.5 + rnd() * 0.45, 1 + Math.floor(rnd() * 2), [rnd() < 0.5 ? red : dark, T3[Math.floor(rnd() * 3)]], -0.1); } }
 }
 
 export function build(k) {
