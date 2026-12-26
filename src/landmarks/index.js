@@ -53,6 +53,7 @@ import * as hospital from './hospital.js';
 import * as houses from './houses.js';
 import * as humanities from './humanities.js';
 import * as ingalls from './ingalls.js';
+import * as jeCourtyard from './je-courtyard.js';
 import * as kline from './kline.js';
 import * as kroon from './kroon.js';
 import * as laCasa from './la-casa.js';
@@ -63,20 +64,25 @@ import * as linslyChittenden from './linsly-chittenden.js';
 import * as louisLunch from './louis-lunch.js';
 import * as marshHall from './marsh-hall.js';
 import * as medical from './medical.js';
+import * as morseCourt from './morse-court.js';
 import * as morseStiles from './morse-stiles.js';
 import * as motw from './motw.js';
+import * as murrayCourts from './murray-courts.js';
 import * as murrayFranklin from './murray-franklin.js';
 import * as nacc from './nacc.js';
 import * as oldCampus from './old-campus.js';
 import * as oldCampusStatues from './old-campus-statues.js';
+import * as olmo from './olmo.js';
 import * as osborn from './osborn.js';
 import * as payneWhitney from './payne-whitney.js';
 import * as peabody from './peabody.js';
 import * as phelps from './phelps.js';
+import * as piersonCourts from './pierson-courts.js';
 import * as powerPlant from './power-plant.js';
 import * as publicLibrary from './public-library.js';
 import * as rudolph from './rudolph.js';
 import * as scienceHill from './science-hill.js';
+import * as sillimanCourt from './silliman-court.js';
 import * as sillimanTd from './silliman-td.js';
 import * as skullBones from './skull-bones.js';
 import * as skyline from './skyline.js';
@@ -93,18 +99,21 @@ import * as unitedChurch from './united-church.js';
 import * as universityTheatre from './university-theatre.js';
 import * as vanderbilt from './vanderbilt.js';
 import * as weirHall from './weir-hall.js';
+import * as whitneyShops from './whitney-shops.js';
+import * as willoughbys from './willoughbys.js';
 import * as wolfsHead from './wolfs-head.js';
 import * as woodbridge from './woodbridge.js';
+import * as yorkStreet from './york-street.js';
 import * as yorkTowers from './york-towers.js';
 
 export const LANDMARKS = [
   aacc, afamHouse, artGallery, battell, beinecke, berkeleyWlh, bicentennial, bingham, branfordSaybrook, bridges, britishArt,
   broadway, cemetery, chapelSquare, chapelYork, christChurch, churchStreet, cityHall, civic, connecticut, countyCourthouse,
-  crossCampus, davenportPierson, divinity, downtown, durfeeWelch, dwight, elmStreet, engineering, evansHall, farnamLawrance,
+  crossCampus, sillimanCourt, davenportPierson, divinity, downtown, durfeeWelch, dwight, elmStreet, engineering, evansHall, farnamLawrance,
   federalCourthouse, federalPlaza, gardenSculptures, green, greenChurches, greenFence, greenHall, hallOfRecords, harkness, hillhouse,
-  hillhouseEast, hospital, houses, humanities, ingalls, kline, kroon, laCasa, laboratories, lanmanWright, lawSchool,
-  linslyChittenden, louisLunch, marshHall, medical, morseStiles, motw, murrayFranklin, nacc, oldCampus, oldCampusStatues, osborn,
-  payneWhitney, peabody, phelps, powerPlant, publicLibrary, rudolph, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys,
+  hillhouseEast, hospital, houses, humanities, ingalls, jeCourtyard, kline, kroon, laCasa, laboratories, lanmanWright, lawSchool,
+  linslyChittenden, louisLunch, marshHall, medical, morseCourt, morseStiles, motw, murrayCourts, murrayFranklin, nacc, oldCampus, oldCampusStatues, olmo, osborn,
+  payneWhitney, peabody, phelps, piersonCourts, powerPlant, publicLibrary, rudolph, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys,
   stations, sterling, streetHall, tombs, trinityGreen, trumbullJeHopper, trustTower, unitedChurch, universityTheatre, vanderbilt,
-  weirHall, wolfsHead, woodbridge, yorkTowers,
+  weirHall, whitneyShops, willoughbys, wolfsHead, woodbridge, yorkStreet, yorkTowers,
 ];
