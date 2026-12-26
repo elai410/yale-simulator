@@ -175,7 +175,7 @@ class Frame {
   }
 
   light(x, y, z, r = 14, reach = 10, amount = 0.6) { const P = this.pt([x, y, z]); this.k.lights.push([P[0], P[1], P[2], r, reach, amount]); } // a floodlight at night: r metres round, reaching this high
-  pave(ring, col = '#d9cdb8') { this.k.paves.push({ r: ring.map(p => { const P = this.pt([p[0], 0, p[1]]); return [P[0], P[2]]; }), col }); } // paving on the ground (no grass); col null: only keep the grass away
+  pave(ring, col = '#d9cdb8', joints = null) { this.k.paves.push({ r: ring.map(p => { const P = this.pt([p[0], 0, p[1]]); return [P[0], P[2]]; }), col, joints, deg: -Math.atan2(this.dir([1, 0, 0])[2], this.dir([1, 0, 0])[0]) * 180 / Math.PI }); } // joints: 'pavers' or 'slabs', drawn underfoot; paving on the ground (no grass); col null: only keep the grass away
 }
 
 // parts: { mass(x, z), small(x, z) } of city-mesh.js; ground(x, z): height of the land; find(id): a building's record
