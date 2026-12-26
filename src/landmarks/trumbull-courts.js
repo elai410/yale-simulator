@@ -3,7 +3,7 @@
 // and the forecourt behind the head of college's gate on the old High Street. Called by trumbull-je-hopper.js, in its frame T:
 // +x east along Elm Street, +z towards it; the hall's front to the court is at z = 5.5, the library's at z = -32.
 import { ngon, rect } from '../landmark-kit.js';
-import { archRing, block, doorway, gardenWall, grille, iron, lantern, oak, onLand, oriel, portal, saint, copper } from './college-parts.js';
+import { archRing, block, doorway, gardenWall, iron, lantern, oak, onLand, oriel, portal, saint, copper } from './college-parts.js';
 
 const FLAG = '#aeb0ab', BRICKS = '#bd9279', MULCH = '#94795f'; // bluestone flags, the brick walk, bark round the trees
 export const ROOF = '#7b8078'; // graduated slate, grey-green
@@ -83,9 +83,9 @@ export function courts(k, T, { TG, TB, lime, tudor, oaken, dark, hedge }) {
   // ---- Stone Court: flags from wall to wall
   T.pave([[31.2, 1], [41.8, 1], [41.8, 14.4], [31.2, 14.4]], FLAG);
 
-  // ---- the head of college's gate, 100 High Street: a low gatehouse between the college and the library, pierced iron leaves in a deep arch, four lights over it
+  // ---- the head of college's gate, 100 High Street: a low gatehouse between the college and the library, pierced green bronze leaves in a deep arch, four lights over it
   { const g = onLand(T, 49.72, -10.85, 90), n = g.near; block(g, 0, 0.1, 4.7, 0.36, -1, 6.35, TG, 'flrt'); const p = g.at(0, 0.27); portal(p, 2.5, 1.55, 1.75, lime, { W: 3.5, H: 3.9, orders: 2, dep: 0.16, step: 0.2, arms: 0, gates: false });
-    p.face(Array.from({ length: 11 }, (_, i) => { const x = 1.25 * Math.sin((i / 10 - 0.5) * Math.PI); return [x, i % 10 ? 1.55 + 1.75 * Math.sqrt(1 - (x / 1.25) ** 2) : 0, 0.06]; }), dark, { out: [0, 0, 1] }); grille(p, 2.5, 1.55, 1.75, 0.12); archRing(n, 0, 0.27, 3.3, 1.4, 1.5, 2.35, 0.4, 0.12, TG, { jambs: false });
+    p.face(Array.from({ length: 11 }, (_, i) => { const x = 1.25 * Math.sin((i / 10 - 0.5) * Math.PI); return [x, i % 10 ? 1.55 + 1.75 * Math.sqrt(1 - (x / 1.25) ** 2) : 0, 0.06]; }), dark, { out: [0, 0, 1] }); const green = copper(k); for (let i = -5; i <= 5; i++) { const x = i * 0.235; block(p.near, x, 0.12, i ? 0.07 : 0.11, 0.04, 0, 1.55 + 1.75 * Math.sqrt(1 - (x / 1.25) ** 2) - 0.02, green, 'fblr'); } for (let y = 0.05; y < 3.1; y += 0.27) block(p.near, 0, 0.11, 2.5 * (y > 1.55 ? Math.sqrt(1 - ((y - 1.55) / 1.75) ** 2) : 1), 0.04, y, y + 0.07, green, 'ft'); archRing(n, 0, 0.27, 3.3, 1.4, 1.5, 2.35, 0.4, 0.12, TG, { jambs: false });
     block(g, 0, 0.36, 4.5, 0.4, 4.55, 4.85, lime, 'flrtu'); lights(g, 0, 5, 0.27, 2.5, 1.05, 4, lime, slim, { rise: 0.24, frame: 0.15 }); for (const t of [-1, 1]) block(n, t * 2, 0.42, 0.22, 0.2, 1.5, 1.75, lime, 'fblrtu'); g.pave([[-1.8, 0], [1.8, 0], [2.6, 7], [-2.6, 7]], '#b9b4aa'); }
   // and the forecourt behind it: flags, steps between low walls with iron gates, the oak door under a band of five lights
   T.pave([[29.3, -13], [47.4, -13], [47.4, -8.8], [39.6, -8.8], [39.6, -7.5], [29.3, -7.5]], FLAG);
