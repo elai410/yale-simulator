@@ -40,14 +40,6 @@ export function build(k) {
       for (let j = 0; j < m; j++) { const t = p + st * (j + 1), P = [a[0] + d[0] * t, a[1] + d[1] * t], [, g, H] = slot(P[0], P[1], N, 1.2); if (j % 2 === 0) { const c = t + 0.72 + (st - 1.44) / 2, W = st - 1.44; if (c + W / 2 < L - q - 0.2) f.at(a[0] + d[0] * c, a[1] + d[1] * c, turn).box(0, 0.22, W, 0.44, g - 1, H + 0.42, rock, { ...front, roof: conc }); } } }
   }
 
-  // ---- the dining halls: high glass between deep stone piers, on the courts' side
-  const bays = (a, b, n, y1, d) => { // from a to b, left to right as seen from the court
-    const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), s = f.at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(-dz, dx) * 180 / Math.PI), st = L / n, w = (st - 0.8) / 2 - 0.05, g = Math.min(land(...a), land(...b)); home(...a);
-    s.wall([-L / 2, 0.05], [L / 2, 0.05], g - 1, y1 - 0.3, conc, plain); for (let i = 0; i < n; i++) for (const q of [-1, 1]) s.open((i + 0.5 - n / 2) * st + q * (w / 2 + 0.05), g + 0.35, 0.05, w, y1 - 1 - g, steel, { m: 0, proud: 0.07 });
-    for (let i = 0; i <= n; i++) s.box((i - n / 2) * st, d / 2, 0.75, d, g - 1.5, y1 + (i % 2 ? 0.05 : 0.3), rock, { plain: true, roof: conc });
-  };
-  bays([-23.7, 0.6], [-28.2, 11.6], 5, 6.8, 1.3); bays([-29.55, 12.1], [-29.8, 16.1], 2, 6.8, 0.9);
-
   // ---- the street between them: a deck over the kitchens the two colleges share. Up broad steps from Broadway, on in long low treads
   // (each its own row of flagstones) to a little square, and down a flight to Tower Parkway. The scan has it as a block with walls.
   home(-10, 10); const stones = ['#c2b59d', '#b7aa93', '#c9bda7'].map(roof => st({ wall: '#a99c86', roof, mat: 'plain' })), rnd = i => { const v = Math.sin(i * 127.1 + 3.7) * 43758.5; return v - Math.floor(v); }, mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -68,8 +60,6 @@ export function build(k) {
   const doors = (x, z, turn, y, n, w, h) => { const s = f.at(x, z, turn, y); s.wall([-n * w / 2 - 0.35, 0.05], [n * w / 2 + 0.35, 0.05], -0.6, h + 0.45, conc, plain); for (let i = 0; i < n; i++) s.open((i + 0.5 - n / 2) * w, 0.04, 0.05, w - 0.16, h, glass[0], { m: 0, proud: 0.07 }); s.near.box(0, 0.5, n * w + 0.9, 1, h + 0.45, h + 0.65, conc, plain); };
   doors(-1.2, 3.4, 180, 2.22, 4, 1.35, 2.5); f.prism([[-6.2, 13], [-7, 19.4], [-10.2, 19.1], [-9.3, 15.4], [-8.8, 12.8]], -1.5, 5.2, rock, { plain: true, roof: conc }); doors(-9.75, 17.25, 256.3, 1.58, 2, 1.3, 2.4); doors(6.4, 7.6, 0, land(6.4, 9), 2, 1.3, 2.4);
   home(-22, -8); f.prism([[-28.2, -8.4], [-26.6, -11.1], [-24.1, -10.6], [-17.9, -4.8], [-18.5, -4.1], [-24.1, -2.7], [-24.8, -3.3], [-26.5, -6.6]], -3, 1, rock, { plain: true, roof: stones[0] }); f.parapet([[-26.5, -6.6], [-24.8, -3.3], [-24.5, -3.45], [-26.2, -6.75]], 1, 1, rock, { th: 0.14 });
-  const up = f.at(-27.45, -9.7, 300.5); for (let i = 0; i < 15; i++) up.near.box(0, 0.16 + i * 0.32, 2.5, 0.32, -3, 0.84 - i * 0.165, stones[i % 3], front); up.box(1.6, 2.3, 0.7, 4.6, -3, 0.35, rock, { plain: true, roof: conc }); up.box(-1.45, 2.3, 0.4, 4.6, -3, 0.75, rock, { plain: true, roof: conc });
-  const art = st({ wall: '#c4a67b', roof: '#cdb189', mat: 'plain' }); { const n = up.at(2.6, 3.2, 20).near; n.box(0, 0, 1.5, 1.5, -3, 0.1, rock, { plain: true, roof: conc }); n.box(0, 0, 0.7, 0.6, 0.1, 0.45, art, plain); n.at(0, 0, 25).box(0, 0, 1.5, 0.9, 0.45, 1.15, art, plain); n.at(0.1, 0, -20).box(0, 0, 1.1, 1.2, 1.15, 1.6, art, plain); } doors(-25.5, -4.65, 297.3, -1.7, 1, 1.4, 2.1);
   home(0, 30); f.prism([[4.8, 31.1], [4.8, 32], [-5.6, 32.4], [-5.6, 30.3], [-3.7, 30.4], [-3.6, 29], [1.2, 29.3], [3.4, 28.5]], -2.5, 1.4, rock, { plain: true, roof: conc }); home(-19, -62); f.prism([[-21.7, -65.7], [-21.1, -66.8], [-15.5, -66.1], [-15.4, -62.4], [-16.4, -59.2], [-21.5, -59]], -1.5, 3.6, rock, { plain: true, roof: conc });
 
   // ---- the white openwork column in the forecourt towards Broadway

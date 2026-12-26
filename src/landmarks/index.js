@@ -97,6 +97,7 @@ import * as sss from './sss.js';
 import * as stMarys from './st-marys.js';
 import * as stations from './stations.js';
 import * as sterling from './sterling.js';
+import * as stilesCourt from './stiles-court.js';
 import * as streetHall from './street-hall.js';
 import * as tombs from './tombs.js';
 import * as trinityGreen from './trinity-green.js';
@@ -126,6 +127,6 @@ export const LANDMARKS = [
   hillhouseEast, hillhouseEconomics, hospital, houses, humanities, ingalls, jeCourtyard, kline, kroon, laCasa, laboratories, lanmanWright, lawSchool,
   linslyChittenden, louisLunch, luceHall, marshHall, medical, morseCourt, morseStiles, motw, murrayCourts, murrayFranklin, nacc, oldCampus, oldCampusStatues, olmo, osborn,
   payneWhitney, peabody, phelps, piersonCourts, powerPlant, publicLibrary, rosenkranz, roseWalk, rudolph, saybrookCourts, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys,
-  stations, sterling, streetHall, tombs, trinityGreen, trumbullJeHopper, trustTower, tsaiCity, unitedChurch, universityTheatre, vanderbilt,
+  stations, sterling, stilesCourt, streetHall, tombs, trinityGreen, trumbullJeHopper, trustTower, tsaiCity, unitedChurch, universityTheatre, vanderbilt,
   watsonCenter, watsonHall, weirHall, whitmanGate, whitneyShops, willoughbys, wolfsHead, woodbridge, yaleBookstore, yorkStreet, yorkTowers,
 ];

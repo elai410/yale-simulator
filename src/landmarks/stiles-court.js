@@ -1,0 +1,110 @@
+// The court of Ezra Stiles College, as it has been since 2011: a wooden deck before the tall bays of the dining hall, two basins of broad
+// bluestone steps that water runs down to it, Costantino Nivola's column and carved blocks between them, the long rubble wall with his
+// large piece on its end and the stair beside it, and the terrace over the rooms below. Places are measured on the state's aerial photo of
+// March 2023, forms are from photographs. You see into the hall through its glass, so it is drawn here with its room. (The other walls and
+// the tower are in morse-stiles.js, whose frame this shares.)
+export const name = 'Ezra Stiles College courtyard';
+const AT = [-262.28, -243.04, 39.47], RAD = Math.PI / 180, world = ([x, z]) => [AT[0] + x * Math.cos(AT[2] * RAD) + z * Math.sin(AT[2] * RAD), AT[1] - x * Math.sin(AT[2] * RAD) + z * Math.cos(AT[2] * RAD)];
+const HALL = [[-23.6, 0.5], [-24.9, -0.8], [-23.7, -2.2], [-24.1, -2.6], [-18.5, -4], [-16.8, -1.8], [-13.7, 1.2], [-16.7, 7.4], [-16.9, 9.1], [-17.9, 12.3], [-19.4, 16.9], [-29.8, 16.3], [-29.5, 11.8], [-28.3, 11.8]]; // the measured roof, corner by corner
+const MID = HALL.reduce((m, p) => [m[0] + p[0] / HALL.length, m[1] + p[1] / HALL.length], [0, 0]);
+export const cuts = [[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => world([MID[0] + a, MID[1] + b]))];
+
+export function build(k) {
+  const f = k.at(...AT, 2.5), plain = { plain: true }, st = (o = {}) => k.style('concrete', { wall: '#af9a82', mat: 'granite', trim: '#c6baa6', roof: '#c6baa6', base: null, ...o }), flat = (wall, roof = wall) => st({ wall, roof, mat: 'plain' });
+  const rock = st(), conc = flat('#c6baa6'), dark = flat('#4e4a46'), steel = st({ trim: '#4e4a46', glass: '#3b444e', win: { type: 'grid', w: 1, h: 2, sp: 9, sill: 1 } }), slate = flat('#87918c', '#9aa5a0'), soil = flat('#6f5a47'), wood = flat('#80573f', '#9a6d50'), teak = flat('#c2965f', '#cfa56d'), sand = flat('#c4a67b', '#cdb189'), leaf = flat('#6f9a4a'), lime = flat('#9db957');
+  const flags = ['#a4ada7', '#97a19d', '#b0b3a6'].map(c => flat(c)), wet = ['#5f7780', '#6b838a', '#64797c'].map(c => flat('#4f5f62', c));
+  const home = (x, z) => { const p = f.pt([x, 0, z]); k.home(p[0], p[2]); }, land = (x, z) => { const p = f.pt([x, 0, z]); return k.ground(p[0], p[2]) - 2.5; }, mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const clear = (ring, y) => Math.max(y, ...ring.map(p => land(...p) + 0.04)), slab = (ring, y, s, o) => { const t = clear(ring, y); f.prism(ring, -2.8, t, s, { ...plain, ...o }); return t; }; // a level piece, never under the land
+  // a wall from a to b, its top sloping from ya to yb, with a coping if asked for
+  const wall = (a, b, ya, yb, th, s, cap = null) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L], P = (p, q, w) => [p[0] + n[0] * q * w / 2, p[1] + n[1] * q * w / 2];
+    const ring = (y0, u, v, w, S) => { f.wall(P(a, 1, w), P(b, 1, w), y0, [u, v], S, plain); f.wall(P(b, -1, w), P(a, -1, w), y0, [v, u], S, plain); f.wall(P(a, -1, w), P(a, 1, w), y0, u, S, plain); f.wall(P(b, 1, w), P(b, -1, w), y0, v, S, plain); f.face([[P(a, -1, w)[0], u, P(a, -1, w)[1]], [P(a, 1, w)[0], u, P(a, 1, w)[1]], [P(b, 1, w)[0], v, P(b, 1, w)[1]], [P(b, -1, w)[0], v, P(b, -1, w)[1]]], S, { flags: k.F.ROOF | k.F.FLAT, out: [0, 1, 0] }); };
+    ring(-2.8, ya, yb, th, s); if (cap) ring(Math.min(ya, yb), ya + 0.08, yb + 0.08, th + 0.1, cap); };
+  // a flat piece cut to an outline [x, y] and z0 to z1 thick: carvings, chairs
+  const plate = (F, pts, z0, z1, s) => { const n = pts.length, c = pts.reduce((m, p) => [m[0] + p[0] / n, m[1] + p[1] / n], [0, 0]); F.face(pts.map(p => [...p, z1]), s, { out: [0, 0, 1] }); F.face(pts.map(p => [...p, z0]), s, { out: [0, 0, -1] });
+    pts.forEach((p, i) => { const q = pts[(i + 1) % n], N = [q[1] - p[1], p[0] - q[0]], d = Math.sign(N[0] * ((p[0] + q[0]) / 2 - c[0]) + N[1] * ((p[1] + q[1]) / 2 - c[1])); F.face([[...p, z0], [...q, z0], [...q, z1], [...p, z1]], s, { out: [N[0] * d, N[1] * d, 0] }); }); };
+  const bush = (x, z, y, r, s = leaf) => f.near.ball(x, z, y + r * 0.5, r, s, { n: 7, m: 4 });
+
+  // ---- the dining hall: seven bays of glass between deep stone piers, and the room behind them
+  const DECK = -1.5, KERB = -1.1, ROOF = 6.7, GLOW = k.F.GLOW | k.F.PLAIN, lit = (c, warm) => st({ wall: c, roof: c, mat: 'plain', doorCol: warm }); home(-22, 6);
+  { const floor = lit('#a08263', '#b87a3c'), ceil = lit('#d8cbb4', '#ffcf86'), ribs = st({ wall: '#34322f', mat: 'ribs', doorCol: '#5c3a1a' }), stone = st({ doorCol: '#c98a48' }), beam = lit('#c9aa7c', '#c98a48'), oak = lit('#c2965f', '#a86c30'), black = flat('#262523'), bulb = lit('#ffe2b0', '#ffd08a'), fur = lit('#6b4d38', '#2e1c10'), horn = lit('#d9ba8c', '#c08a50'), glass = st({ glass: '#3b444e' });
+    const n = HALL.length; for (let i = 0; i < n; i++) if (i < 11) { const p = HALL[i], q = HALL[(i + 1) % n]; f.wall(q, p, -3, ROOF, rock, plain); }
+    f.cap(HALL, ROOF, conc); f.cap(HALL, DECK, floor, { flags: k.F.ROOF | k.F.FLAT | GLOW }); f.cap(HALL, 6.1, ceil, { up: false, flags: k.F.ROOF | k.F.FLAT | GLOW });
+    const c = MID, inn = HALL.map(p => { const L = Math.hypot(c[0] - p[0], c[1] - p[1]); return [p[0] + (c[0] - p[0]) / L * 0.25, p[1] + (c[1] - p[1]) / L * 0.25]; }); for (let i = 0; i < 11; i++) f.wall(inn[i], inn[i + 1], DECK, 6.1, i > 4 && i < 10 ? ribs : stone, { ...plain, flags: GLOW });
+    const bays = (a, b, m, d, doors, glint) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), s = f.at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(a[1] - b[1], b[0] - a[0]) / RAD), t = L / m, w = t - 0.75; s.box(0, -0.1, L, 0.5, 5.95, ROOF - 0.02, conc, plain); s.box(0, 0, L, 0.3, -3, DECK + 0.05, conc, plain);
+      for (let i = 0; i < m; i++) { const x = (i + 0.5 - m / 2) * t; const y = DECK + 0.05, H = 5.95 - y, u = glint[i] * w / 3; s.near.face([[x - w / 2, y, 0.05], [x + w / 2, y, 0.05], [x + w / 2, 5.95, 0.05], [x - w / 2, 5.95, 0.05]], glass, { flags: k.F.PANE, out: [0, 0, 1], uv: [[u, 0, H, w / 3], [u + w, 0, H, w / 3], [u + w, H, H, w / 3], [u, H, H, w / 3]] });
+        for (const v of [1.72, 4.05, 5.8]) s.near.box(x, 0.06, w, 0.06, y + v, y + v + 0.05, black, plain); for (const q of [-1, 1]) s.near.box(x + q * w / 6, 0.06, 0.05, 0.06, y, 5.95, black, plain); s.near.box(x, 0.06, w, 0.12, DECK + 2.3, DECK + 2.44, black, plain); for (const q of [-1, 1]) s.near.box(x + q * (w / 2 - 0.04), 0.06, 0.08, 0.12, DECK, 5.95, black, plain); if ((i + doors) % 2) s.near.box(x, 0.06, 0.1, 0.12, DECK, DECK + 2.3, black, plain); }
+      for (let i = 0; i <= m; i++) s.box((i - m / 2) * t, (d - 0.5) / 2, 0.75, d + 0.5, -3, ROOF + (i % 2 ? 0.15 : 0.4), rock, { ...plain, roof: conc }); return s; };
+    const h = bays([-23.7, 0.6], [-28.2, 11.6], 5, 1.3, 1, [3, 10, 11, 5, 6]), r = h.near; bays([-29.55, 12.1], [-29.8, 16.1], 2, 0.9, 0, [15, 3]); // (where each bay's panes start to be counted: it puts a painted glint in three bays and none in four)
+    for (const [ring, y] of [[[[-28.1, 11.3], [-17.6, 11.3], [-19.3, 16.7], [-29.6, 16.2], [-29.4, 12.1]], -0.95], [[[-29.5, 13], [-26.4, 13], [-26.4, 16.3], [-29.6, 16.2]], 0.08]]) f.prism(ring, -3, y, floor, { flags: GLOW, roof: floor }); // (the land lies higher at this end of the room)
+    h.light(0.5, 2, -4.6, 9, 6, 0.9);
+    // from here on drawn near by only; x runs along the glass, z is minus the depth of the room
+    const spar = (x0, z0, x1, z1, y) => { const L = Math.hypot(x1 - x0, z1 - z0), a = -(z1 - z0) / L * 0.09, b = (x1 - x0) / L * 0.09, P = (x, z, q, v) => [x + a * q, y + v, z + b * q], o = { flags: GLOW }; r.face([P(x0, z0, -1, 0), P(x1, z1, -1, 0), P(x1, z1, 1, 0), P(x0, z0, 1, 0)], beam, { ...o, out: [0, -1, 0] }); for (const q of [-1, 1]) r.face([P(x0, z0, q, 0), P(x1, z1, q, 0), P(x1, z1, q, 0.42), P(x0, z0, q, 0.42)], beam, { ...o, out: [a * q, 0, b * q] }); };
+    const X0 = -5.6, X1 = 7, Z1 = -8.9; for (let i = 0; i < 6; i++) spar(X0 + 0.3 + i * 2.4, -0.4, X0 + 0.3 + i * 2.4, Z1, 5.45); for (let i = 0; i < 4; i++) spar(X0, -1.4 - i * 2.4, X1, -1.4 - i * 2.4, 5.45);
+    for (let i = -3; i < 6; i++) for (const q of [0, 1]) { let u0 = X0 + 0.3 + i * 2.4, u1 = u0 + 7.2, z0 = -1.4, z1 = -8.6; const a = Math.max(0, (X0 - u0) / 7.2), b = Math.min(1, (X1 - u0) / 7.2); if (b - a < 0.1) continue; const z = t => q ? z0 + (z1 - z0) * t : z1 + (z0 - z1) * t; spar(u0 + 7.2 * a, z(a), u0 + 7.2 * b, z(b), 5.52); }
+    for (const [x, z, y] of [[-3.6, -2.6, 2.6], [0.6, -5.4, 2.9], [2.2, -2.4, 2.5], [5.4, -5.2, 2.8]]) { r.box(x, z, 0.04, 0.04, y + 0.9, 5.5, black, plain); r.box(x, z, 0.16, 0.16, y + 0.2, y + 0.34, bulb, { flags: GLOW }); for (let i = 0; i < 3; i++) { const s = h.at(x, z, i * 60 + x * 20).near; for (const e of [[[-0.62, 0], [0.62, 0], [0.4, 0.5], [-0.4, 0.5]], [[-0.4, 0.5], [0.4, 0.5], [0.62, 1.05], [-0.62, 1.05]]]) for (const q of [-1, 1]) s.face(e.map(p => [p[0], p[1] + y, 0]), black, { out: [0, 0, q] }); } }
+    for (const z of [-2.2, -4.7, -7]) { r.box(0.2, z, 10.4, 0.85, DECK + 0.71, DECK + 0.77, oak, { flags: GLOW }); for (let i = 0; i < 6; i++) r.box(-4.7 + i * 1.96, z, 0.1, 0.6, DECK, DECK + 0.71, oak, { flags: GLOW }); for (let i = 0; i < 12; i++) for (const q of [-1, 1]) { const x = -4.6 + i * 0.87; r.box(x, z + q * 0.72, 0.44, 0.42, DECK + 0.4, DECK + 0.45, oak, { flags: GLOW }); r.box(x, z + q * 0.93, 0.44, 0.05, DECK + 0.45, DECK + 0.86, oak, { flags: GLOW }); } }
+    for (const x of [-3, 1.2, 5.4]) r.box(x, -9.05, 0.7, 0.5, DECK, 6.05, stone, { ...plain, flags: GLOW });
+    // the college's moose, on the dark panels at the back
+    { const m = h.at(-0.9, -8.95, 0, 2.5).near, R = (w, t, z) => [[-w / 2, t, z], [w / 2, t, z], [w / 2, t - w * 1.1, z], [-w / 2, t - w * 1.1, z]], hull = (A, B, s) => { for (let i = 0; i < 4; i++) { const j = (i + 1) % 4, p = A[i], q = A[j]; m.face([p, q, B[j], B[i]], s, { flags: GLOW, out: [[0, 1, 0.2], [1, 0, 0.2], [0, -1, 0.2], [-1, 0, 0.2]][i] }); } m.face(B, s, { flags: GLOW, out: [0, 0, 1] }); };
+      hull(R(1, 0.7, 0), R(0.62, 0.95, 0.55), fur); hull(R(0.62, 0.95, 0.55), R(0.44, 0.8, 1.05), fur); hull(R(0.44, 0.74, 1.05), R(0.4, 0.55, 1.35), horn);
+      for (const q of [-1, 1]) { for (const e of [[[0.18, 0.95], [0.75, 0.98], [0.8, 1.12], [0.18, 1.06]], [[0.7, 0.96], [1.35, 1.2], [1.3, 1.62], [0.85, 1.4]], [[1.3, 1.4], [1.44, 1.42], [1.56, 1.78], [1.3, 1.6]], [[0.85, 1.38], [1.02, 1.46], [0.96, 1.8], [0.84, 1.6]], [[1.08, 1.5], [1.22, 1.56], [1.26, 1.86], [1.12, 1.7]]]) for (const o of [-1, 1]) m.face(e.map(p => [p[0] * q, p[1], 0.6]), horn, { flags: GLOW, out: [0, 0, o] }); } }
+  }
+
+  // ---- the deck and its tables
+  home(-30, 5); slab([[-28.9, 1], [-30.2, 1], [-31.8, 6], [-33, 9]], -1.74, wet[0]); slab([[-28.9, 1], [-24.4, 1.5], [-28.4, 11], [-30.3, 10.9], [-32, 10.1], [-33, 9]], DECK, wood);
+  for (let i = 1; i < 9; i++) { const a = mix([-28.9, 1], [-25, 1.5], i / 9), b = mix([-33, 9], [-28.9, 10.6], i / 9); f.near.face([[a[0], DECK + 0.01, a[1]], [a[0] + 0.03, DECK + 0.01, a[1]], [b[0] + 0.03, DECK + 0.01, b[1]], [b[0], DECK + 0.01, b[1]]], wood, { out: [0, 1, 0] }); }
+  for (const [x, z, t] of [[-27.7, 2.8, 20], [-29.4, 5.4, 50], [-30.7, 8.4, 10]]) { const s = f.at(x, z, t, DECK), n = s.near; n.cyl(0, 0, 0.62, 0.7, 0.76, teak, { n: 10 }); n.box(0, 0, 0.12, 0.12, 0, 0.7, teak, plain);
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, c = s.at(Math.sin(a) * 0.9, Math.cos(a) * 0.9, i * 90).near; c.box(0, 0, 0.5, 0.46, 0.4, 0.46, teak, plain); c.box(0, 0.23, 0.5, 0.06, 0.46, 0.92, teak, plain); for (const q of [-1, 1]) c.box(q * 0.22, 0, 0.06, 0.46, 0, 0.64, teak, plain); } }
+
+  // ---- the water: two basins of wide steps on either side of the column, and the run between them along the deck
+  const step = (ring, y, i) => slab(ring, y, wet[i % 3]);
+  home(-30, -1); { const A = [-34.1, 0.1], B = [-29.3, -4.8], C = [-31.7, 2], D = [-25.5, -1.1]; for (let i = 0; i < 5; i++) step([mix(A, C, i / 5), mix(B, D, i / 5), mix(B, D, (i + 1) / 5), mix(A, C, (i + 1) / 5)], -1.24 - i * 0.11, i);
+    wall(A, B, KERB, KERB, 0.4, conc, slate); wall(B, [-25.2, -0.9], KERB, KERB, 0.4, conc, slate); wall(A, [-32.4, 1.5], KERB, KERB, 0.4, conc, slate); }
+  home(-34, 6); { const T = [[-35.4, 4.3], [-34.8, 4.35], [-34.4, 4.35], [-33.9, 4.35], [-33.5, 4.35], [-33, 4.35], [-32.6, 4.35]], U = [[-35.9, 9], [-34.95, 9.2], [-34.1, 9.4], [-33.55, 8], [-33.05, 7.3], [-32.5, 6.8], [-31.7, 6.2]]; for (let i = 0; i < 6; i++) step([T[i], U[i], U[i + 1], T[i + 1]], -1.22 - i * 0.09, i);
+    wall([-35.6, 4], [-36.1, 9.1], KERB, KERB, 0.4, conc, slate); wall([-36.1, 9.1], [-30.2, 11], KERB, KERB, 0.4, conc, slate); wall([-35.6, 4], [-32.8, 4.15], KERB, KERB, 0.4, conc, slate); }
+  { const a = [[-32.4, 1.7], [-31.5, 1.6], [-30.7, 1.4], [-29.9, 1.2]], b = [[-32.6, 4.4], [-32.2, 5.3], [-31.9, 6], [-31.4, 6]]; for (let i = 0; i < 3; i++) step([a[i], b[i], b[i + 1], a[i + 1]], -1.6 - i * 0.04, i + 1); }
+
+  // ---- planters: along the hall's first bay, where a birch stands, and in the corner of the deck
+  const bed = (ring, y, plants) => { slab(ring, y, slate, { roof: soil }); for (const [x, z, r] of plants) bush(x, z, y, r, lime); };
+  bed([[-30.1, 2.1], [-29.9, 0.8], [-28.5, 0.1], [-25.2, -0.3], [-24.4, 0.6], [-25.8, 1.6], [-28.9, 1], [-29.6, 2.3]], -1.2, [[-29.6, 1.3, 0.38], [-27.2, 0.5, 0.42], [-26, 0.6, 0.4]]); bed([[-34.05, 8.4], [-32.5, 6.5], [-31.9, 6.9], [-33, 9], [-32.1, 10.1], [-34, 9.5]], -1.2, [[-33.3, 8.2, 0.42], [-32.7, 7.3, 0.36], [-33.3, 9.3, 0.4]]);
+
+  // ---- Nivola's column on its bluestone, and the carved blocks beside it
+  f.pave([[-38.5, 2], [-37.2, -0.4], [-34.2, 0.15], [-32.3, 1.6], [-32.7, 4], [-35.9, 3.8]], '#a4ada7'); home(-34, 3); const y0 = slab([[-34.3, 0.4], [-32.4, 1.7], [-32.7, 3.9], [-34.6, 3.9]], -1.5, flags[0]);
+  { const c = f.at(-33.6, 2.8, 60, y0), r = (w, d) => [[-w / 2, d / 2], [w / 2, d / 2], [w / 2, -d / 2], [-w / 2, -d / 2]]; c.loft(r(0.6, 0.46), 0, r(0.52, 0.4), 1.7, sand, { flags: k.F.PLAIN }); c.near.loft(r(0.52, 0.4), 1.7, r(0.8, 0.5), 1.95, sand, { flags: k.F.PLAIN, top: true });
+    plate(c, [[-0.8, 1.93], [-0.03, 1.93], [-0.05, 2.78], [-0.72, 2.84], [-0.84, 2.45]], -0.24, 0.2, sand); plate(c, [[0.03, 1.93], [0.78, 1.95], [0.84, 2.7], [0.1, 2.86]], -0.18, 0.25, sand); }
+  slab([[-36.6, 0.4], [-34.6, 1.7], [-35.1, 3.1], [-37.4, 2.1]], -1.35, sand); { const b = f.at(-36.5, 1.4, 30, land(-36.5, 1.4)).near; b.loft([[-0.45, 0.3], [0.45, 0.3], [0.45, -0.3], [-0.45, -0.3]], -0.2, [[-0.4, 0.22], [0.36, 0.3], [0.4, -0.22], [-0.3, -0.26]], 0.55, sand, { flags: k.F.PLAIN, top: true });
+    const e = f.at(-35.4, 2.2, 15, land(-35.4, 2.2)).near; plate(e, [[-0.55, -0.2], [0, -0.2], [0, 0.42], [-0.2, 0.58], [-0.55, 0.5]], -0.35, 0.35, sand); plate(e, [[0.04, -0.2], [0.55, -0.2], [0.6, 0.4], [0.04, 0.55]], -0.28, 0.38, sand); }
+
+  // ---- the long rubble wall that holds up the walk along the south wing, his large piece on its end, and the stair beside it
+  const TOP = 0.88; home(-41, 11); const line = [[-45, 6.4], [-43.6, 8.8], [-40.3, 11.3], [-37.1, 13.6], [-37.1, 16.5]]; for (let i = 0; i + 1 < line.length; i++) wall(line[i], line[i + 1], TOP, TOP, 0.5, rock, conc);
+  { const p = f.at(-45, 5.7, 165); p.box(0, 0, 2.5, 1.7, -2.4, TOP + 0.06, rock, { ...plain, roof: conc }); const s = f.at(-45, 5.7, 165, TOP + 0.06); s.near.box(-0.05, -0.1, 0.9, 0.6, 0, 0.36, sand, plain); const b = s.at(0, 0, 0, 0.34);
+    plate(b, [[-0.93, 0], [-0.4, 0], [-0.42, 1.25], [-0.7, 1.6], [-1.08, 0.78]], -0.45, 0.1, sand); plate(b, [[-0.5, 0], [0.7, 0], [0.65, 1.4], [-0.15, 1.42], [-0.5, 1.2]], -0.6, -0.1, sand); plate(b, [[0, 0], [0.85, 0], [0.9, 1.2], [0, 1]], -0.12, 0.2, sand); plate(b, [[-0.75, 0], [0.05, 0], [0.2, 1.05], [-0.62, 0.8]], -0.95, -0.55, sand); plate(b, [[0.1, 0], [0.6, 0], [0.85, 0.75], [0.15, 0.95]], -0.8, -0.5, sand); plate(b, [[-0.62, 0], [0.1, 0], [0.1, 0.86], [-0.55, 0.97]], 0.1, 0.46, sand); plate(b, [[0.1, 0], [0.82, 0], [1.06, 1.22], [0.1, 0.86]], 0.1, 0.46, sand); }
+  for (const [x, z, r] of [[-42.2, 11, 0.42], [-40.8, 12, 0.46], [-39.4, 13, 0.42], [-38.4, 14.3, 0.6]]) bush(x, z, land(x, z), r);
+  f.pave([[-36.4, 9.4], [-30.8, 11.1], [-30.8, 13.1], [-34, 13.9], [-36.8, 13.9], [-37.6, 12.2]], '#a4ada7'); home(-35, 14);
+  for (let i = 0; i < 8; i++) { const z = 13.9 + i * 0.32; slab([[-36.9, z], [-33.95, z], [-33.95, z + 0.33], [-36.9, z + 0.33]], -1.1 + i * 0.15, flags[i % 3]); }
+  for (let i = 0; i < 4; i++) { const x = -33.1 + i * 0.38, w = i === 3 ? 1.3 : 0.39; slab([[x, 10.6], [x + w, 10.9], [x + w, 13.1], [x, 13.6]], -1.2 - i * 0.1, flags[(i + 1) % 3]); } // (down to the hall's last bays)
+  slab([[-33.8, 14.1], [-30.4, 13.3], [-29.9, 16.6], [-33.8, 16.6]], 0.1, rock, { roof: soil }); wall([-33.8, 16.7], [-33.8, 14], 0.7, 0.7, 0.35, rock, conc); wall([-33.9, 14], [-30.6, 13.15], 0.7, 0.7, 0.35, rock, conc); for (const [x, z, r] of [[-32.8, 15, 0.5], [-31.4, 14.6, 0.55]]) bush(x, z, 0.1, r);
+  { const a = [-33.55, -0.02, 16.4], b = [-33.55, -1.05, 13.9]; for (const p of [a, b]) f.near.box(p[0] - 0.55, p[2], 0.05, 0.05, p[1], p[1] + 0.9, dark, plain); f.near.face([[-34.1, 0.92, 16.4], [-34.1, 0.86, 16.4], [-34.1, -0.19, 13.9], [-34.1, -0.13, 13.9]], dark, { out: [1, 0, 0] }); f.near.face([[-34.1, 0.92, 16.4], [-34.1, 0.86, 16.4], [-34.1, -0.19, 13.9], [-34.1, -0.13, 13.9]], dark, { out: [-1, 0, 0] }); }
+
+  // ---- the way in under the terrace: two glass doors in a deep frame, below a panel of Nivola's
+  home(-25.5, -4.7); { const d = f.at(-25.5, -4.65, 297.3, land(-26.6, -4.2) + 0.06), n = d.near; d.box(0, -0.3, 3.1, 1, -0.8, 3.75, conc, plain); for (const q of [-1, 1]) { d.open(q * 0.56, 0, 0.2, 1, 2.15, steel, { m: 0, proud: 0.07 }); d.box(q * 1.36, 0.55, 0.38, 0.75, -0.8, 2.25, conc, plain); } d.box(0, 0.55, 3.1, 0.75, 2.25, 3.75, conc, plain);
+    for (const [x, y, w, h] of [[-1.05, 0.3, 0.5, 0.22], [-1.15, 0.55, 0.22, 0.55], [-0.75, 0.85, 0.5, 0.25], [-0.5, 0.3, 0.22, 0.6], [-0.1, 0.2, 0.55, 0.22], [0.05, 0.6, 0.24, 0.5], [0.45, 0.95, 0.6, 0.22], [0.5, 0.45, 0.24, 0.4], [0.95, 0.25, 0.45, 0.24], [1.05, 0.6, 0.24, 0.45]]) n.box(x, 0.96, w, 0.12, 2.25 + y, 2.25 + y + h, sand, plain); }
+
+  // ---- the terrace over the rooms below, behind its rubble wall, and the planting at its foot
+  const FLOOR = 1.05, edge = [[-38.4, -29.6], [-39.3, -27.4], [-38.6, -25.4], [-34, -21.1], [-32.3, -21.5], [-32.6, -20.2], [-34.8, -17.3], [-29.9, -12.1], [-26.5, -12.9], [-26.4, -13.9], [-24.3, -14.2], [-23, -11]]; home(-32, -18);
+  f.prism([...edge, [-21.5, -12.5], [-22, -15.5], [-28.5, -22.5], [-31.4, -26], [-31.4, -31]], -2.6, FLOOR, rock, { ...plain, roof: flags[2] }); for (let i = 0; i + 1 < edge.length; i++) wall(edge[i], edge[i + 1], 2.05, 2.05, 0.4, rock, conc);
+  const pane = flat('#87918c', '#a9c3c8'); for (const r of [[[-33.2, -18.2], [-32.6, -20], [-29.9, -18.8], [-29.9, -18.2]], [[-33, -17.2], [-30.2, -17], [-30.2, -14.2], [-30.8, -14.1]], [[-29, -17], [-27.4, -14.8], [-27.8, -13.7], [-29.3, -13.6]]]) f.prism(r, FLOOR, FLOOR + 0.45, pane, plain);
+  const foot = [[-46.5, -27.5], [-41.6, -21.6], [-36, -15.9], [-30.7, -10.5]]; f.pave([...foot, [-28, -10], [-26, -8.6], [-23.4, -11], [-24.6, -14], [-29.9, -12.1], [-34.8, -17.3], [-33, -20.8], [-38.6, -25.4], [-39.3, -27.4]], '#7d6a55');
+  for (let i = 0; i + 1 < foot.length; i++) wall(foot[i], foot[i + 1], land(...foot[i]) + 0.22, land(...foot[i + 1]) + 0.22, 0.25, conc); for (const [x, z, r] of [[-31.6, -12.6, 0.6], [-33.7, -14.6, 0.62], [-28.5, -11.4, 0.5], [-26.6, -11.6, 0.55], [-36.4, -17.4, 0.6]]) bush(x, z, land(x, z), r); for (let i = 0; i < 6; i++) bush(-37.6 - i * 1.15, -19.8 - i * 1.1, land(-37.6 - i * 1.15, -19.8 - i * 1.1), 0.5 + i % 2 * 0.1, lime);
+
+  // ---- the low wall that holds the upper lawn over the walk, with pots along it
+  home(-41, -9); const low = [[-42.2, -20, 0.2], [-38.6, -16.4, 0.35], [-35.2, -13, 0.5], [-39.3, -10, 0.45], [-43.4, -7.2, 0.4], [-45.6, -2.5, 0.15]].map(([x, z, h]) => [x, z, land(x, z) + h]); for (let i = 0; i + 1 < low.length; i++) wall(low[i], low[i + 1], low[i][2], low[i + 1][2], 0.35, conc, slate);
+  for (const [x, z] of [[-36.4, -13.1], [-39.6, -10.9], [-43.9, -7.6]]) { const y = land(x, z); f.near.lathe(x, z, [[0.24, y - 0.1], [0.34, y + 0.55], [0, y + 0.55]], dark, { n: 9 }); bush(x, z, y + 0.55, 0.32, lime); }
+  { const y = land(-34.7, -8); f.at(-34.7, -8.3, 32).near.box(0, 0, 1.3, 0.5, y - 0.3, y + 0.45, dark, { ...plain, roof: teak }); }
+
+  // ---- on the upper lawn: a hammock on its stand and garden chairs, moved about all the time
+  const lounge = (x, z, t, s) => { home(x, z); const F = f.at(x, z, t, land(x, z)).near; plate(F, [[-0.35, 0.32], [0.25, 0.22], [0.25, 0.27], [-0.35, 0.37]], -0.27, 0.27, s); plate(F, [[0.2, 0.24], [0.27, 0.22], [0.56, 1], [0.5, 1.02]], -0.27, 0.27, s); for (const q of [-0.32, 0.32]) { plate(F, [[-0.42, 0.54], [0.38, 0.54], [0.38, 0.59], [-0.42, 0.59]], q - 0.06, q + 0.06, s); plate(F, [[-0.36, -0.05], [-0.28, -0.05], [-0.28, 0.54], [-0.36, 0.54]], q - 0.03, q + 0.03, s); plate(F, [[0.36, -0.05], [0.44, -0.05], [0.36, 0.54], [0.28, 0.54]], q - 0.03, q + 0.03, s); } };
+  const red = flat('#c8474b'), aqua = flat('#3fa9a6'), blue = flat('#3d74a8'); for (const [x, z, t, s] of [[-48.2, -8.6, 200, red], [-46.6, -11.4, 160, aqua], [-52.4, -14.6, 30, red], [-50.4, -16.4, 70, blue], [-39.4, 4.2, 210, red], [-40.6, 1.6, 150, aqua]]) lounge(x, z, t, s);
+  home(-50, -11); { const h = f.at(-50.2, -11.6, 25, land(-50.2, -11.6)).near, net = flat('#c9b083'), X = [-1.5, -1, -0.5, 0, 0.5, 1, 1.5], y = x => 0.5 + 0.62 * (x / 1.5) ** 2; h.sheet([-1, 0, 1].map(q => X.map(x => [x, y(x), q * 0.48 * (1 - (x / 1.5) ** 4 * 0.75)])), net, { both: true });
+    for (const q of [-1, 1]) plate(h, [[q * 0.7, 0], [q * 0.8, 0], [q * 1.6, 1.2], [q * 1.52, 1.22]], -0.04, 0.04, dark); plate(h, [[-0.8, 0], [0.8, 0], [0.8, 0.07], [-0.8, 0.07]], -0.04, 0.04, dark); for (const q of [-1, 1]) h.box(q * 0.75, 0, 0.08, 1.2, 0, 0.07, dark, plain); }
+}
