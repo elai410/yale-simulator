@@ -54,6 +54,7 @@ export function build(k) {
     }
   };
   for (const D of DECKS) {
+    if (D.kind === 3) continue; // (canal-trail.js)
     const S = stations(D, [6, 12, 2.5][D.kind]), { T, s } = FORM[D.kind], far = Math.min(...D.p.map(p => beyond(p[0], p[2]))), top = (u, d) => deckTop(D, g, u, d);
     const clear = (u, d) => { const [x, , z] = along(D, u, d); return top(u, d) - g(x, z); };
     const low = u => { const [l, r] = reach(D, u); return [l, -r].map(d => { const [x, , z] = along(D, u, d); return [x, top(u, d) - T, z]; }); }, K = lean(S.map(u => low(u).flat()), D.kind === 1 ? 0.05 + Math.max(0, far) / 2500 : 0.03).map(i => S[i]); // the lower corners of its sides, and where along it they need one

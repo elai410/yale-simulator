@@ -14,7 +14,7 @@ export const BRICK = { wall: '#9c6350', trim: '#d0c3a8', roof: '#7a7168', base: 
 
 const FLAG = '#cdc3b0', COBBLE = '#6d777c', SLATE = '#a3aaa8', MULCH = '#76604f', TURN = { n: 0, e: -90, s: 180, w: 90 };
 const some = i => (i * 0.6180339887 + 0.137) % 1; // 0..1, well spread from one to the next
-const GRANITE_SEATS = false; // in the Great Court: the map's three wooden benches still stand there (tools/place.mjs takes them away: data/raw/pack-requests/branford.md)
+const GRANITE_SEATS = true; // in the Great Court, in place of the map's three wooden benches (tools/place.mjs takes those away)
 
 export function build(k) {
   k.home(-216, 99); const B = k.at(...BR, 2), F = k.F, flat = c => k.style('limestone', { wall: c, mat: 'plain', trim: c, roof: c, roofMat: 'flat', base: null, cornice: null, win: { type: 'none' } });

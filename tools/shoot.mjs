@@ -27,6 +27,8 @@ async function open() {
   const t0 = Date.now();
   await page?.close(); errors = []; const [w, h] = (size || '1280x800').split('x').map(Number); page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
   page.on('pageerror', e => errors.push(String(e.stack ?? e).split('\n').slice(0, 4).join(' | '))); page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 900)); });
+  // (the lab paints the ground at half its size, as for a phone: a picture shall show it as it is in play)
+  await page.route('**/src/ground.js*', async q => { const a = await q.fetch(), was = await a.text(), body = was.replace(" || new URLSearchParams(location.search).has('lab')", ''); if (body === was) console.error('ground.js has changed: the ground may be painted at half size'); await q.fulfill({ response: a, body }); });
   // nowarm: the warm-up after loading would draw blocks that a swap has thrown away meanwhile
   await page.goto(`${arg('url', 'http://localhost:5190/')}?t=15.5&lab=harkness&nowarm`, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await page.waitForFunction(() => !!window.triton?.bench && !!window.yale?.pos && !!window.yale.labDone, null, { timeout: 900000, polling: 500 });
@@ -53,7 +55,7 @@ async function shoot(job) {
         eye = [e[0], S.heightAt(...e) + +h, e[1]]; at = [a[0], y + t[1], a[1]];
       } else { const [p, q] = s.split('>').map(num); if (!q || p.length < 3) return 'cannot read the view ' + s; eye = [p[0], S.heightAt(p[0], p[2]) + p[1], p[2]]; at = [q[0], S.heightAt(q[0], q[2]) + q[1], q[2]]; }
       if ([...eye, ...at].some(v => !Number.isFinite(v))) return 'cannot read the view ' + s;
-      S.pos.set(at[0], S.heightAt(at[0], at[2]), at[2]); T.hideAvatar = true; T.freeCam = { pos: eye, at, fov }; await S.murals.ready(eye, fov); T.step(8); return { jpg: T.renderer.domElement.toDataURL('image/jpeg', 0.9).split(',')[1] }; // (read in the same task that drew it: a page whose loop is stopped does not repaint for a screenshot)
+      S.pos.set(at[0], S.heightAt(at[0], at[2]), at[2]); T.hideAvatar = true; T.freeCam = { pos: eye, at, fov }; await S.murals.ready(eye, fov); T.step(8); for (let i = 0; i < 1500 && S.painted?.() === false; i++) { await new Promise(r => setTimeout(r, 10)); T.step(1); } T.step(4); return { jpg: T.renderer.domElement.toDataURL('image/jpeg', 0.9).split(',')[1] }; // (read in the same task that drew it: a page whose loop is stopped does not repaint for a screenshot)
     }, { s, F: r, fov: job.fov || lens });
     if (!got.jpg) { r.error = [r.error, got].filter(Boolean).join('; '); continue; }
     const f = join(job.out, `${job.name}-${name}.jpg`); writeFileSync(f, Buffer.from(got.jpg, 'base64')); files.push(f.replaceAll('\\', '/'));

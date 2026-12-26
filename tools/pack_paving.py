@@ -84,6 +84,17 @@ MENDED = [  # what the survey could not see or has wrong, put right by hand (x, 
     ('foot', [(-180.7, -265.2), (-187.7, -264.2), (-195.9, -257.6), (-190.1, -250.0), (-185.2, -247.1), (-161.8, -258.2), (-173.8, -269.4)]),  # the stone court beside the Humanities Quadrangle
     # 'flush': the surfaces stay as they are, only the kerbs in here are dropped, as where cars cross a sidewalk
     ('flush', [(-347.6, 400.4), (-340.9, 404.1), (-341.6, 408.2), (-349.2, 404.0)]),  # the way out of the yard between the Asian American and the Native American Cultural Center, onto Crown Street
+    # Hillhouse Avenue below Trumbull Street: the survey counts the brick and stone ways between curb and sidewalk, and those up to the doors, as street (seen on the 2023 aerial photo; the two real drives, by Dunham Laboratory and into the car park, stay)
+    ('walk', [(255.0, -162.7), (260.6, -161.0), (261.5, -164.1), (255.6, -165.8)]), ('walk', [(256.7, -169.8), (262.8, -168.1), (264.1, -172.4), (258.0, -173.2)]),  # west side, from Kirtland Hall
+    ('walk', [(265.3, -199.6), (271.6, -197.5), (272.8, -201.8), (266.5, -203.7)]), ('walk', [(276.8, -241.3), (283.6, -239.4), (285.3, -244.8), (278.3, -246.7)]),          # up to Leet Oliver
+    ('walk', [(252.9, -157.0), (258.9, -155.3), (255.6, -145.5), (249.9, -147.4)]), ('lawn', [(252.4, -154.0), (255.6, -153.1), (254.6, -149.6), (251.4, -150.5)]),          # Kirtland Hall's, with a tree pit in it
+    ('foot', [(256.2, -174.2), (240.0, -179.0), (231.0, -150.0), (240.0, -146.0), (248.4, -147.2)]), ('foot', [(264.8, -204.6), (256.0, -209.6), (252.5, -203.2), (263.4, -200.1)]),  # to the doors of Kirtland, Dunham
+    ('foot', [(276.6, -247.3), (270.0, -249.0), (268.6, -243.4), (275.0, -241.6)]),                                                                                       # and Leet Oliver
+    ('walk', [(288.1, -196.4), (283.3, -197.9), (285.0, -203.5), (290.1, -201.8)]), ('walk', [(293.0, -212.6), (288.2, -214.1), (289.0, -217.1), (294.0, -215.6)]),          # east side: the Collection of Musical Instruments and its neighbour,
+    ('foot', [(297.0, -215.2), (302.0, -216.3), (300.0, -208.0), (295.4, -211.5)]), ('foot', [(292.6, -201.3), (298.0, -202.0), (294.9, -192.2), (290.6, -195.7)]),          # to their doors,
+    ('walk', [(305.4, -272.0), (308.7, -265.8), (307.7, -262.7), (303.2, -264.5)]),                                                                                       # and the way by the bicycles before no. 17
+    ('walk', [(109, -149.5), (120.5, -143.5), (124, -133), (118, -130), (107, -146)]),  # Schwarzman Center: no slivers of lawn along its wall on Grove Street
+    ('lawn', [(320.4, -572.9), (323.9, -585.5), (332.9, -583.1), (329.4, -570.4)]), ('lawn', [(314.8, -552.5), (319.1, -568.2), (328.1, -565.7), (323.7, -550.0)]),  # the Watson Center's upper lawn: paved while the survey took it for a building
 ]
 
 
