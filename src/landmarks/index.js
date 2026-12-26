@@ -70,6 +70,7 @@ import * as murrayFranklin from './murray-franklin.js';
 import * as nacc from './nacc.js';
 import * as oldCampus from './old-campus.js';
 import * as oldCampusStatues from './old-campus-statues.js';
+import * as olmo from './olmo.js';
 import * as osborn from './osborn.js';
 import * as payneWhitney from './payne-whitney.js';
 import * as peabody from './peabody.js';
@@ -94,6 +95,7 @@ import * as unitedChurch from './united-church.js';
 import * as universityTheatre from './university-theatre.js';
 import * as vanderbilt from './vanderbilt.js';
 import * as weirHall from './weir-hall.js';
+import * as willoughbys from './willoughbys.js';
 import * as wolfsHead from './wolfs-head.js';
 import * as woodbridge from './woodbridge.js';
 import * as yorkTowers from './york-towers.js';
@@ -104,8 +106,8 @@ export const LANDMARKS = [
   crossCampus, davenportPierson, divinity, downtown, durfeeWelch, dwight, elmStreet, engineering, evansHall, farnamLawrance,
   federalCourthouse, federalPlaza, gardenSculptures, green, greenChurches, greenFence, greenHall, hallOfRecords, harkness, hillhouse,
   hillhouseEast, hospital, houses, humanities, ingalls, kline, kroon, laCasa, laboratories, lanmanWright, lawSchool,
-  linslyChittenden, louisLunch, marshHall, medical, morseStiles, motw, murrayCourts, murrayFranklin, nacc, oldCampus, oldCampusStatues, osborn,
+  linslyChittenden, louisLunch, marshHall, medical, morseStiles, motw, murrayCourts, murrayFranklin, nacc, oldCampus, oldCampusStatues, olmo, osborn,
   payneWhitney, peabody, phelps, powerPlant, publicLibrary, rudolph, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys,
   stations, sterling, streetHall, tombs, trinityGreen, trumbullJeHopper, trustTower, unitedChurch, universityTheatre, vanderbilt,
-  weirHall, wolfsHead, woodbridge, yorkTowers,
+  weirHall, willoughbys, wolfsHead, woodbridge, yorkTowers,
 ];
