@@ -386,6 +386,21 @@
    "state": "listed",
    "at": [413, -120]
   },
+  "olmo": {
+   "name": "Olmo",
+   "address": "93 Whitney Avenue",
+   "batch": 3,
+   "state": "built",
+   "at": [494, -297],
+   "ids": ["w210634417", "w227603175"],
+   "file": "olmo.js",
+   "today": "A plain orange brick box with shop windows along Trumbull Street, where there are none.",
+   "real": ["Queen Anne house of 1879-80, built for Arthur Twining Hadley: brick below, half-timbering above, scalloped gable boards, a balcony, a clipped red slate roof", "a row of shops with a green awning before it on Whitney Avenue; the bagel shop's door in the low brick wing on Trumbull Street"],
+   "ask": [{"q": "Where exactly is the painted Bagelry sign now, and is the shops' awning still green?", "view": "entrance"}],
+   "signs": [{"id": "olmo-bagelry", "what": "painted sign \"the bagelry\"", "owner": "Olmo", "cleared": false}],
+   "views": [{"n": "entrance", "from": [504, -274.4, 1.7], "to": [500.2, -294.2, 5.5]}, {"n": "corner", "from": [471.4, -269.4, 1.7], "to": [492.9, -295.6, 6]}],
+   "seen": [{"url": "https://nhba.yale.edu/building?id=295", "date": "2018-02", "what": "all street sides, before Olmo"}, {"url": "https://ctvisit.com/listings/olmo", "date": "undated", "what": "the painted sign"}, {"url": "https://theshopsatyale.com/casual-pasta-shop-from-olmo-bagels-co-founder-opens-on-college-street/", "date": "2026-10-13", "what": "Olmo still trading on Whitney Avenue"}]
+  },
   "orange-street": {
    "name": "Chosen spots on Orange Street",
    "address": "Orange Street",

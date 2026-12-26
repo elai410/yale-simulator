@@ -5,6 +5,7 @@
 import { headAt, ngon, offset, rect } from '../landmark-kit.js';
 import { BLINDS, COURTS, DORMERS } from './college-roofs.js';
 import { archRing, block, brickStack, chimney, copper, doorway, dormers, gardenWall, gatehouse, gateway, gold, grille, iron, lantern, onLand, oriel, place, portal, roundel, shield, skin } from './college-parts.js';
+import { BOXES, BRICK_STACKS, drawnHere, hopperCourt } from './hopper-court.js';
 
 const TR = [-148.21, -22.72, -29.02], JE = [-254.75, 174.77, -28.82], HP = [13.31, 56.13, -28.68], SM = [-430.22, -32.71, -30.33];
 const T0 = { wall: '#ab9779', roof: '#80705f', trim: '#cfc2a6', doorCol: '#8a5631' }, J0 = { wall: '#a99478', roof: '#7a807d', trim: '#cbbea2', doorCol: '#96592f' }, H0 = { wall: '#b69e74', roof: '#78828a', trim: '#d5c8a8', doorCol: '#96592f' }; // brown shingles; grey-green slate; blue-grey slate
@@ -15,7 +16,7 @@ export const styles = {
 };
 // where the scan went astray: a roof of Trumbull's that ran up to a spike; boxes on the roofs of Edwards and Hopper that are gables
 const hole = (F, x, z, a = 0.13, b = a) => place(...F)([[x - a, z - b], [x + a, z - b], [x + a, z + b], [x - a, z + b]]);
-export const cuts = [hole(TR, 43.51, 11.63), hole(JE, -49.4, 15.8), hole(JE, -51.7, 16.6), hole(JE, -16.4, -30.07), hole(JE, -18.4, -30.6), hole(JE, 41.4, -28.3, 0.4, 1.8), hole(JE, 41.5, -20.4), hole(JE, -40.74, -32.45, 0.3, 0.3), hole(HP, 19.4, 4.5), hole(HP, 19.3, 8.8)];
+export const cuts = [hole(TR, 43.51, 11.63), hole(JE, -49.4, 15.8), hole(JE, -51.7, 16.6), hole(JE, -16.4, -30.07), hole(JE, -18.4, -30.6), hole(JE, 41.4, -28.3, 0.4, 1.8), hole(JE, 41.5, -20.4), hole(JE, -40.74, -32.45, 0.3, 0.3), hole(HP, 19.4, 4.5), hole(HP, 19.3, 8.8), ...BOXES.map(b => hole(HP, ...b))];
 
 // [x, z, top] of the chimneys, in each college's own frame
 const TRUMBULL = [[-49.5, -17.5, 17.6], [-46.88, -8.7, 17.3], [-49.8, 15.4, 17.6], [-41.62, 15.4, 17.6], [-21.6, -16.9, 20.3], [-24, -8.8, 20.2], [-29.7, 16.2, 21], [-21.5, 15.6, 20.3], [26.2, -6.9, 21.2], [25.6, -1.9, 20.6], [30.5, -3.5, 20.3], [26.3, 6.8, 20.6], [24.3, 12.5, 20.4], [22.7, 17, 20.4], [30.6, 17, 20.6], [-16.4, 11.1, 13.4], [17.28, 11.9, 13.4], [43, 15.6, 18], [50.4, 13.8, 18.8], [48.7, 4.7, 16.9]];
@@ -29,7 +30,7 @@ export function build(k) {
   const F = k.F, plain = { plain: true }, st = (o, win, w = {}) => k.style('gothic', { ...H0, base: null, crenel: 0, cornice: null, ...o, win: { w: 2, h: 5, sp: 9, sill: 1, type: win ?? 'none', ...w } });
   const tudor = st({ glass: '#48525f' }, 'tudor'), leaded = st({ glass: '#48525f' }, 'arched'), panel = st({ doorCol: '#a3977c' }, 'door'), oaken = st({ doorCol: '#b06f38' }, 'door'), dark = iron(k), hedge = st({ wall: '#617a45', mat: 'plain' });
   const lime = st({ wall: '#cfc2a4', mat: 'ashlar' }), sooty = st({ wall: '#8f8672', mat: 'ashlar', trim: '#a39a85' }), white = st({ wall: '#e9e3d4', mat: 'plain', trim: '#e9e3d4', roof: '#e9e3d4', doorCol: '#8b8f90' }, 'louvre'), [TG, JG, SH] = [T0, J0, H0].map(o => st(o));
-  const court = o => k.style('brickGothic', { trim: '#d0c3a8', base: null, crenel: 0, doorCol: '#a5673a', ...o }), TB = court({ wall: '#b68c69', roof: T0.roof }), JB = court({ wall: '#a05e49', roof: J0.roof }), JD = court({ wall: '#96584a', roof: J0.roof }), HB = court({ wall: '#9c5743', roof: H0.roof }); // each college's court brick
+  const court = o => k.style('brickGothic', { trim: '#d0c3a8', base: null, crenel: 0, doorCol: '#a5673a', ...o }), TB = court({ wall: '#b68c69', roof: T0.roof }), JB = court({ wall: '#a05e49', roof: J0.roof }), JD = court({ wall: '#96584a', roof: J0.roof }), HB = court({ wall: '#a66d53', roof: H0.roof }); // each college's court brick
   const low = { floorH: 2.6, win: { type: 'tudor', w: 2, h: 1.1, sp: 3.7, sill: 0.82 } }, JL = court({ wall: '#96584a', roof: J0.roof, ...low }), JS = court({ wall: J0.wall, mat: 'granite', roof: J0.roof, ...low }); // two low storeys: brick over granite
 
   // The street end of a wing, a metres to the left and b to the right of its peak: a smooth face before the measured one, coped; a canted
@@ -70,12 +71,12 @@ export function build(k) {
   // Cross Campus: a gable with an oriel, the gate
   end(H.at(4.68, -31.09, 180), 3.99, 4.35, [12.4, 11.9], 17.5, SH, { w: 3.2, rows: [[4.6, 1.7], [7.9, 1.7]], top: 10.6, at: 12.3 }); gateway(H, -14.93, -29.88, 180, lime, { W: 4.2, over: 0.38, orders: 2, dep: 0.18, arms: 0.42, lamps: 2.3 }); gateway(H, -15.61, -21.49, 0, lime, { ring: true }); gateway(H, 12, 19.97, 180, lime, { W: 4.2, orders: 2, dep: 0.18, arms: 0.5, lamps: 2.2 });
   // the court: the hall's cloister of wide arched windows under a brick battlement, its upper windows, an oak door in the gable beside it
-  skin(H, COURTS.hopper, HB, { door: true, gates: GATES.hopper, drop: 0.13 });
+  skin(H, [...COURTS.hopper, [17.52, 15.96, 17.52, 19.97, -1.5, 11.2, 12.2]], HB, { plain: true, gates: GATES.hopper, drop: 0.13 }); hopperCourt(H, k, { brick: HB, stone: SH, lime, tudor, oaken, end });
   for (const [x0, x1, z, w] of [[-8.75, -4.1, 13.24, 3.2], [-14.5, -8.7, 17.2, 3.4], [-17.8, -14.85, 15.68, 2.2]]) { const a = H.at((x0 + x1) / 2, z, 180), n = a.near, L = x1 - x0, m = Math.round(L / 1.45); block(a, 0, 0.1, L + 0.22, 0.36, -1.5, 6.15, HB, 'flrt'); a.open(0, 0.9, 0.28, w, 3.7, tudor, { rise: w * 0.42, m: 0.3, proud: 0.09 }); block(n, 0, 0.16, L + 0.28, 0.4, 5.3, 5.47, lime, 'flrtu');
     for (let i = 0; i < m; i++) { const x = (i + 0.5) * L / m - L / 2; block(n, x, 0.1, 0.8, 0.36, 6.15, 6.65, HB); block(n, x, 0.1, 0.9, 0.46, 6.65, 6.79, lime, 'fblrt'); } }
-  { const a = H.at(-11.3, 20.51, 180); block(a, 0, 0.06, 14, 0.12, 5.2, 8.5, HB, 'flr'); for (let i = 0; i < 4; i++) a.open((i - 1.5) * 3.3, 6.95, 0.12, 2.3, 1.25, tudor, { m: 0.18 }); const g = H.at(1.95, 13.17, 180); block(g, 0, 0.05, 3.2, 0.1, -1.5, 3.35, HB, 'flrt'); g.open(0, 0, 0.1, 1.9, 2.6, oaken, { rise: 0.55, m: 0.26, proud: 0.09 }); }
+  { const a = H.at(-11.3, 20.51, 180); block(a, 0, 0.06, 14, 0.12, 5.2, 8.5, HB, 'flr'); for (let i = 0; i < 4; i++) a.open((i - 1.5) * 3.3, 6.95, 0.12, 2.3, 1.25, tudor, { m: 0.18 }); }
   gardenWall(H, [[18, 33], [30.05, 33], [30.05, -13]], 0.95, SH, lime); gardenWall(H, [[-26.5, 33.1], [7.2, 33.1]], 0.95, SH, lime);
-  stacks(H, HOPPER, sooty); stacks(H, PALE, lime, { cap: 0.5, out: 0.09 }); for (const [x, z, y] of BRICK) brickStack(H, x, z, 0.62, y - 6, y + 0.2, HB, HB); dormers(H, [...DORMERS.hopper, [19.4, 3.9, -90, 3.8, 3.7, 10.1, 11.4, 14.4, 1], [19.4, 8.8, -90, 5.4, 3.7, 10.1, 11, 14.6, 1]], SH, tudor, { chimneys: [...HOPPER, ...PALE, ...BRICK], blinds: BLINDS.hopper, front: inward([[0, -2]], HB, SH) });
+  stacks(H, HOPPER.filter(c => !BRICK_STACKS.some(b => b[0] === c[0] && b[1] === c[1])), sooty); stacks(H, PALE, lime, { cap: 0.5, out: 0.09 }); for (const [x, z, y] of BRICK) brickStack(H, x, z, 0.62, y - 6, y + 0.2, HB, HB); dormers(H, [...DORMERS.hopper.filter(d => !drawnHere(d)), [19.4, 3.9, -90, 3.8, 3.7, 10.1, 11.4, 14.4, 1], [19.4, 8.8, -90, 5.4, 3.7, 10.1, 11, 14.6, 1]], SH, tudor, { chimneys: [...HOPPER, ...PALE, ...BRICK], blinds: BLINDS.hopper, front: inward([[0, -2]], HB, SH) });
 
   // ---- Trumbull
   k.home(-148, -23); const T = k.at(...TR, 1.7);
