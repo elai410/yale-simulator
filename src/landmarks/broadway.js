@@ -6,9 +6,8 @@ export const cuts = [rect(-288.07, -129.65, 1.2, 1.2), rect(-243.25, -71.5, 3.9,
 const SHOP = { door: 0, ground: 'storefront', first: 4, base: null, roofMat: 'flat', eave: 0 };
 const sash = (w, h, sp, sill = 0.85) => ({ type: 'sash', w, h, sp, sill }), brick = (wall, trim, o = {}) => ['georgian', { ...SHOP, wall, trim, cornice: { h: 0.5, col: trim }, roof: '#77736c', win: sash(1.1, 1.8, 2.5), floorH: 3.7, ...o }];
 export const styles = {
-  // the street, by the New Haven Building Archive's descriptions and an aerial photograph: Saarinen's co-op, now the bookstore, of the colleges' own rubble concrete; the
+  // the street, by the New Haven Building Archive's descriptions and an aerial photograph: the bookstore is in yale-bookstore.js; the
   // glass shop at 65; the brick house at 57; the long front at 43 (see below); an Italianate house with two rows of white arches, and the narrow Gothic gable of 21 beside it
-  w213227600: ['concrete', { ...SHOP, wall: '#b39c7c', mat: 'granite', trim: '#6b5f51', roof: '#7a6f64', cornice: { h: 0.7, col: '#a08c70' }, win: { type: 'none', w: 1, h: 1, sp: 4, sill: 1 }, floorH: 6.4, first: 5 }],
   w622912203: ['limestone', { ...SHOP, wall: '#d3cab9', trim: '#a9a9a4', roof: '#c3bfb4', cornice: { h: 0.8, col: '#ddd3bf' }, win: { type: 'none', w: 1, h: 1, sp: 4, sill: 1 }, floorH: 5.8, first: 4.8 }],
   w622912205: brick('#a15e48', '#d8c9ae', { roof: '#a7a194', win: { type: 'arched', w: 1.15, h: 2, sp: 2.6, sill: 0.8 } }), w622912204: brick('#8c5c49', '#5f554c', { floorH: 5.4 }), w622912206: brick('#94644f', '#6a5f55', { floorH: 5.4, ground: undefined, win: { type: 'none', w: 1, h: 1, sp: 4, sill: 1 } }),
   w622912207: brick('#a5634c', '#dccfb5', { win: { type: 'none', w: 1, h: 1, sp: 4, sill: 1 }, first: 4.2, floorH: 6 }), w399722190: brick('#8f6250', '#6a5f55', { roof: '#6f6e6c', win: { type: 'punched', w: 1.3, h: 1.6, sp: 3.6, sill: 1 }, ground: undefined, first: undefined }),
