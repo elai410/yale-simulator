@@ -92,6 +92,7 @@ import * as trustTower from './trust-tower.js';
 import * as unitedChurch from './united-church.js';
 import * as universityTheatre from './university-theatre.js';
 import * as vanderbilt from './vanderbilt.js';
+import * as watsonHall from './watson-hall.js';
 import * as weirHall from './weir-hall.js';
 import * as wolfsHead from './wolfs-head.js';
 import * as woodbridge from './woodbridge.js';
@@ -106,5 +107,5 @@ export const LANDMARKS = [
   linslyChittenden, louisLunch, marshHall, medical, morseStiles, motw, murrayFranklin, nacc, oldCampus, oldCampusStatues, osborn,
   payneWhitney, peabody, phelps, powerPlant, publicLibrary, rudolph, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys,
   stations, sterling, streetHall, tombs, trinityGreen, trumbullJeHopper, trustTower, unitedChurch, universityTheatre, vanderbilt,
-  weirHall, wolfsHead, woodbridge, yorkTowers,
+  watsonHall, weirHall, wolfsHead, woodbridge, yorkTowers,
 ];
