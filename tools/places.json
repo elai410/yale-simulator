@@ -473,6 +473,41 @@
     {"url": "https://commons.wikimedia.org/wiki/File:Mory%27s_in_New_Haven,_October_17,_2008.jpg", "date": "2008-10-17", "what": "door"}
    ]
   },
+  "chapel-shops": {
+   "name": "The Shops at Yale, Chapel Street",
+   "address": "1000 to 1070 Chapel Street",
+   "batch": 2,
+   "state": "built",
+   "at": [-196.5, 321],
+   "ids": ["w114135158", "w224137633", "w224137637", "w224137648", "w224137652", "w224137647", "w142280414"],
+   "file": "chapel-shops.js",
+   "today": "Seven measured blocks with plain shop bands and no names.",
+   "real": [
+    "Townsend Block (about 1831), seven windows wide, Claire's in dark green on the corner; brick block of 1873 with stone window heads and turquoise shop frames",
+    "1020: low Gothic shop of 1930 under a slate slope; The Alluvia: dark brick, paired dormers in a mansard",
+    "Union League Cafe: buff stone, three arched windows with flower boxes, a shell over the door; Sherman's Alley, paved with brick, beside it",
+    "Warner Hall (1892): six storeys of red brick, two towers of white bay windows, a bright blue shop front on the left",
+    "1050 to 1062: nine bays of pale cast stone, white steel windows, carved skyline, slate slope; brick corner shop at High Street"
+   ],
+   "ask": [
+    {"q": "Which part of 1020 is Arethusa, and what does its sign look like?", "view": "arethusa"},
+    {"q": "7th Street Burger: which of Warner Hall's three fronts, and its sign?", "view": "warner"},
+    {"q": "Are Enson's, COOK and Starbucks still there, and what are the shops between Merwin's and COOK?", "view": "west"}
+   ],
+   "signs": [
+    {"id": "chapel-names", "what": "shop names in the game's own plain letters, no logos", "owner": "each shop", "cleared": false}
+   ],
+   "views": [
+    {"n": "arethusa", "from": [-154.7, 316.9, 2.2], "to": [-166, 337.5, 5.5]},
+    {"n": "union league", "from": [-184.5, 300.5, 2.2], "to": [-195.8, 321.1, 5.5]},
+    {"n": "warner", "from": [-211.7, 285.6, 2.2], "to": [-223, 306.2, 5.5]},
+    {"n": "west", "from": [-106.9, 354.6, 2.2], "to": [-170.4, 335.1, 5.5]}
+   ],
+   "seen": [
+    {"url": "https://www.mapillary.com/app/?lat=41.3078184&lng=-72.9298046&z=17&dateFrom=2023-01-01", "date": "2025-06-08", "what": "street pictures of every front, by thompsondt, CC BY-SA"},
+    {"url": "https://www.theshopsatyale.com/", "date": "2026-12", "what": "who rents which address"}
+   ]
+  },
   "sallys": {
    "name": "Sally's Apizza",
    "address": "237 Wooster Street",

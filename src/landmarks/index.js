@@ -20,6 +20,7 @@ import * as bridges from './bridges.js';
 import * as britishArt from './british-art.js';
 import * as broadway from './broadway.js';
 import * as cemetery from './cemetery.js';
+import * as chapelShops from './chapel-shops.js';
 import * as chapelSquare from './chapel-square.js';
 import * as chapelYork from './chapel-york.js';
 import * as christChurch from './christ-church.js';
@@ -109,7 +110,7 @@ import * as yorkTowers from './york-towers.js';
 
 export const LANDMARKS = [
   aacc, afamHouse, artGallery, battell, beinecke, berkeleyWlh, bicentennial, bingham, branfordSaybrook, bridges, britishArt,
-  broadway, cemetery, chapelSquare, chapelYork, christChurch, churchStreet, cityHall, civic, connecticut, countyCourthouse,
+  broadway, cemetery, chapelShops, chapelSquare, chapelYork, christChurch, churchStreet, cityHall, civic, connecticut, countyCourthouse,
   crossCampus, sillimanCourt, davenportPierson, divinity, downtown, durfeeWelch, dwight, elmStreet, engineering, evansHall, farnamLawrance,
   federalCourthouse, federalPlaza, gardenSculptures, green, greenChurches, greenFence, greenHall, hallOfRecords, harkness, hillhouse,
   hillhouseEast, hospital, houses, humanities, ingalls, jeCourtyard, kline, kroon, laCasa, laboratories, lanmanWright, lawSchool,
