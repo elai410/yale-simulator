@@ -4,6 +4,7 @@
 import { ngon, offset, rect } from '../landmark-kit.js';
 import { BRICK } from './branford-courts.js';
 import { BLINDS, DORMERS } from './college-roofs.js';
+import { davenportGate } from './library-walk-gates.js';
 import { archRing, block, chimney, doorway, dormers, downpipe, gardenWall, gatehouse, gateway, grille, ironGate, lantern, lead, noDoor, oakLeaves, onLand, oriel, passage, place, saint, shield } from './college-parts.js';
 import { eastGate, westGate } from './saybrook-gates.js';
 import { branfordGable, saybrookCorner, saybrookPorch } from './quad-fronts.js';
@@ -38,7 +39,7 @@ export function build(k) {
   { const t = B.at(-45.95, 2.65), r = rect(0, 0, 4.6, 3.7); t.prism(r, 17.2, 20.7, stone, { plain: true }); t.near.band(r, 20.4, 0.25, 0.12, lime); t.parapet(r, 20.7, 0.6, stone, { crenel: 1.2, merlon: 0.55 }); for (const a of [0, 90, 180, 270]) t.near.at(0, 0, a).open(0, 18.2, a % 180 ? 2.3 : 1.85, 0.5, 1.5, leaded, { rise: 0.45, m: 0.14 }); }
   // the ways through: under the gate tower between the two courts, to the south court, out to Library Walk
   gateway(B, -0.41, 13.86, 0, lime, { W: 5.4, H: 3.86, dep: 0.2 }); gateway(B, -0.78, 2.54, 180, lime, { W: 5.4, H: 3.86, dep: 0.2 }); gateway(B, 33.35, 14.17, 0, lime, { ring: true }); gateway(B, 33.55, 4.84, 180, lime, { W: 4.4, over: 0.42, dep: 0.2 });
-  gateway(B, -39.44, 36.85, 0, lime, { W: 4.4, over: 0.3, orders: 1, arms: 0 }); for (const [x, z] of [[38.8, 26.35], [-38.62, 27.35]]) gateway(B, x, z, 180, lime, { ring: true });
+  davenportGate(B, -39.44, 36.9, stone, lime, tudor, leaded); for (const [x, z] of [[38.8, 26.35], [-38.62, 27.35]]) gateway(B, x, z, 180, lime, { ring: true });
   // the gabled porch in the corner of Branford Court: the passage to Saybrook on its south side, iron gates in the great arch of its gable
   gateway(B, -32.93, -28.35, 0, lime, { W: 4.6, H: 4.3 }); { const q = onLand(B, -30.34, -31.05, 90); doorway(q, 2.3, 1.85, 1.75, lime, dark, { W: 4.5, H: 3.96, dep: 0.2 }); grille(q, 2.3, 1.85, 1.75, 0.12); }
   // the gate on Library Walk: a gable with an oriel over the arch, facing its twin at Jonathan Edwards; a low wall along the walk
