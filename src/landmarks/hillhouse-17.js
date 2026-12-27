@@ -2,7 +2,7 @@
 // Plan and heights off the laser scan; windows read row by row off straightened photographs: the whole back from Temple Street (June 2026,
 // checked against September 2025) and the corner by the entrance on Hillhouse Avenue (August 2016). Left plain because no picture shows them: the
 // front beyond some 24 m from that corner, its top row next to the corner, both north sides, the south ends. The scan's dent beside the glass bay
-// is filled (the picture shows wall there); how high the bay goes on above its third ledge is a guess, as is the entrance's floor.
+// is filled (the picture shows wall there) and the glass bay above the low light over its fourth ledge.
 import { pane, stuff, text } from './arts-parts.js';
 
 export const name = '17 Hillhouse Avenue', replaces = ['w217270618', 'm6440']; // (m6440: Helen Hadley Hall behind it, pulled down in 2025; photographs of September 2025 and June 2026)
@@ -54,9 +54,10 @@ export function build(k) {
     f.face([[xa, y0, z1], [xa, y0, 10.4], [xa, y1, 10.4], [xa, y1, z1]], stone, { ...P, out: [1, 0, 0] }); f.face([[-17.4, y0, z1], [xa, y0, z1], [xa, y1, z1], [-17.4, y1, z1]], stone, { ...P, out: [0, 0, -1] });
     f.box(-17.27, (z0 + z1) / 2, 0.26, z1 - z0, FOOT, 5.03, concrete, { plain: true }); f.box((xa + xb) / 2, 10.27, xb - xa, 0.26, FOOT, 5.03, concrete, { plain: true }); }
 
-  // ---- the bay of dark metal and glass in the angle, a ledge at every floor
+  // ---- the bay of dark metal and glass in the angle, a ledge at every floor; the photograph ends at the low light of its top storey, so nothing is drawn above that
   { const a = -8.4, b = -5.2, z0 = 10.4, z1 = 12.85, box = [(a + b) / 2, (z0 + z1) / 2, b - a, z1 - z0], w = f.at(a, z0, -90), s = f.at(a, z1), o = { plain: true, sides: i => i === 2 ? false : null }; f.box(...box, FOOT, 19.7, steel, o);
-    for (let i = -2; i < 3; i++) { const y = 11.2 + i * 3.16; for (const [g, x, W] of [[w, 0.54, 0.86], [w, 1.72, 1.18], [s, 0.95, 1.2], [s, 2.35, 1.2]]) pane(g, x, y, 0, W, 1.72, glass); for (const [g, x, W] of [[w, 1.23, 2.16], [s, 1.65, 2.6]]) pane(g, x, y - 0.86, 0, W, 0.48, low);
+    for (let i = -2; i < 3; i++) { const y = 11.2 + i * 3.16; for (const [g, x, W] of [[w, 1.23, 2.16], [s, 1.65, 2.6]]) pane(g, x, y - 0.86, 0, W, 0.48, low); if (i > 1) break;
+      for (const [g, x, W] of [[w, 0.54, 0.86], [w, 1.72, 1.18], [s, 0.95, 1.2], [s, 2.35, 1.2]]) pane(g, x, y, 0, W, 1.72, glass);
       f.box(box[0] - 0.04, box[1] + 0.04, box[2] + 0.08, box[3] + 0.08, y + 2, y + 2.1, ledge, o); } }
 
   // ---- the other walls, plain, and the roof storey

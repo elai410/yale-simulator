@@ -1,7 +1,8 @@
 // Whitney Grove Square: three rows of brick town houses between Temple Street and Temple Court. Fronts after photographs: Temple Street and its north end
 // (December 2024), Temple Court's west side from above (published 2022), the taller row across the circle (listings of 2024 and 2025). Plans, roofs and
 // heights off the laser scan. Plain, because no photograph shows them: all backs, both south ends and the front of the southernmost house on Temple Street.
-// Every house of a row repeats the same front; the photographs show six of the eight tall ones. Left out: hedges, awnings, what lies low before the north end.
+// So do the first and the last of the eight tall houses: only the six between them are photographed (which six: the kerb and beds on the state's air photograph of 2023).
+// Left out: hedges, awnings, what lies low before the north end.
 import { rect } from '../landmark-kit.js';
 import { stuff } from './arts-parts.js';
 import { balustrade, block, edges, land, windows } from './hillhouse-parts.js';
@@ -90,14 +91,15 @@ function northEnd(f, S, E, x0, zf) {
 function tall(k, S) {
   const f = k.at(409.01, -93.61, 243.67, 0), X = [-28.1, -21.3, -14.55, -7.75, -1.05, 5.7, 12.35, 19.15, 26.1], F = { flags: k.F.ROOF }, TER = 9.75, TOP = 13.05;
   for (let i = 0; i < 8; i++) {
-    const a = X[i], b = X[i + 1], z = 12.6 - i * 1.53, w = b - a, g = f.at((a + b) / 2, z), n = g.near, h = w / 2; if (i % 4 === 0) { const m = f.pt([(X[i] + X[i + 4]) / 2, 0, 0]); k.home(m[0], m[2]); }
+    const seen = i > 0 && i < 7, a = X[i], b = X[i + 1], z = 12.6 - i * 1.53, w = b - a, g = f.at((a + b) / 2, z), n = g.near, h = w / 2; if (i % 4 === 0) { const m = f.pt([(X[i] + X[i + 4]) / 2, 0, 0]); k.home(m[0], m[2]); }
     g.prism([[-h, 0], [h, 0], [h, -11.9], [-h, -11.9]], -4.5, 10.2, S.brick, bare); g.cap([[-h, 0], [h, 0], [h, -2.6], [-h, -2.6]], TER + 0.05, S.roof); block(g, 0, -0.3, w, 0.36, 10.2, 10.32, S.cap, 'fbt');
     // the top storey behind the terrace, its lights, the roof sloping down to the back
     g.prism([[-h, -2.6], [h, -2.6], [h, -8.6], [-h, -8.6]], TER, TOP, S.stucco, { plain: true, roof: S.roof, sides: s => s === 2 ? false : null }); block(g, 0, -2.75, w, 0.45, TOP - 0.3, TOP + 0.05, S.white, 'fu'); g.face([[-h, 10.2, -11.9], [h, 10.2, -11.9], [h, TOP, -8.6], [-h, TOP, -8.6]], S.slate, { ...F, out: [0, 1, -1] }); for (const q of [-1, 1]) g.face([[q * h, 10.2, -11.9], [q * h, 10.2, -8.6], [q * h, TOP, -8.6]], S.brick, { out: [q, 0, 0] });
-    { const t = g.at(0.55, -2.6); for (const x of [-1.6, 0, 1.6]) windows(t, [x], 10.05, 1.35, 1.95, S.light, { m: 0.05, sill: false }); balustrade(g, [-h + 0.3, -0.12], [h, -0.12], 10.32, 0.72, S.white, { gap: 0.16, post: 0.05, t: 0.03 }); }
+    if (seen) { const t = g.at(0.55, -2.6); for (const x of [-1.6, 0, 1.6]) windows(t, [x], 10.05, 1.35, 1.95, S.light, { m: 0.05, sill: false }); balustrade(g, [-h + 0.3, -0.12], [h, -0.12], 10.32, 0.72, S.white, { gap: 0.16, post: 0.05, t: 0.03 }); }
     // the brick side of the house on the left, rising above the terrace, and its chimney (the first house: its own)
     { const s = i ? 1.53 : 0, A = -h, B = -h + 0.36, P = [[s, 9.9], [s, 12.3], [s - 2.2, 13.15], [s - 2.2, 9.9]]; for (const [x, q] of [[A, -1], [B, 1]]) g.face(P.map(([Z, y]) => [x, y, Z]), S.brick, { out: [q, 0, 0] }); if (i) g.face([[B, 0, 0], [B, 0, s], [B, 9.95, s], [B, 9.95, 0]], S.brick, { out: [1, 0, 0] }); g.face([[A, 9.9, s], [B, 9.9, s], [B, 12.3, s], [A, 12.3, s]], S.brick, FRONT); if (i) g.face([[A, -1, s], [B, -1, s], [B, 9.95, s], [A, 9.95, s]], S.brick, FRONT); g.face([[A - 0.05, 12.32, s + 0.05], [B + 0.05, 12.32, s + 0.05], [B + 0.05, 13.2, s - 2.2], [A - 0.05, 13.2, s - 2.2]], S.cap, { flags: k.F.TRIM, out: [0, 1, 0.4] });
-      const c = A + 0.3, z0 = s - 2.2; block(g, c, z0 - 1.1, 0.8, 1.1, 9.8, 14.35, S.stucco, 'fblrt'); const Q = [[z0 - 1.1, 9.9], [z0 - 1.1, 13.9], [z0 - 3.6, TOP], [z0 - 3.6, 9.9]]; for (const [x, q] of [[c - 0.4, -1], [c + 0.4, 1]]) g.face(Q.map(([Z, y]) => [x, y, Z]), S.stucco, { out: [q, 0, 0] }); g.face([[c - 0.4, 13.9, z0 - 1.1], [c + 0.4, 13.9, z0 - 1.1], [c + 0.4, TOP, z0 - 3.6], [c - 0.4, TOP, z0 - 3.6]], S.cap, { out: [0, 1, -0.4] }); for (const q of [-1, 1]) g.near.cyl(c, z0 - 0.55 + q * 0.28, 0.16, 14.35, 14.7, S.dark, { n: 8 }); }
+      const c = A + 0.3, z0 = s - 2.2; block(g, c, z0 - 1.1, 0.8, 1.1, 9.8, 14.35, S.stucco, 'fblrt'); const Q = [[z0 - 1.1, 9.9], [z0 - 1.1, 13.9], [z0 - 3.6, TOP], [z0 - 3.6, 9.9]]; for (const [x, q] of [[c - 0.4, -1], [c + 0.4, 1]]) g.face(Q.map(([Z, y]) => [x, y, Z]), S.stucco, { out: [q, 0, 0] }); g.face([[c - 0.4, 13.9, z0 - 1.1], [c + 0.4, 13.9, z0 - 1.1], [c + 0.4, TOP, z0 - 3.6], [c - 0.4, TOP, z0 - 3.6]], S.cap, { out: [0, 1, -0.4] }); if (seen) for (const q of [-1, 1]) g.near.cyl(c, z0 - 0.55 + q * 0.28, 0.16, 14.35, 14.7, S.dark, { n: 8 }); }
+    if (!seen) continue;
     // the front: stair and door on the left, the bow over the garden flat on the right
     const l = -h + 0.36, xd = l + 0.95, xb = l + 4.35; pair(g, xb, 7.2, 1.5, 1.8, S); windows(g, [xd], 7.95, 0.62, 0.68, S.glass, { m: 0.05, sill: false }); stones(g, xd, 7.95, 0.62, 0.68, S.pale);
     door(g, xd, 2.85, S); stair(g, xd, 2.85, 1.25, 0.28, S); bow(g, xb, 3.55, 2.75, 2.4, 0.8, S, 0.75, 5);

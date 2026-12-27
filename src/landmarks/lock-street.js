@@ -1,6 +1,6 @@
 // Around Lock and Ashmun Streets. The Rose Center (William Rawn, 2006) after the architects' photographs (undated, about 2006) and the assessor's; the Lock Street
 // Garage, 100 Ashmun Street and the row houses of 1875 on York Square Place after the assessor's (undated); all four from above after the state's air photographs (2023).
-// Plans and heights off the laser scan. No photograph shows, and so these stay plain: the Rose Center's north wall; the garage's north side (but for its first
+// Plans and heights off the laser scan. No photograph shows, and so these stay plain: the Rose Center's north wall, but for the two bays of its frosted box next to the street; the garage's north side (but for its first
 // bay) and east side; the backs of the row houses; the north side of 100 Ashmun. The scan's w974888086 and w974888071 are trees: nothing stands there.
 import { offset, rect } from '../landmark-kit.js';
 import { pane, rail, slab, stuff, text } from './arts-parts.js';
@@ -36,10 +36,10 @@ function rose(k) {
   const wide = (r, y0, y1) => { f.prism(r, y0, y1, grey, { plain: true, roof: white, under: false }); f.cap(r, y0, grey, { flags: F.PLAIN, up: false }); }; wide([[-18.2, 13.2], [-18.1, 18.9], [-12.1, 20.1], [-12.4, 13.2]], 4.2, 4.78); wide([[12.2, 18.4], [18.6, 19.3], [18.6, 24.9], [12.4, 24.3]], 4.2, 4.78);
   { const [g] = side(f, [-18.2, 13.2], [-18.1, 18.9]); text(g.near, 'THE ROSE CENTER', 1.3, 4.34, 0.03, 0.3, white, { bold: 0.15 }); f.pave([[-18.4, 13], [-13.8, 13], [-12.4, 19.2], [-14, 21.5], [-18.4, 20]], '#a9a59d', 'slabs'); }
 
-  // the frosted corner box, two storeys: shelves to the street, plain glass in tall and short panes to the north and over the low roof
+  // the frosted corner box, two storeys: shelves to the street, plain glass in tall and short panes over the low roof and round the corner to the north, as far as the photograph goes
   { const A = [-18.6, -24.5], B = [-7.5, -24.7], C = [-12.8, -13.9], up = [[2.4, 4.35, 3], [4.35, 5, 1], [5, 6.95, 3], [6.95, 7.6, 1], [7.6, 9.55, 3], [9.55, 10.2, 1]], ys = Array.from({ length: 13 }, (_, i) => 2.4 + i * 0.65);
     { const [g, L] = side(f, A, NW); foot(g, L); pane(g, L / 2, 0.1, 0, L, 2.3, clear, { cols: 6, proud: 0 }); pane(g, L / 2, 2.4, 0, L, 7.8, frost, { cols: 6, rows: 12, proud: 0 }); fins(g, 0, L, ys, 6, 0.6); }
-    { const [g, L] = side(f, B, A); foot(g, L); pane(g, L / 2, 0.1, 0, L, 2.3, clear, { cols: 6, proud: 0 }); for (const [y0, y1] of up) pane(g, L / 2, y0, 0, L, y1 - y0, frost, { cols: 6, proud: 0 }); }
+    { const [g, L] = side(f, B, A), w = L / 3; foot(g, L); quad(g, 0, L - w, 0.1, 10.2, metal); pane(g, L - w / 2, 0.1, 0, w, 2.3, clear, { cols: 2, proud: 0 }); for (const [y0, y1] of up) pane(g, L - w / 2, y0, 0, w, y1 - y0, frost, { cols: 2, proud: 0 }); }
     { const [g, L] = side(f, NW, C); for (const [y0, y1] of up.slice(1)) pane(g, L / 2, y0, 0, L, y1 - y0, frost, { cols: 3, proud: 0 }); }
     const r = [A, NW, [-7.6, -13.9], B]; f.cap(r, 9.2, white); f.parapet(offset(r, -0.04), 9.2, 1, grey, { th: 0.15 }); }
 

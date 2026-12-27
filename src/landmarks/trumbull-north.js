@@ -2,8 +2,8 @@
 // 83 (Russell Henry Chittenden House) and 79 (also 100 Whitney Avenue). Plans and heights off the laser scan of 2023.
 // 87 follows the architects' photographs and south elevation of 2023; plain for want of a picture: most of its east wall, the west walls near the street, the low block behind the wing.
 // 85 follows photographs of the move (August 2020) and of a spring after it; plain: the back.
-// 83 follows a photograph of 2008 for its shapes and one taken after the move for its colours; plain: the east wall, the back, the wall inside the porch.
-// 79 follows two undated listing photographs and an aerial view of 2020; plain: the north wall, the west wall's ground floor.
+// 83 follows a photograph of 2008 for its shapes and two taken after the move for its colours (the porch is pale there, the tower dark); plain: the east wall, the back, the wall inside the porch.
+// 79 follows two undated listing photographs and an aerial view of 2020; plain: the north wall, the west wall's ground floor, the stair to the porch.
 import { offset, rect } from '../landmark-kit.js';
 import { archivolt, balustrade, belt, block, chimney, eaves, edges, gable, land, windows } from './hillhouse-parts.js';
 
@@ -76,7 +76,7 @@ function silliman(k, { all, flat, pane, leaf, iron }) { // no. 85
 }
 
 function chittenden(k, { all, flat, pane, slate, rock, stone }) { // no. 83
-  k.home(410, -332); const s = k.at(409.97, -331.70, -20.79, -2.8), foot = -0.8, brick = all('#a9573f', { mat: 'brick' }), skin = flat('#7f3d3a'), scale = flat('#91504a'), trim = flat('#4a302c'), pale = flat('#c9c0b4'), sash = pane('#4a302c'), stack = all('#94503f', { mat: 'brick' }), boards = all('#4f3430', { mat: 'clapboard' });
+  k.home(410, -332); const s = k.at(409.97, -331.70, -20.79, -2.8), foot = -0.8, brick = all('#a9573f', { mat: 'brick' }), skin = flat('#7f3d3a'), scale = flat('#91504a'), trim = flat('#4a302c'), pale = flat('#c9c0b4'), sash = pane('#4a302c'), tan = flat('#9c8877'), light = pane('#9c8877'), stack = all('#94503f', { mat: 'brick' }), boards = all('#4f3430', { mat: 'clapboard' });
   const B = [[-4.1, 7.9], [4.2, 7.9], [4.2, 2.4], [6, 2.4], [6, -4.2], [4.8, -4.2], [4.8, -9.3], [-5.9, -9.3], [-5.9, 6.1]], win = { trim: stone, m: 0.09, bars: [1, 2] }, box = { sill: false, m: 0.07, bars: [1, 2] }, f = s.at(0, 7.9), w = west(s, -5.9);
   s.prism(B, foot, 7.5, brick, bare); belt(s, B, foot, 1.75, 0.08, rock, ''); belt(s, B, 0.95, 0.2, 0.13, stone); belt(s, B, 4.05, 0.18, 0.05, brick); eaves(s, B, 7.2, { out: 0.42, h: 0.34, gap: 0, frieze: 0.35, trim });
   // the roofs: the main ridge runs north, lower ones to every side
@@ -96,15 +96,15 @@ function chittenden(k, { all, flat, pane, slate, rock, stone }) { // no. 83
     s.lathe(...c, [[0.4, 11.2], [0.3, 11.75], [0.11, 12.4], [0.26, 12.48], [0.26, 12.6], [0.11, 12.65], [0.19, 12.8], [0.17, 12.95], [0.01, 13.05]], trim, { n: 8 }); }
   // the street wall: a round-headed window beside the corner; a window box over the porch with its turned posts and low pediment; a small gable above
   windows(f, [-3.1], 1.35, 1.3, 2.3, sash, { ...win, rise: 0.65, bars: [2, 1], m: 0.12 }); block(f.near, -3.1, 0.05, 1.3, 0.08, 2.92, 3.04, trim, 'f'); archivolt(f, -3.1, 3, 0.78, 0.26, stack, { z: 0.07 }); windows(f, [-1.9], 4.85, 0.75, 1.95, sash, win);
-  { const x = 2.35, W = 3.7, d = 2.2, P = rect(x, d / 2, W, d), g = f.at(x, d), fl = 0.85, lo = land(f, x, d + 1); f.prism(P, 4.25, 7.2, trim, { ...plain, roof: slate, sides: j => j === 2 ? false : null }); for (const [y, o] of [[4.05, 0.22], [4.75, 0.06], [7.1, 0.2]]) { const q = offset(P, o); f.prism(q, y, y + 0.16, trim, plain); f.cap(q, y, trim, { up: false }); }
-    windows(g, [-1.3, -0.45, 0.45, 1.3], 4.98, 0.6, 1.95, sash, box); windows(west(f, x - W / 2), [0.6, 1.65], 4.98, 0.62, 1.95, sash, box);
-    gable(g, 0.2, 0.05, 2.7, 4.12, 0.75, 0.3, { ov: 0.3, th: 0.16, trim, roof: slate }); block(f, x, 0, W, d, foot, fl, rock); for (let i = 1; i < 5; i++) block(f, x + 0.2, d, 1.9, i * 0.3, foot, fl - i * (fl - lo) / 5, stone); block(f, x, d - 0.25, W, 0.22, 3.6, 4.05, trim, 'fbu'); for (const q of [-1, 1]) block(f, x + q * (W / 2 - 0.11), 0, 0.22, d - 0.1, 3.6, 4.05, trim, 'lru');
-    for (const [X, z] of [[-1.72, d - 0.14], [1.72, d - 0.14], [-1.72, 0.2]]) { f.lathe(x + X, z, [[0.1, fl], [0.1, 1.75], [0.06, 1.82], [0.1, 1.95], [0.07, 2.2], [0.06, 3], [0.1, 3.08], [0.1, 3.6]], trim, { n: 6 }); block(f.near, x + X * 0.86, z - 0.03, 0.4, 0.06, 3.3, 3.6, trim, 'fbu'); } }
+  { const x = 2.35, W = 3.7, d = 2.2, P = rect(x, d / 2, W, d), g = f.at(x, d), fl = 0.85, lo = land(f, x, d + 1); f.prism(P, 4.25, 7.2, tan, { ...plain, roof: slate, sides: j => j === 2 ? false : null }); for (const [y, o] of [[4.05, 0.22], [4.75, 0.06], [7.1, 0.2]]) { const q = offset(P, o); f.prism(q, y, y + 0.16, tan, plain); f.cap(q, y, tan, { up: false }); }
+    windows(g, [-1.3, -0.45, 0.45, 1.3], 4.98, 0.6, 1.95, light, box); windows(west(f, x - W / 2), [0.6, 1.65], 4.98, 0.62, 1.95, light, box);
+    gable(g, 0.2, 0.05, 2.7, 4.12, 0.75, 0.3, { ov: 0.3, th: 0.16, trim: tan, roof: slate }); block(f, x, 0, W, d, foot, fl, rock); for (let i = 1; i < 5; i++) block(f, x + 0.2, d, 1.9, i * 0.3, foot, fl - i * (fl - lo) / 5, stone); block(f, x, d - 0.25, W, 0.22, 3.6, 4.05, tan, 'fbu'); for (const q of [-1, 1]) block(f, x + q * (W / 2 - 0.11), 0, 0.22, d - 0.1, 3.6, 4.05, tan, 'lru');
+    for (const [X, z] of [[-1.72, d - 0.14], [1.72, d - 0.14], [-1.72, 0.2]]) { f.lathe(x + X, z, [[0.1, fl], [0.1, 1.75], [0.06, 1.82], [0.1, 1.95], [0.07, 2.2], [0.06, 3], [0.1, 3.08], [0.1, 3.6]], tan, { n: 6 }); block(f.near, x + X * 0.86, z - 0.03, 0.4, 0.06, 3.3, 3.6, tan, 'fbu'); } }
   { const g = s.at(2.2, 8); block(g, 0, -1.5, 2.9, 1.5, 7.5, 9.1, slate, 'lr'); block(g, 0, -0.1, 2.9, 0.1, 7.5, 9.1, trim, 'f'); block(g, 0, 0, 3.4, 0.35, 9.1, 9.25, trim, 'flrtu'); gable(g, 0, 0, 2.9, 9.1, 1.65, 4, { ov: 0.38, th: 0.24, trim, roof: slate, field: scale }); archivolt(g, 0, 9.3, 0.18, 0.26, stone); }
 }
 
 function whitney(k, { all, flat, pane, leaf, slate, rock, stone }) { // no. 79
-  k.home(430, -325); const s = k.at(429.82, -324.94, -17.51, -3), foot = -0.9, brick = all('#a25a49', { mat: 'brick' }), trim = flat('#46342f'), sash = pane('#46342f'), light = pane('#d9d8d2'), tiles = all('#747c78', { roofMat: 'slate' }), dark = flat('#2a2322'), glass = pane('#3a3532'), door = leaf('#5a3630', '#5a3630');
+  k.home(430, -325); const s = k.at(429.82, -324.94, -17.51, -3), foot = -0.9, brick = all('#a25a49', { mat: 'brick' }), trim = flat('#46342f'), sash = pane('#46342f'), light = pane('#d9d8d2'), tiles = all('#747c78', { roofMat: 'slate' }), dark = flat('#2a2322'), glass = pane('#3a3532'), door = leaf('#5a3630', '#5a3630'), clay = flat('#8d8580'), blue = flat('#5d7f96');
   // the round corner towers: [x, z, radius, from which angle, to which]; the gabled front on Whitney Avenue: its middle, 7.4 m wide
   const SE = [4.3, 6, 2.8, -12, 108], SW = [-6.45, 6.65, 2.1, -112, 18], B = [[-6.4, 8.7], [4.3, 8.7], [6.8, 6], [6.8, -4.2], [8.2, -4.2], [8.2, -9.4], [-8.2, -9.4], [-8.2, 6.6]], f = s.at(0, 8.7), e = east(s, 7.1, -1.2), w = west(s, -8.2), N = e.near;
   const round = ([x, z, r, from, to], prof, st, near) => (near ? s.near : s).lathe(x, z, prof.map(([d, y]) => [r + d, y]), st, { n: 12, from, to }), on = ([x, z, r], a) => { const q = a * Math.PI / 180; return s.at(x + Math.sin(q) * (r - 0.02), z + Math.cos(q) * (r - 0.02), a); };
@@ -121,7 +121,9 @@ function whitney(k, { all, flat, pane, leaf, slate, rock, stone }) { // no. 79
     windows(on(D, 42), [0], 9.15, 0.95, 1.25, light, { sill: false, m: 0.08 }); for (const a of [-80, -53, -26, 1]) windows(on(T, a), [0], 9.35, 0.62, 1.25, light, { sill: false, m: 0.06 }); }
   // the street front: the arch of the porch, windows in rough stone, a brick gable with an arched window between two slits
   { const x = -2.8, r = 0.95, y = 3.1, P = [[x - r, 1.25, 0.03], [x + r, 1.25, 0.03], ...Array.from({ length: 11 }, (_, i) => { const a = i / 10 * Math.PI; return [x + Math.cos(a) * r, y + Math.sin(a) * r, 0.03]; })]; f.face(P, dark, { out: [0, 0, 1] }); archivolt(f, x, y, r, 0.55, stone, { z: 0.1, n: 10 }); for (const q of [-1, 1]) block(f, x + q * (r + 0.27), 0, 0.55, 0.1, 1.25, y, stone, 'flr');
-    const lo = land(f, x, 2.4); block(f, x, 0, 3.3, 1.3, foot, 1.25, rock); for (let i = 1; i < 7; i++) block(f, x, 1.3, 1.7, i * 0.3, foot, 1.25 - i * (1.25 - lo) / 7, stone); for (const q of [-1, 1]) { block(f, x + q * 1.35, 0, 0.6, 2, foot, 1.75, rock); block(f, x + q * 1.35, 0, 0.7, 2.06, 1.75, 1.93, stone, 'flrtu'); f.near.lathe(x + q * 1.35, 1.6, [[0.14, 1.93], [0.26, 2.25], [0.22, 2.3]], trim, { n: 8 }); } }
+    // before it a stone wall in two steps with four pots on it; the stair it hides and the wall beyond are in no photograph: a plain block stands there
+    const c = x + 1.35; block(f, x - 0.1, 0, 2.3, 1.3, foot, 1.25, rock); for (const [z, y1] of [[0, 1.75], [1.3, 1.2]]) { block(f, c, z, 0.6, 1.3, foot, y1 - 0.16, rock); block(f, c, z, 0.7, 1.34, y1 - 0.16, y1, stone, 'flrtu'); }
+    for (const [z, y1, col] of [[0.35, 1.75, clay], [1, 1.75, clay], [1.65, 1.2, blue], [2.25, 1.2, clay]]) f.near.lathe(c, z, [[0.14, y1], [0.27, y1 + 0.22], [0.24, y1 + 0.36], [0.28, y1 + 0.4], [0, y1 + 0.38]], col, { n: 8 }); }
   lower(f, 0.5, 0.95, false); upper(f, 0.45, 1.25, 2.1); sashes(f, [-4.1, -3.3, -2.4, -1.5], 5.68, 0.6, 1.8); lintel(f, -2.8, 7.52, 3.5, 0.26);
   { const g = s.at(-0.8, 8.75); block(g, 0, -3, 5, 3, 8.2, 11, slate, 'lr'); block(g, 0, -0.1, 5, 0.1, 8.2, 11, brick, 'f'); gable(g, 0, 0, 5, 11, 2.5, 7.5, { ov: 0.3, th: 0.3, trim, roof: slate, field: brick }); windows(g, [0], 8.95, 1.35, 1.95, sash, { rise: 0.67, bars: [2, 2], m: 0.08, sill: false }); archivolt(g, 0, 10.23, 0.75, 0.24, stone, { z: 0.07 }); sashes(g, [-1.5, 1.5], 9, 0.5, 1.3); lintel(g, 0, 8.7, 4.2, 0.2); }
   // Whitney Avenue: a great gable over the arched door, a bowed window of stone mullions, five small windows and a blind roundel
