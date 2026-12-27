@@ -22,6 +22,8 @@ M = dict(join_style='mitre', mitre_limit=2)
 CAMPUS = shapely.box(-700, -1200, 700, 560)
 SURVEY = MAPPED = ROADS = WALKS = BUILT = DEEP = None
 MENDED = [  # what the survey could not see or has wrong, put right by hand (x, z): this goes over whatever it has there
+    ('walk', [(-121.4, 361.7), (-119.2, 357.7), (-120, 355), (-131.8, 348.5), (-136.5, 348.7), (-138.5, 352.4)]),      # Chapel Street, south side: the pavement stands out into the parking lane before Claire's,
+    ('walk', [(-160, 340.6), (-158, 336.9), (-162, 331.9), (-198.5, 311.9), (-204.7, 311.2), (-206.7, 314.9)]),        # and again from 1026 to 1048 (street pictures of June 2025)
     ('road', [(-229, 245.9), (-222, 249), (-226.8, 258.1), (-233.6, 254.6)]),        # High Street under the Art Gallery's bridge, and its two pavements
     ('walk', [(-232.3, 244.6), (-229, 245.9), (-233.6, 254.6), (-236.6, 252.9)]), ('walk', [(-222, 249), (-219.3, 250.6), (-223.9, 259.3), (-226.8, 258.1)]),
     ('walk', [(-51.9, 230.1), (-45.5, 232.6), (-49, 239.7), (-55.5, 237.4)]),        # Phelps Gate, from the arch to the kerb of College Street: counted as a drive

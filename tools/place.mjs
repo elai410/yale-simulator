@@ -242,6 +242,9 @@ for (const k of Object.keys(tally).sort()) { const l = tally[k], d = l.filter(e 
 
 // ---- by hand, last, so nothing else moves for it: what photos show to be elsewhere, gone or missing. [what, where it stands by now or stood in the survey, where it should (nothing: gone)], or a tree more: [x, z, height, crown, kind]
 const BY_HAND = [
+  ['lamp', -235.6, 298.7], ['lamp', -213.2, 308.2], ['lamp', -150.75, 341.95], ['bin', -238.35, 297.15], ['bin', -204.8, 312.2], ['bin', -148.65, 343], ['bin', -131.85, 355.2], ['infoboard', -123.5, 356.8], ['hoop', -175.95, 329.9], ['hoop', -175.25, 330.3], ['hoop', -127.25, 356.25], ['hoop', -126.55, 356.65], ['bike', -175.15, 330.35], ['bike', -126.45, 356.7], ['hoop', -191.35, 323.15], ['hoop', -191.65, 323.85], ['tree', -167, 332, -165.0, 332.1], ['tree', -173, 326.5, -173.7, 327.3], // Chapel Street from College to High: chapel-walk.js has what stands there
+  [-126, 353.8, 5.5, 1.1, 'small'], [-132, 350.7, 4.4, 1.1, 'small'], [-149.5, 343.6, 3.4, 0.7, 'small'], [-215, 306.8, 5, 1.2, 'small'], // and its young trees (June 2025)
+  ['+hydrant', -242.75, 295.25, 2.53], ['signal', -244.7, 290.6, -244.7, 291.1], // and at the corner of High Street both stay where they were
   ['bluephone', -395.3, 202.1, -393.6, 204.3], // Yale Repertory Theatre: in front of the low wall, not behind it
   ['bluephone', -364.1, 389.5, -368.3, 388.7], ['tree', -370.5, 391, -369.5, 391], // La Casa: the telephone stands beside the steps, not on the ramp
   [-357.3, 382.2, 4.3, 1.4, 'small'],
