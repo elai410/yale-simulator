@@ -26,7 +26,7 @@ export function doorways(n, shop, kind, rise) {
 export const walled = S => { for (let i = 1; i < S.length; i += 2) if (!(S[i] & NOWALL)) return true; return false; }; // are there windowed walls among these vertices?
 
 // ---- the packed file -> corners, cells and edges, all in flat arrays
-export function decodeCity({ meta, A: t }) {
+export function decodeCity({ meta, A: t }, marks = []) { // marks: the landmarks, for the corners they put right (moved)
   const nm = t.mp.length, np = t.px.length, nc = t.cy.length, nk = t.own.length, ne = t.ri.length, nr = t.rl.length;
   const X = new Float32Array(nc), Y = new Float32Array(nc), Z = new Float32Array(nc), PT = new Uint32Array(nc);
   const modelCell = new Uint32Array(nm + 1), modelEdge = new Uint32Array(nm + 1), modelFeat = [];
@@ -37,6 +37,7 @@ export function decodeCity({ meta, A: t }) {
     modelCell[m + 1] = modelCell[m] + t.mc[m];
   }
   c0[nm] = c;
+  for (const [x, z, u, v] of marks.flatMap(m => m.moved ?? [])) for (let i = 0; i < nc; i++) if (Math.abs(X[i] - x) < 0.12 && Math.abs(Z[i] - z) < 0.12) { X[i] = u; Z[i] = v; }
   const own = new Int32Array(nk), cellRing = new Uint32Array(nk + 1), ringEdge = new Uint32Array(nr + 1);
   const EA = new Uint32Array(ne), EB = new Uint32Array(ne), EC = new Uint32Array(ne); // edge: from corner, to corner, cell
   let o = 0, r = 0, e = 0;

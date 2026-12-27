@@ -4,6 +4,7 @@
 // front of its own a hand before them, off photographs. One frame, as in cross-campus.js: x across the lawn, z down it from Sterling.
 import { headAt, ngon, offset, rect } from '../landmark-kit.js';
 import { campusGate } from './cross-campus-gate.js';
+import { campusGable, diningHall, highGable } from './elm-berkeley.js';
 
 export const name = 'Berkeley College and William L. Harkness Hall';
 const GRANITE = '#b39d7c', LIME = '#d9cdb3', C = Math.cos(60.81 * Math.PI / 180), S = Math.sin(60.81 * Math.PI / 180);
@@ -21,6 +22,7 @@ const GABLETS = [ // Berkeley's other gabled dormers: where the scan has them, t
   [48.2, 73, 46.87, 72.2, 271.2, 3.2, 13.1, 15, 11.2], [40, 36.8, 40, 38.62, 1.2, 2.9, 10.2, 11.8, 7.8], [31.5, 83.5, 31.5, 84.52, 1.2, 3.4, 13.2, 15.2, 11.2], // to the north court, and on Alexander Walk again
   [56.5, 54.1, 58.19, 54.1, 91.2, 3.7, 13.4, 15.5, 11.2], [56.7, 67.2, 58.46, 67.2, 91.2, 3.7, 13.4, 15.4, 11.2], [44.3, 29.4, 45, 27.74, 181.2, 3.3, 11, 12.9, 8.6], [37.3, 30.2, 37.3, 28.2, 181.2, 3.7, 10.5, 12.6, 8.4], // to Wall Street, and west
 ];
+export const moved = [[-73.39, 45.28, -72.9, 44.2], [-76.67, 43.56, -75.95, 42.49]]; // the dining hall's front is straight (aerial photograph of March 2023): the scan took a street tree for a bay
 export const cuts = [ // parts of the scan that are drawn afresh, in the lawn's frame
   [22.75, 118.7, 10.9, 13.8], ...LUCARNES.map(([x, z]) => [x, z, 1.2, 1.2]), // Harkness Hall's corner tower and the dormers
   [-68.3, 38.5, 0.8, 0.8], [-73.1, 40.4, 0.8, 0.8], // Berkeley: the court slope of the High Street range, where the scan has a spike of 22 m
@@ -82,6 +84,7 @@ export function build(k) {
   };
   const lights = (f, x, y, w, h, o) => f.open(x, y, 0, w, h, tall, { m: 0.17, proud: 0.1, ...o }); // a square-headed window of stone lights
 
+  const kit = { k, of, gable, bay, buttress, prop, ledge, lights, rubble, lime, cope, dark, slab, trac, pane };
   // ---- Berkeley, the two gables by the lawn: four small round-headed windows at the foot, a bay of three storeys on a corbel with six
   // lights in front, a parapet, a canopied niche between two windows, a slit under the point
   const front = (g, eaves, ridge, side, end, a = 5.1) => { // end: how far back the plain side by the chimney's breast goes; a: half its width
@@ -151,24 +154,15 @@ export function build(k) {
   }
   { // ---- Berkeley's corner of High and Elm Street: a coped gable with a quatrefoil under its point, a canted bay of two storeys over
     // a ground storey that stands forward, with a deep pointed window and the door
-    const g = L.at(-82.32, 35.7, 270), m = g.near; gable(g, 11, [13.1, 13.1], 0, 18); const disc = (x, y, r, z, s, n) => m.face(Array.from({ length: n }, (_, i) => { const a = (i + 0.5) / n * 2 * Math.PI; return [x + Math.sin(a) * r, y + Math.cos(a) * r, z]; }), s, { out: [0, 0, 1] });
-    disc(0, 15, 0.68, 0.06, lime, 16); for (const u of SIDES) for (const v of SIDES) disc(u * 0.22, 15 + v * 0.22, 0.21, 0.1, dark, 8); lights(m, 0, 11.45, 3.5, 1.3); m.box(0, 0.04, 10.9, 0.12, 12.92, 13.06, cope, plain);
-    bay(g, 0.07, 2.9, 0.8, 1.05, 5.1, 11.1, lime, null, [5.6, 8.35], 1.5); for (const y of [5.6, 8.35]) for (const t of SIDES) lights(m.at(0, 0.8), 0.07 + t * 0.7, y, 1.15, 1.5);
-    g.arches([-5.5, 0.45], [-1.2, 0.45], -1.5, 4.7, rubble, { w: 2.5, spring: 3.95, rise: 1.75, depth: 0.45, back: false, trim: lime }); g.arches([-1.2, 0.45], [4.3, 0.45], -1.5, 4.7, rubble, { w: 1.7, spring: 4.5, rise: 0.5, depth: 0.45, back: false, trim: lime }); ledge(g, -5.5, 4.3, 0.5, 4.7, 0.4);
-    g.open(-3.35, 1.95, 0.02, 2.13, 2.05, trac, { rise: 1.55, m: 0.12, proud: 0.05 }); m.box(-3.35, 0.2, 2.5, 0.4, -1.5, 1.84, lime, { plain: true, roof: lime }); g.open(1.55, 1.38, 0.02, 1.7, 2.1, oak, { rise: 0.48, m: 0, proud: 0.03 }); m.box(1.55, 0.5, 2.3, 1, -1.5, 1.38, slab, { plain: true, roof: slab });
-    prop(g, -5.07, 0.86, 0.95, 5.3, 0.6); const c = r => ngon(4.95, 0.1, r, 8); g.prism(c(0.86), -1.5, 5.3, rubble, open); g.loft(c(0.86), 5.3, c(0.66), 5.75, cope, { flags: PLAIN }); g.prism(c(0.66), 5.75, 13.3, lime, open); g.loft(c(0.66), 13.05, c(0.86), 13.3, lime, { flags: PLAIN }); g.prism(c(0.86), 13.3, 13.6, lime, { ...plain, roof: cope }); g.loft(c(0.8), 13.6, c(0.12), 14.3, cope, { flags: PLAIN });
+    highGable(L.at(-82.32, 35.7, 270), kit);
     // round the corner: the flat end of the wall with a small window, and the great chimney whose breast comes down to the pavement
     const f = L.at(-79.6, 30.16, 180), n = f.near; f.wall([-2.75, 0], [2.72, 0], -1.5, 13.05, rubble, plain); f.wall([-2.75, -0.4], [-2.75, 0], -1.5, 13.05, rubble, plain); f.box(1.36, -0.25, 2.72, 0.6, 12.8, 13.6, lime, plain); topping(n, 1.36, -0.25, 2.86, 0.76, 13.6, 13.76); n.box(1.36, 0.03, 2.72, 0.14, 11.5, 11.64, cope, plain); lights(n, 1.15, 11.9, 1.3, 1.15); lights(n, 0.8, 3.1, 0.9, 1.3);
     shaft(f, -1.35, -0.1, 2.6, 1.35, -1.5, 19, 15.9); f.box(-1.35, 0, 2.9, 1.5, -1.5, 5.5, rubble, open); f.loft(rect(-1.35, 0, 2.9, 1.5), 5.5, rect(-1.35, -0.1, 2.6, 1.35), 5.85, cope, { flags: PLAIN }); dormer(-74.6, 30.15, 180, 3.5, 13.5, 15.8, 11);
   }
   { // the dining hall along Elm Street: great pointed windows between buttresses, a square bay in the middle, a gateway at either end
-    const g = L.at(-82.15, 56.85, 270), m = g.near, T = 10.55;
-    for (const [a, b, y] of [[-15.65, -14.06, -1.5], [-14.06, -10.9, 4.9], [-10.9, 10.9, -1.5], [10.9, 15.36, 4.9], [15.36, 18.75, -1.5]]) g.wall([a, 0], [b, 0], y, T, rubble, plain); g.wall([18.75, 0], [18.75, -0.5], -1.5, T, rubble, plain); topping(m, 1.55, -0.14, 34.5, 0.56, T, T + 0.16);
-    for (const [a, b] of [[-10.9, 10.9], [15.36, 18.75]]) m.box((a + b) / 2, 0.03, b - a, 0.14, 2.7, 2.86, cope, plain);
-    for (const [a, b] of [[-14.06, -10.9], [10.9, 15.36]]) { g.arches([a, 0.55], [b, 0.55], -1.5, 4.95, rubble, { w: 2.75, spring: 5.25, rise: 1, depth: 0.85, back: false, trim: lime }); g.wall([a, 0], [a, 0.55], -1.5, 4.95, rubble, plain); g.wall([b, 0.55], [b, 0], -1.5, 4.95, rubble, plain); ledge(g, a, b, 0.58, 4.95, 0.55); lights(m, (a + b) / 2, 6.1, 2.2, 1.7); }
-    for (const u of [-9.25, -4.65, 5.15, 9.25]) g.open(u, 3.3, 0, 2.13, 4.9, trac, { rise: 1.75, m: 0.24, proud: 0.1 }); for (const u of [-6.95, 7.2]) buttress(g, u, 0.9, [[4.2, 0.95], [7.6, 0.6]]);
-    g.box(0.8, 0.55, 4.3, 1.1, -1.5, 10.5, rubble, { plain: true, roof: lead, sides: i => i === 2 ? false : null }); m.band(rect(0.8, 0.45, 4.3, 1.3), 10.3, 0.2, 0.1, cope, { slope: 0.05 }); g.open(0.8, 3.2, 1.1, 2.6, 5.3, trac, { rise: 2, m: 0.26, proud: 0.1 }); m.box(0.8, 1.1, 4.4, 0.16, 2.7, 2.86, cope, plain); for (const t of SIDES) buttress(g.at(0.8 + t * 1.98, 1.1), 0, 0.62, [[4.2, 0.6], [7.6, 0.36]]);
-    gable(L.at(-81.78, 81.1, 270), 10.7, [12.74, 12.3], -0.2, 17.3, null); // the coping of the next gable
+    const g = L.at(-82.15, 56.85, 270), m = g.near, T = 10.55; diningHall(g, { ...kit, T }); campusGable(L.at(-81.78, 81.1, 270), kit);
+    g.wall([10.9, 0], [15.36, 0], 4.9, T, rubble, plain); g.wall([15.36, 0], [18.75, 0], -1.5, T, rubble, plain); g.wall([18.75, 0], [18.75, -0.5], -1.5, T, rubble, plain); m.box(17.055, 0.03, 3.39, 0.14, 2.7, 2.86, cope, plain);
+    for (const [a, b] of [[10.9, 15.36]]) { g.arches([a, 0.55], [b, 0.55], -1.5, 4.95, rubble, { w: 2.75, spring: 5.25, rise: 1, depth: 0.85, back: false, trim: lime }); g.wall([a, 0], [a, 0.55], -1.5, 4.95, rubble, plain); g.wall([b, 0.55], [b, 0], -1.5, 4.95, rubble, plain); ledge(g, a, b, 0.58, 4.95, 0.55); lights(m, (a + b) / 2, 6.1, 2.2, 1.7); }
     // the slender lead spire on its roof, with a vane
     const c = r => ngon(-75.15, 58.4, r, 8), s = L.at(-75.15, 58.4), n = s.near; L.prism(c(1), 12.4, 14.4, lead, open); L.near.band(c(1), 14.2, 0.24, 0.12, lead); L.cap(c(1), 14.4, lead); L.prism(c(0.76), 14.4, 16.7, lead, open); for (let i = 0; i < 8; i++) n.at(0, 0, i * 45).face([[-0.2, 14.8, 0.72], [0.2, 14.8, 0.72], [0.2, 16, 0.72], [0, 16.35, 0.72], [-0.2, 16, 0.72]], dark, { out: [0, 0, 1] });
     L.near.band(c(0.76), 16.6, 0.22, 0.14, lead); L.loft(c(0.82), 16.8, c(0.36), 19, lead, { flags: PLAIN }); L.loft(c(0.36), 19, c(0.06), 23.1, lead, { flags: PLAIN }); n.ball(0, 0, 23.15, 0.16, lead, { n: 8, m: 4 }); n.box(0, 0, 0.06, 0.06, 23.1, 24.7, dark, open); n.box(0.12, 0, 0.75, 0.04, 23.95, 24.02, dark, plain); n.face([[0.05, 24.15, 0], [0.5, 24.1, 0], [0.42, 24.5, 0], [0.05, 24.55, 0]], dark, { out: [0, 0, 1] }); n.face([[0.05, 24.15, 0], [0.5, 24.1, 0], [0.42, 24.5, 0], [0.05, 24.55, 0]], dark, { out: [0, 0, -1] });
