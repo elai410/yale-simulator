@@ -1,6 +1,6 @@
 // The big laboratories of Science Hill. Philip Johnson's Kline Geology and Kline Chemistry (1963-64) are made anew: purple-brown brick
 // with round piers and sandstone bands, brothers of Kline Tower. Sterling Chemistry (1923) gets its brick Gothic south front with the
-// great portal, corner turrets and the shields of eight elements; Class of 1954 Chemistry its battered buttresses; the Yale Science
+// great portal, corner turrets and the shields of eight elements; the Yale Science
 // Building (2019) its terracotta sun shades. Their other measured walls and roofs stay and only get the right material and windows.
 import { headAt, ngon, rect } from '../landmark-kit.js';
 
@@ -10,15 +10,14 @@ const STERLING = { wall: '#84614f', mat: 'brick', trim: '#a58a78', roof: '#7b808
 const RESEARCH = { wall: '#7f5b4f', mat: 'brick', trim: '#a07664', roof: '#8d8983', glass: '#3f4954', base: null, win: { type: 'punched', w: 1.5, h: 2.1, sp: 5.6, sill: 1.3 }, floorH: 4.6 };
 const SCIENCE = { wall: '#7c594f', mat: 'clapboard', trim: '#6d4c43', roof: '#a19c94', glass: '#62798a', base: null, win: { type: 'ribbon', w: 2, h: 2.0, sp: 3.75, sill: 0.35 }, floorH: 4.25, ground: undefined, parapet: 0.5 };
 export const styles = {
-  w363820905: ['brickGothic', STERLING], w363820904: ['brownBrick', RESEARCH], w719112933: ['glassy', SCIENCE],
+  w363820905: ['brickGothic', STERLING], w719112933: ['glassy', SCIENCE],
   r14221284: ['brickGothic', { wall: '#8b6759', trim: '#c4b5a1', roof: '#757c82', base: { h: 1, col: '#b3a18e' }, win: { type: 'grid', w: 1.7, h: 2.3, sp: 3.1, sill: 0.8 }, floorH: 4.1, crenel: 0, door: 0 }], // Bass Center
   w228473354: ['brownBrick', { wall: '#84665a', trim: '#99796b' }], w363775878: ['brownBrick', { wall: '#84665a', trim: '#99796b' }], w363775881: ['concrete', { wall: '#b3a899' }], w1465262374: ['brownBrick', { wall: '#7d6155', trim: '#99796b' }], // the Wright Laboratory
-  m6304: ['brownBrick', { ...RESEARCH }], w363820906: ['brownBrick', { ...RESEARCH, win: { type: 'ribbon', w: 2, h: 2, sp: 2.4, sill: 0.8 } }], w363820907: ['brownBrick', { ...RESEARCH, win: { type: 'ribbon', w: 2, h: 2, sp: 2.4, sill: 0.8 } }], w1465262372: ['brownBrick', { ...RESEARCH }], w1065752956: ['glassy', { ...SCIENCE }], // passages between them
+  w1465262372: ['brownBrick', { ...RESEARCH }], w1065752956: ['glassy', { ...SCIENCE }], // passages between them
   w364853587: ['brownBrick', { wall: '#7a5d57', trim: '#5d4a47', win: { type: 'ribbon', w: 2, h: 2.1, sp: 2.2, sill: 0.8 }, floorH: 3.6 }], // the bridge from Kline Geology to the Environmental Science Center
-  w217366825: ['glassy', { wall: '#d3ccbe', trim: '#d9d3c6', glass: '#55656f', win: { type: 'curtain_wall', w: 2, h: 3, sp: 3.6, sill: 0 } }], // Greeley (Rudolph, 1959)
 };
 
-export function build(k) { const J = johnson(k); geology(k, J); chemistry(k, J); sterling(k); research(k); science(k); well(k); }
+export function build(k) { const J = johnson(k); geology(k, J); chemistry(k, J); sterling(k); science(k); well(k); }
 
 // North of Kline Tower the floor below gets its daylight from a well with small trees in it: only its wall is drawn (tools/packio.py FILLED closes the hole).
 function well(k) { const R = [[415.2, -809.9], [430.4, -805.6], [427.6, -796], [412.6, -800.1]], h = R.map(p => k.ground(...p)), y = Math.min(...h); k.at(0, 0, 0, 0).parapet(R, y - 0.4, Math.max(...h) - y + 1.3, k.style('concrete', { wall: '#a28476', trim: '#a28476', base: null, cornice: null, win: { type: 'none' } })); }
@@ -101,13 +100,6 @@ function sterling(k) {
   // the broad steps up to the doors, between stone cheeks
   { const n = 14, h = g.at(0, 1.5, 0, -2.7 - n * 0.16); g.box(0, 0.75, 7.6, 1.5, foot, -2.7, stone, { ...plain, roof: stone }); g.box(0, 1.5 + n * 0.17 - 0.02, 7.6, n * 0.34 - 0.04, foot - 1, -2.7 - (n - 1) * 0.16 - 0.02, stone, plain); h.steps(0, 0, 7.6, n, stone, { run: 0.34 }); for (const t of [-1, 1]) { const x = t * 4.05; g.box(x, 1, 0.5, 2, foot, -1.95, stone, { ...plain, roof: stone }); for (const X of [-0.25, 0.25]) g.face([[x + X, foot - 1, 2], [x + X, -1.95, 2], [x + X, -4.3, 6.5], [x + X, foot - 1, 6.5]], stone, { out: [Math.sign(X), 0, 0] }); g.face([[x - 0.25, -1.95, 2], [x + 0.25, -1.95, 2], [x + 0.25, -4.3, 6.5], [x - 0.25, -4.3, 6.5]], stone, { flags: F.TRIM, out: [0, 1, 0] }); g.face([[x - 0.25, foot - 1, 6.5], [x + 0.25, foot - 1, 6.5], [x + 0.25, -4.3, 6.5], [x - 0.25, -4.3, 6.5]], stone, { out: [0, 0, 1] }); } }
   g.cap([[x0, 0], [x1, 0], [x1, -4.4], [x0, -4.4]], 10.25, deck);
-}
-
-function research(k) { // Class of 1954 Chemistry Research Building (2005), its long north side
-  k.home(395, -1000); const f = k.at(399.39, -966.17, -16.39, 20.2), S = (win = { type: 'none' }, o = {}) => k.style('brownBrick', { ...RESEARCH, ...o, win }), brick = S(), stone = S(undefined, { wall: RESEARCH.trim, roof: RESEARCH.trim, mat: 'plain' }), glass = S({ type: 'ribbon', w: 1.4, h: 2.75, sp: 1.5, sill: 0.35 }, { wall: '#7f868b', trim: '#565c62', mat: 'metal', glass: '#46545f', floorH: 4.05 });
-  const [g, L] = side(f, [35.2, -19.25], [-34.9, -19.25]), n = 12, P = L / n; g.wall([0, 0], [L, 0], -1.5, 15.4, brick, plain); g.face([[0, 15.4, 0], [L, 15.4, 0], [L, 15.4, -2.4], [0, 15.4, -2.4]], stone, { flags: k.F.TRIM, out: [0, 1, 0] }); for (const x of [0, L]) g.wall([x, x ? 0 : -2.4], [x, x ? -2.4 : 0], -1.5, 15.4, brick, plain); g.box(L / 2, 0.05, L, 0.22, 14.9, 15.45, stone, { ...plain, roof: stone, sides: front });
-  for (let i = 0; i <= n; i++) { const x = Math.min(L - 0.55, Math.max(0.55, i * P)); for (const t of [-1, 1]) g.face([[x + t * 0.55, -1.5, 0], [x + t * 0.55, -1.5, 2.1], [x + t * 0.55, 14, 0.55], [x + t * 0.55, 14.6, 0]], brick, { out: [t, 0, 0] }); g.face([[x - 0.55, -1.5, 2.1], [x + 0.55, -1.5, 2.1], [x + 0.55, 14, 0.55], [x - 0.55, 14, 0.55]], brick, { out: [0, 0, 1] }); g.face([[x - 0.55, 14, 0.55], [x + 0.55, 14, 0.55], [x + 0.55, 14.6, 0], [x - 0.55, 14.6, 0]], stone, { flags: k.F.TRIM, out: [0, 1, 1] });
-    if (i < n) { const m = (i + 0.5) * P; g.wall([m - 1.65, 0.07], [m + 1.65, 0.07], 2, 14.2, glass); g.near.box(m, 0.1, 3.5, 0.24, 1.7, 2, stone, { ...plain, roof: stone, sides: front }); } }
 }
 
 function science(k) { // Yale Science Building: shelves of terracotta slats at every storey, and posts between the bays
