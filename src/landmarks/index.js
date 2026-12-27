@@ -52,6 +52,7 @@ import * as greenFence from './green-fence.js';
 import * as greenHall from './green-hall.js';
 import * as hallOfRecords from './hall-of-records.js';
 import * as harkness from './harkness.js';
+import * as highStreetGate from './high-street-gate.js';
 import * as hillhouse from './hillhouse.js';
 import * as hillhouseEast from './hillhouse-east.js';
 import * as hillhouseEconomics from './hillhouse-economics.js';
@@ -128,7 +129,7 @@ export const LANDMARKS = [
   aacc, afamHouse, artGallery, battell, beinecke, berkeleyWlh, bicentennial, bingham, branfordCourts, branfordSaybrook, bridges, britishArt,
   broadway, broadwayShops, canalTrail, cemetery, chapelShops, chapelSquare, chapelYork, christChurch, churchStreet, cityHall, civic, collegeStreet, connecticut, countyCourthouse,
   crossCampus, sillimanCourt, davenportPierson, divinity, downtown, durfeeWelch, dwight, elmStreet, engineering, evansHall, farnamLawrance,
-  federalCourthouse, federalPlaza, gardenSculptures, green, greenChurches, greenFence, greenHall, hallOfRecords, harkness, hillhouse,
+  federalCourthouse, federalPlaza, gardenSculptures, green, greenChurches, greenFence, greenHall, hallOfRecords, harkness, highStreetGate, hillhouse,
   hillhouseEast, hillhouseEconomics, hospital, houses, humanities, ingalls, isps, jeCourtyard, kline, kroon, laCasa, laboratories, lanmanWright, lawSchool,
   linslyChittenden, louisLunch, luceHall, marshHall, medical, morseCourt, morseStiles, motw, murrayCourts, murrayFranklin, nacc, oldCampus, oldCampusStatues, olmo, osborn,
   payneWhitney, peabody, phelps, piersonCourts, powerPlant, publicLibrary, rosenkranz, roseWalk, rudolph, saybrookCourts, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys,
