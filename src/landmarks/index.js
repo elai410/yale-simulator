@@ -55,6 +55,13 @@ import * as harkness from './harkness.js';
 import * as highStreetGate from './high-street-gate.js';
 import * as hillhouse from './hillhouse.js';
 import * as hillhouseEast from './hillhouse-east.js';
+import * as healthCenter from './health-center.js';
+import * as hillhouse17 from './hillhouse-17.js';
+import * as hillhouseLower from './hillhouse-lower.js';
+import * as lockStreet from './lock-street.js';
+import * as trumbullNorth from './trumbull-north.js';
+import * as whitney from './whitney.js';
+import * as whitneyGrove from './whitney-grove.js';
 import * as hillhouseEconomics from './hillhouse-economics.js';
 import * as hospital from './hospital.js';
 import * as houses from './houses.js';
@@ -135,7 +142,7 @@ export const LANDMARKS = [
   aacc, afamHouse, artGallery, battell, beinecke, berkeleyWlh, bicentennial, bingham, branfordCourts, branfordSaybrook, bridges, britishArt,
   broadway, broadwayShops, canalTrail, cemetery, chapelShops, chapelSquare, chapelYork, christChurch, churchStreet, cityHall, civic, collegeStreet, connecticut, countyCourthouse,
   crossCampus, sillimanCourt, davenportPierson, divinity, downtown, durfee, dwight, elmStreet, engineering, evansHall, farnamLawrance,
-  federalCourthouse, federalPlaza, gardenSculptures, green, greenChurches, greenFence, greenHall, hallOfRecords, harkness, highStreetGate, hillhouse,
+  federalCourthouse, federalPlaza, gardenSculptures, green, greenChurches, greenFence, greenHall, hallOfRecords, harkness, healthCenter, hillhouse17, hillhouseLower, lockStreet, trumbullNorth, whitney, whitneyGrove, highStreetGate, hillhouse,
   hillhouseEast, hillhouseEconomics, hospital, houses, humanities, ingalls, isps, jeCourtyard, kline, kroon, laCasa, laboratories, lanmanWright, lawSchool,
   linslyChittenden, louisLunch, luceHall, marshHall, medical, morseCourt, morseStiles, motw, murrayCourts, murrayFranklin, nacc, oldCampus, oldCampusStatues, olmo, churchElm, collegeWall, whitneyAvenue, chapelOrange, orangeStreet, osborn,
   payneWhitney, peabody, phelps, piersonCourts, powerPlant, publicLibrary, rosenkranz, roseWalk, rudolph, saybrookCourts, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys,
