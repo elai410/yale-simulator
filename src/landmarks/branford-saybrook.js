@@ -4,6 +4,7 @@
 import { ngon, offset, rect } from '../landmark-kit.js';
 import { BRICK } from './branford-courts.js';
 import { BLINDS, DORMERS } from './college-roofs.js';
+import { pierpontDoors } from './library-walk-gates.js';
 import { davenportGate } from './library-walk-gates.js';
 import { archRing, block, chimney, doorway, dormers, downpipe, gardenWall, gatehouse, gateway, grille, ironGate, lantern, lead, noDoor, oakLeaves, onLand, oriel, passage, place, saint, shield } from './college-parts.js';
 import { eastGate, westGate } from './saybrook-gates.js';
@@ -43,7 +44,7 @@ export function build(k) {
   // the gabled porch in the corner of Branford Court: the passage to Saybrook on its south side, iron gates in the great arch of its gable
   gateway(B, -32.93, -28.35, 0, lime, { W: 4.6, H: 4.3 }); { const q = onLand(B, -30.34, -31.05, 90); doorway(q, 2.3, 1.85, 1.75, lime, dark, { W: 4.5, H: 3.96, dep: 0.2 }); grille(q, 2.3, 1.85, 1.75, 0.12); }
   // the gate on Library Walk: a gable with an oriel over the arch, facing its twin at Jonathan Edwards; a low wall along the walk
-  { const g = gatehouse(B, 38.1, 37.2, 0, 2.6, 1.85, 1.55, stone, lime, { a: 2.5, y: 9.4, el: 6.8, back: 3.9 }), { Z, up } = g; oriel(g, 0, Z, 2.2, 0.62, 3.9 + up, 6.6 + up, [[4.35 + up, 1.7]], lime, tudor, { c: 0.5, foot: 0.6 }); g.near.open(0, 7.35 + up, Z, 0.3, 0.9, leaded, { rise: 0.15, m: 0.14 }); lantern(g, 0, 2.6, 0.25, { r: 0.15, h: 0.42, hang: 0.35 }); }
+  { const g = gatehouse(B, 38.1, 37.2, 0, 2.6, 1.85, 1.55, stone, lime, { a: 2.5, y: 9.4, el: 6.8, back: 3.9 }), { Z, up } = g; oriel(g, 0, Z, 2.2, 0.62, 3.9 + up, 6.6 + up, [[4.35 + up, 1.7]], lime, tudor, { c: 0.5, foot: 0.6 }); g.near.open(0, 7.35 + up, Z, 0.3, 0.9, leaded, { rise: 0.15, m: 0.14 }); lantern(g, 0, 2.6, 0.25, { r: 0.15, h: 0.42, hang: 0.35 }); pierpontDoors(g, 2.6, 1.85, 1.55); }
   for (const w of [[[36.3, 39.4], [-37.2, 39.4]], [[40.2, 39.4], [50.4, 39.4], [50.4, 35.9]]]) gardenWall(B, w, 0.9, stone, lime);
   memorialGateway(B); wrexham(); branfordGable(B, { stone, lime, tudor, tracery, leaded, niche });
 
