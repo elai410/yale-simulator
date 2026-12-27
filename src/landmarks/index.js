@@ -3,6 +3,7 @@
 //   replaces    OSM ids of measured buildings it draws itself: ['w114134159']
 //   gone        those of them that never were buildings (a lorry the laser saw): their outlines are left out too
 //   cuts        rings of world [x, z] whose measured roofs (and the walls under them) it takes the place of
+//   moved       corners of the scan put right: [[x, z, to x, to z]...]
 //   styles      what measured buildings near it are made of: { w139753873: ['brownstone', { wall: '#8f6a55' }] } (yale-styles.js)
 //   build(k)    makes it, with the kit in ../landmark-kit.js. harkness.js is the example; tools/plan.py measures, tools/shoot.mjs shows it
 //   measured    true: build() reads the surveyed outlines (k.find)
