@@ -155,13 +155,14 @@ def full(path):
 
 
 def once(lock=os.path.join(HERE, '../data/raw/signs.lock')):  # one at a time: whoever comes second waits
-    os.makedirs(os.path.dirname(lock), exist_ok=True)
+    os.makedirs(os.path.dirname(lock), exist_ok=True); began, said = time.time(), False
     while True:
         try: os.close(os.open(lock, os.O_CREAT | os.O_EXCL)); return lambda: os.remove(lock)
         except (FileExistsError, PermissionError):
             try:
                 if time.time() - os.path.getmtime(lock) > 300: os.remove(lock)
             except OSError: pass
+            if not said and time.time() - began > 3: said = True; print('waiting for another run of signs.py to end (after five minutes it counts as dead: data/raw/signs.lock)', flush=True)
             time.sleep(.3)
 
 
@@ -174,7 +175,7 @@ if __name__ == '__main__':
         try:
             with open(KEPT, encoding='utf-8') as f: kept = json.load(f)
         except (OSError, ValueError): kept = {}
-        out, keep = {}, {}
+        out, keep, packs = {}, {}, {}
         for path in sorted(glob.glob(os.path.join(HERE, 'signs', '*.svg'))):
             name = os.path.basename(path)[:-4]
             with open(path, 'rb') as f: key = hashlib.sha1(me + f.read()).hexdigest()
@@ -194,10 +195,14 @@ if __name__ == '__main__':
                 if name not in out: raise ValueError('it needs a light drawing of the same name in tools/signs/ too')
                 if new:
                     S, b, tris = full(path); old = dict(key=key, S={'v': hashlib.sha256(b).hexdigest()[:10], **S})
-                    with open(pack + '.new', 'wb') as f: f.write(b)
-                    os.replace(pack + '.new', pack); print(f"near/{name}: {len(S['colours'])} colours, {tris} triangles, {len(b) / 1024:.1f} KB of its own")
+                    packs[pack] = b; print(f"near/{name}: {len(S['colours'])} colours, {tris} triangles, {len(b) / 1024:.1f} KB of its own")
             except Exception as x: bad += 1; print(f'near/{name}: {type(x).__name__}: {x}' + (' (its last good version stays)' if old else ''))
-            if old: keep['near/' + name] = old; out[name] = {**out[name], 'near': old['S']}
+            if old and name in out: keep['near/' + name] = old; out[name] = {**out[name], 'near': old['S']}
+        lost = [n for n in (os.path.relpath(p, os.path.join(HERE, 'signs'))[:-4].replace(os.sep, '/') for d in ('*.svg', 'near/*.svg') for p in sorted(glob.glob(os.path.join(HERE, 'signs', d)))) if n not in keep]
+        if lost: sys.exit('nothing written, for of these there is no good version at all: ' + ', '.join(lost))
+        for path, b in packs.items():
+            with open(path + '.new', 'wb') as f: f.write(b)
+            os.replace(path + '.new', path)
         for f in os.listdir(FULL):
             if f.endswith('.tpk.gz') and 'near/' + f[:-7] not in keep: os.remove(os.path.join(FULL, f))
         for path, t in ((KEPT, json.dumps(keep)), (OUT, '// Made by tools/signs.py out of the drawings in tools/signs/: not to be edited here. (What the letters mean: flat() there, sign() in signs.js.)\nexport const SHAPES = {\n' + ''.join(f"  {json.dumps(k)}: {json.dumps(v, separators=(',', ':'), ensure_ascii=False)},\n" for k, v in out.items()) + '};\n')):
