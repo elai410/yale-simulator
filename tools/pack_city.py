@@ -178,7 +178,7 @@ def streets():
         if t.get('footway') == 'crossing' and t.get('crossing') not in ('unmarked', 'no') and t.get('crossing:markings') != 'no':
             L = shapely.LineString(p)
             if 3 < L.length < 40: cross += legs(p, 1 if t.get('crossing:markings') in ('zebra', 'ladder', 'zebra:double', 'ladder:skewed') or t.get('crossing') == 'zebra' else 0)
-        if (t.get('tunnel') == 'building_passage' or t.get('covered') in ('yes', 'arcade')) and hw in WIDTH: gates.append([4.2 if hw in CAR else 2.6] + flat(p))
+        if (t.get('tunnel') == 'building_passage' or t.get('covered') in ('yes', 'arcade')) and hw in WIDTH: gates.append([4.2 if hw in CAR else 2.6] + ([-774, 208, -838, 326, -861, 336, -889, 324, -906, 328, -927, 364] if flat(p) == [-774, 208, -865, 378] else flat(p)))  # Berkeley's west passage: the map ends it at a wall with windows, the gate is 6 m further west (photographs of August 2024)
         if hw not in WIDTH or t.get('area') == 'yes': continue
         q = list(shapely.LineString(p).simplify(.35).coords); wd = road_width({**t, 'highway': hw})
         cls = 3 if hw == 'pedestrian' else 1 if hw in CAR else 2 if hw in ('path', 'track', 'bridleway') or t.get('surface') in ('fine_gravel', 'gravel', 'dirt', 'ground', 'compacted') else 4 if hw == 'steps' else 0
