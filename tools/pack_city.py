@@ -185,7 +185,7 @@ def streets():
         up = 1 if t.get('bridge') or int(t.get('layer', '0') or 0) > 0 else 0
         roads.append([wd, cls] + flat(q))
         if cls == 1 and hw != 'service' and (not up or w['id'] in decks):
-            x = cross_section({**t, 'highway': hw}); lanes.append([len(roads) - 1, x['back'], x['fwd'], *x['bike'], *x['park']])
+            x = cross_section({**t, 'highway': hw}); lanes.append([len(roads) - 1, x['back'], x['fwd'], *((19, 0) if w['id'] == 306461344 else x['bike']), *x['park']])  # High Street's bike lane runs against the cars: a double yellow 1.9 m left of the middle (aerial photograph of March 2023)
             for i, n in enumerate(p): a, b = p[max(i - 1, 0)], p[min(i + 1, len(p) - 1)]; meet[n].append((len(roads) - 1, wd / 2, math.atan2(b[1] - a[1], b[0] - a[0])))
     crossings = [[i, *flat([n]), round(max(o / abs(s) for j, o, v in l if (s := math.sin(v - u)) and abs(s) > .5) * 10)] for n, l in meet.items() for i, _, u in l if any(abs(math.sin(v - u)) > .5 for *_, v in l)]
     return roads, lanes, cross, gates, crossings  # crossings: where another street runs across [street, x, z, how far that one reaches along it to either side], decimetres
