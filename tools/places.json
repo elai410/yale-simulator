@@ -734,7 +734,17 @@
     {"q": "Are Enson's, COOK and Starbucks still there, and what are the shops between Merwin's and COOK?", "view": "west"}
    ],
    "signs": [
-    {"id": "chapel-names", "what": "shop names in the game's own plain letters, no logos", "owner": "each shop", "cleared": false}
+    {"id": "chapel-names", "what": "shop names in the game's own plain letters, no logos", "owner": "each shop", "cleared": false},
+    {"id": "claires-band", "what": "name over the windows", "owner": "Claire's Corner Copia", "cleared": false},
+    {"id": "claires-board-l", "what": "hanging board, one face", "owner": "Claire's Corner Copia", "cleared": false},
+    {"id": "claires-board-r", "what": "hanging board, other face", "owner": "Claire's Corner Copia", "cleared": false},
+    {"id": "arethusa-board", "what": "hanging oval", "owner": "Arethusa Farm Dairy", "cleared": false},
+    {"id": "raggs-board", "what": "hanging board", "owner": "Raggs", "cleared": false},
+    {"id": "idiom-board", "what": "hanging oval", "owner": "Idiom", "cleared": false},
+    {"id": "between-bread-board", "what": "hanging oval", "owner": "Between Bread", "cleared": false},
+    {"id": "ensons-band", "what": "name over both windows", "owner": "Enson's", "cleared": false},
+    {"id": "seventh-street-band", "what": "name over the window", "owner": "7th Street Burger", "cleared": false},
+    {"id": "seventh-street-blade", "what": "small red board", "owner": "7th Street Burger", "cleared": false}
    ],
    "views": [
     {"n": "arethusa", "from": [-154.7, 316.9, 2.2], "to": [-166, 337.5, 5.5]},
