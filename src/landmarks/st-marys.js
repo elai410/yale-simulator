@@ -1,19 +1,16 @@
 // The foot of Hillhouse Avenue. St Mary's Church (James Murphy, 1874) in brown and grey rubble with pale mouldings: three moulded portals up
 // broad steps, a five-light window under a tall gable, a pinnacled turret on one side and on the other the tower, whose belfry and
-// spire of blue-grey metal were only put up in 1986. Beside it the priory. Then the Collection of Musical Instruments (1895) and
-// Warner House (1888), which keep their measured walls. Plan and heights off the laser scan and photographs of the front.
+// spire of blue-grey metal were only put up in 1986. Beside it the priory. (Its neighbours: hillhouse-lower.js.) Plan and heights off the laser scan and photographs of the front.
 import { headAt, ngon, offset, rect } from '../landmark-kit.js';
-import { balustrade, block, edges, land } from './hillhouse-parts.js';
+import { balustrade, block, edges } from './hillhouse-parts.js';
 
 const COS = Math.cos(Math.PI / 8), bare = { plain: true, top: false }, plain = { plain: true }, none = { type: 'none' };
 export const name = "St Mary's Church", replaces = ['w217270627'];
 export const styles = {
   m4810: ['gothic', { wall: '#827b74', mat: 'ashlar', trim: '#aba295', roof: '#77787c', roofMat: 'slate', glass: '#3b3a3d', win: { type: 'lancet', w: 1, h: 2.6, sp: 3.4, sill: 2.2 }, floorH: 9, base: { h: 0.9, col: '#746d67' }, crenel: 0, door: 0 }], // the low rooms round the apse
-  w225322474: ['brownstone', { wall: '#7f625a', mat: 'ashlar', trim: '#8d7168', roof: '#6d6a6b', roofMat: 'slate', base: { h: 1.6, col: '#75594f' }, cornice: { h: 0.5, col: '#866a60' }, floorH: 4.5, win: { type: 'grid', w: 1.5, h: 2.5, sp: 3.1, sill: 1.1 } }], // Collection of Musical Instruments
-  w217270626: ['brownstone', { wall: '#7d5f55', mat: 'ashlar', trim: '#917468', roof: '#68686c', roofMat: 'slate', base: { h: 1.2, col: '#72574d' }, floorH: 3.9, win: { type: 'grid', w: 1.35, h: 2.2, sp: 2.9, sill: 0.95 } }], // Warner House
 };
 
-export function build(k) { church(k); instruments(k); }
+export function build(k) { church(k); }
 
 function church(k) {
   k.home(303, -146); const f = k.at(308.89, -143.96, -17.31, -3), g = f.at(-25.4, -11.4, 270), F = k.F; // g faces the avenue: x to the right (south), z out, its origin in the middle of the gable
@@ -91,18 +88,4 @@ function church(k) {
   for (const t of [-1, 1]) { const p = P.at(t * 5, 0), w = 5.2; p.prism(rect(0, -0.6, w, 2.1), -1.5, eave, cream, { top: false, foot: 0, bays: 1, sides: i => i === 2 ? false : i ? { plain: true } : null }); p.at(0, -2.9, 90).gable(0, 0, 6.7, w, eave, 4, cream, { ov: 0 }); for (const q of [-1, 1]) p.face([[q * (w / 2 + 0.15), eave - 0.1, 0.55], [0, eave + 4.25, 0.55], [0, eave + 3.8, 0.55], [q * (w / 2 + 0.15), eave - 0.55, 0.55]], pale, { flags: F.TRIM, out: [0, 0, 1] }); p.open(0, eave + 0.3, 0.45, 1.3, 1.6, S({ trim: '#c2b9aa' }, { type: 'tudor', w: 1, h: 2, sp: 9, sill: 1 }), { proud: 0.08 }); }
   P.open(0, 0.4, 0, 1.6, 2.7, door, { rise: 0.9, m: 0.3, proud: 0.14 }); block(P, 0, 0, 3, 1.1, -1, 0.35, stair); block(P, 0, 1.1, 3, 0.35, -1, 0.17, stair);
   { const s = S({ wall: '#a99f8f', trim: '#c2b9aa', roof: '#9a958d', floorH: 3.8 }, { type: 'tudor', w: 1.5, h: 1.9, sp: 3.4, sill: 1 }); f.prism([[7, 9.3], [14.8, 9.3], [14.8, 0.8], [19.4, 0.8], [19.4, 12.3], [7, 12.3]], -1.5, 8, s, { foot: 0 }); f.near.band([[7, 9.3], [14.8, 9.3], [14.8, 0.8], [19.4, 0.8], [19.4, 12.3], [7, 12.3]], 7.6, 0.4, 0.12, pale); }
-}
-
-// The Collection of Musical Instruments: its projecting middle in rock-faced sandstone, a columned doorway up a few steps, a row of
-// windows between short columns over it, and a great half-round window at the top.
-function instruments(k) {
-  k.home(299, -209.5); const f = k.at(303.91, -210.85, -15.51, -2.9), g = f.at(-5.85, 0, 270), F = k.F, N = g.near;
-  const S = (o = {}, win = none) => k.style('brownstone', { mat: 'plain', roofMat: 'flat', glass: '#454850', base: null, cornice: null, door: 0, parapet: 0, ...o, win }), rock = S({ wall: '#7f625a', mat: 'ashlar', trim: '#8d7168', roof: '#8d7168' }), smooth = S({ wall: '#8d7168', trim: '#8d7168', roof: '#8d7168' }), glass = S({ trim: '#6f564d', wall: '#5b4a43' }, { type: 'curtain_wall', w: 1, h: 2, sp: 9, sill: 1 }), door = S({ trim: '#8d7168', doorCol: '#7a5a40' }, { type: 'door', w: 1, h: 2, sp: 9, sill: 0 });
-  const w = 5.2, d = 0.75, lo = land(g, 0, 3), top = 12; block(g, 0, 0, w, d, -1.5, top, rock); g.near.band(rect(0, d / 2, w, d), 5.4, 0.35, 0.14, smooth); N.band(rect(0, d / 2, w, d), top - 0.5, 0.5, 0.2, smooth);
-  // steps, the doorway between clusters of columns, its heavy lintel
-  const Z = d + 1.7; block(g, 0, d, 4.4, 1.7, -1.5, 1.15, smooth); for (let i = 1; i < 7; i++) block(g, 0, Z, 2.8, i * 0.32, lo - 0.6, 1.15 - i * (1.15 - lo) / 7, smooth, 'flrt'); for (const t of [-1, 1]) block(g, t * 1.8, Z, 0.8, 1.9, -1.5, 1.25, smooth);
-  g.open(0, 1.15, d, 1.7, 3, door, { rise: 0, m: 0.24, proud: 0.08 }); const post = (x, z, y0, y1, r) => { g.lathe(x, z, [[r * 1.35, y0], [r * 1.35, y0 + r * 0.7], [r, y0 + r], [r * 0.95, y1 - r * 2.2], [r * 1.5, y1 - r * 0.6], [r * 1.5, y1]], smooth, { n: 8 }); };
-  for (const t of [-1, 1]) for (const [x, z] of [[1.45, 1.35], [1.95, 1.35], [1.95, 0.85]]) post(t * x, d + z, 1.15, 4.3, 0.17); block(g, 0, d, 4.7, 1.75, 4.3, 5.1, rock, 'flrtu'); block(N, 0, d, 4.9, 1.9, 5.1, 5.35, smooth, 'flrtu');
-  for (const x of [-1.5, 0, 1.5]) g.open(x, 6, d, 1.15, 2, glass, { m: 0.12, proud: 0.06 }); for (const x of [-2.25, -0.75, 0.75, 2.25]) post(x, d + 0.24, 5.75, 8.2, 0.15); block(g, 0, d, 4.9, 0.42, 8.2, 8.55, smooth, 'flrtu'); block(N, 0, d, 4.9, 0.5, 5.4, 5.75, smooth, 'flrt');
-  g.open(0, 9, d, 3.6, 1.9, glass, { rise: 1.8, m: 0.34, proud: 0.1 }); for (const x of [-0.6, 0.6]) block(N, x, d, 0.1, 0.16, 9, 10.7, smooth, 'f');
 }
