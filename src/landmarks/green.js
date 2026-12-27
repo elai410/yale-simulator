@@ -28,7 +28,10 @@ export function build(k) {
   // ---- Bennett's fountain: a round open temple of six columns on a square pedestal, after the Choragic Monument of Lysicrates; a lion's
   // head gave the water. It looks at the corner of the streets.
   k.home(132, 452); const b = k.at(132.2, 451.7, 16.5, -5.15), c = b.near, M = S('#d6cbbf'), D = S('#b9ada0'), dark = S('#7d746a'), sq = (w, y0, y1, o = PL) => b.box(0, 0, w, w, y0, y1, M, o);
-  b.pave(ngon(0, 0, 5.6, 16), '#b39d8e'); b.box(0, 0, 2.5, 2.5, -1.5, 0.05, dark, PL); sq(1.94, -1.4, 0.42); b.loft(rect(0, 0, 1.94, 1.94), 0.42, rect(0, 0, 1.7, 1.7), 0.55, M, { flags: TRIM }); sq(1.7, 0.5, 0.68);
+  k.at(0, 0, 0).pave([[120, 452], [131, 444.5], [136, 445], [139.5, 448], [144, 451], [144.5, 456], [137, 471], [132, 477], [128, 475], [120, 470]], '#b98d80', 'pavers');
+  for (const r of [[[-87.9, 343.8], [-84, 344.3], [-82.5, 349], [-83.8, 355], [-90.7, 351.6], [-90.7, 349.3]], // brick at the Green's other corners, from the aerial photographs of 2019 and 2023
+    [[165.3, 208], [171.5, 208.4], [170.2, 212], [166.7, 212.4], [163.6, 217.8], [160.4, 216.4]], [[52.9, 414.6], [55.7, 414.6], [53.2, 421.2], [51.1, 425], [56.2, 428], [56.2, 429.8], [52.1, 428.8], [46.5, 427], [45.5, 424.7]]]) k.at(0, 0, 0).pave(r, '#b98d80', 'pavers');
+  b.box(0, 0, 2.5, 2.5, -1.5, 0.05, dark, PL); sq(1.94, -1.4, 0.42); b.loft(rect(0, 0, 1.94, 1.94), 0.42, rect(0, 0, 1.7, 1.7), 0.55, M, { flags: TRIM }); sq(1.7, 0.5, 0.68);
   b.box(0, 0, 1.55, 1.55, 0.6, 1.9, D, NT); for (const [y, h] of [[0.7, 0.28], [1, 0.28], [1.3, 0.28], [1.6, 0.29]]) sq(1.61, y, y + h, PL); // four courses with open joints
   run(b, rect(0, 0, 1.61, 1.61), [[0, 1.86], [0.03, 1.9], [0.03, 1.97], [0.09, 2.01], [0.09, 2.09], [0.02, 2.14], [-0.2, 2.26]], M, { closed: true }); b.cap(rect(0, 0, 1.4, 1.4), 2.22, M);
   turn(b, [[0.74, 2.12], [0.74, 2.24], [0.68, 2.3], [0.68, 2.38], [0, 2.39]], M, 20);
