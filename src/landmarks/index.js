@@ -3,6 +3,7 @@
 //   replaces    OSM ids of measured buildings it draws itself: ['w114134159']
 //   gone        those of them that never were buildings (a lorry the laser saw): their outlines are left out too
 //   cuts        rings of world [x, z] whose measured roofs (and the walls under them) it takes the place of
+//   moved       corners of the scan put right: [[x, z, to x, to z]...]
 //   styles      what measured buildings near it are made of: { w139753873: ['brownstone', { wall: '#8f6a55' }] } (yale-styles.js)
 //   build(k)    makes it, with the kit in ../landmark-kit.js. harkness.js is the example; tools/plan.py measures, tools/shoot.mjs shows it
 //   measured    true: build() reads the surveyed outlines (k.find)
@@ -43,6 +44,7 @@ import * as downtown from './downtown.js';
 import * as durfee from './durfee.js';
 import * as dwight from './dwight.js';
 import * as elmStreet from './elm-street.js';
+import * as elmWestShops from './elm-west-shops.js';
 import * as engineering from './engineering.js';
 import * as evansHall from './evans-hall.js';
 import * as farnamLawrance from './farnam-lawrance.js';
@@ -100,6 +102,7 @@ import * as phelps from './phelps.js';
 import * as piersonCourts from './pierson-courts.js';
 import * as powerPlant from './power-plant.js';
 import * as publicLibrary from './public-library.js';
+import * as rayTompkins from './ray-tompkins.js';
 import * as rosenkranz from './rosenkranz.js';
 import * as roseWalk from './rose-walk.js';
 import * as rudolph from './rudolph.js';
@@ -146,11 +149,11 @@ import * as orangeStreet from './orange-street.js';
 export const LANDMARKS = [
   aacc, afamHouse, artGallery, battell, beinecke, berkeleyWlh, bettsGreenberg, bicentennial, bingham, branfordCourts, branfordSaybrook, bridges, britishArt,
   broadway, broadwayShops, canalTrail, cemetery, chapelShops, chapelSquare, chapelWalk, chapelYork, chemistryResearch, christChurch, churchStreet, cityHall, civic, collegeStreet, connecticut, countyCourthouse,
-  crossCampus, sillimanCourt, davenportPierson, divinity, downtown, durfee, dwight, elmStreet, engineering, evansHall, farnamLawrance,
+  crossCampus, sillimanCourt, davenportPierson, divinity, downtown, durfee, dwight, elmStreet, elmWestShops, engineering, evansHall, farnamLawrance,
   federalCourthouse, federalPlaza, gardenSculptures, greeley, green, greenChurches, greenFence, greenHall, hallOfRecords, harkness, healthCenter, hillhouse17, hillhouseLower, lockStreet, trumbullNorth, whitney, whitneyGrove, highStreetGate, hillhouse,
   hillhouseEast, hillhouseEconomics, hospital, houses, humanities, ingalls, isps, jeCourtyard, kline, kroon, laCasa, laboratories, lanmanWright, lawSchool,
   linslyChittenden, louisLunch, luceHall, marshHall, medical, morseCourt, morseStiles, motw, murrayCourts, murrayFranklin, nacc, oldCampus, oldCampusStatues, olmo, churchElm, collegeWall, whitneyAvenue, chapelOrange, orangeStreet, osborn,
-  payneWhitney, peabody, phelps, piersonCourts, powerPlant, publicLibrary, rosenkranz, roseWalk, rudolph, saybrookCourts, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys,
+  payneWhitney, peabody, phelps, piersonCourts, powerPlant, publicLibrary, rayTompkins, rosenkranz, roseWalk, rudolph, saybrookCourts, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys,
   stations, sterling, stilesCourt, streetChanges, streetHall, tombs, trinityGreen, trumbullJeHopper, trustTower, tsaiCity, unitedChurch, universityTheatre, vanderbilt,
   watsonCenter, watsonHall, weirHall, welch, whitmanGate, whitneyNorth, whitneyShops, willoughbys, wolfsHead, woodbridge, yaleBookstore, yorkStreet, yorkTowers,
 ];

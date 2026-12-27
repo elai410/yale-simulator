@@ -1,24 +1,22 @@
 // Yale's Central Power Plant (Day & Klauder, 1917-18, and enlarged since) between Tower Parkway and Ashmun Street: brick ranges with tall
 // stone-framed windows, a great front under a curved gable, two stacks, and the later cooling towers on top behind coloured screens.
 // Its volumes are the measured ones; the fronts, the gable, the screens and the stacks (which the scan lost) are added, after an aerial
-// photograph. Its neighbours along Tower Parkway, Baker Hall, the Ray Tompkins House and the Lanman Center, are the measured ones in their materials.
+// photograph. Its neighbours along Tower Parkway, Baker Hall and the Lanman Center, are the measured ones in their materials (the Ray Tompkins House: ray-tompkins.js).
 import { ngon, offset, rect } from '../landmark-kit.js';
 import { gabled, orders, rake } from './gothic-parts.js';
 
 export const name = 'Central Power Plant';
-const AT = [-119.57, -301.90, -30.44], BRICK = '#96594a', STONE = '#cdbfa5', GYM = '#b8ae99';
+const AT = [-119.57, -301.90, -30.44], BRICK = '#96594a', STONE = '#cdbfa5';
 const none = { type: 'none', w: 1, h: 1, sp: 4, sill: 1 }, dorm = ['brickGothic', { wall: '#94574a', trim: '#d2c5ad', roof: '#92959a', roofMat: 'slate', win: { type: 'sash', w: 1.25, h: 1.65, sp: 2.7, sill: 0.95 }, floorH: 3.15, base: { h: 0.7, col: '#c3b59b' }, crenel: 0, parapet: 0, eave: 0.35, door: 1, doorCol: '#4b3a30' }];
-const TAN = { wall: GYM, trim: '#c9c0aa', roof: '#7f8486', roofMat: 'slate', win: { type: 'tudor', w: 1.9, h: 1.85, sp: 3.4, sill: 0.9 }, floorH: 3.25, crenel: 0, parapet: 0, eave: 0.25, door: 1, doorCol: '#54402f' };
 export const styles = {
   w292388134: ['brickGothic', { wall: BRICK, trim: STONE, roof: '#7c766e', roofMat: 'flat', win: none, base: { h: 0.75, col: '#bdaf96' }, cornice: { h: 0.4, col: STONE }, crenel: 0, parapet: 0.6, eave: 0, door: 0 }],
-  w363777519: ['gothic', TAN],
   r6084167: dorm, w363784581: dorm, m2457: dorm, m6238: ['brickGothic', { ...dorm[1], roof: '#c3b9a6', roofMat: 'flat', win: { type: 'arched', w: 1.4, h: 1.45, sp: 2.3, sill: 0.86 }, floorH: 2.9, cornice: { h: 0.2, col: '#d2c5ad' }, eave: 0.1, door: 0, base: null }],
   w349615679: ['brownBrick', { wall: '#a07c66', trim: '#8b8780', roof: '#a8a297', roofMat: 'flat', glass: '#5b7079', win: { type: 'curtain_wall', w: 4.6, h: 4.2, sp: 6.3, sill: 2.4 }, floorH: 8.2, base: { h: 1, col: '#b8ae99' }, cornice: { h: 0.4, col: '#c3b9a5' }, crenel: 0, parapet: 0.5, eave: 0, door: 0 }],
 };
 
 const at = ([X, Z, a], [x, z]) => { const c = Math.cos(a * Math.PI / 180), d = Math.sin(a * Math.PI / 180); return [X + x * c + z * d, Z - x * d + z * c]; };
-const BAKER = [-151.48, -357.65, 16.92], RAY = [-371.26, -300.09, 33];
-export const cuts = [[BAKER, -29.4, -24.3], [[-333.43, -352.26, 33.35], -69.9, 29.05]].map(([F, x, z]) => rect(x, z, 0.8, 0.8).map(p => at(F, p))); // a false spike on Baker Hall's roof; a strip of the Ray Tompkins House's front that the scan set apart
+const BAKER = [-151.48, -357.65, 16.92];
+export const cuts = [rect(-29.4, -24.3, 0.8, 0.8).map(p => at(BAKER, p))]; // a false spike on Baker Hall's roof
 
 export function build(k) {
   k.home(-116, -285); const f = k.at(...AT, 3), plain = { plain: true }, front = { plain: true, sides: j => j === 2 ? false : null }, open = { ...front, top: false }, T = { flags: k.F.TRIM };
@@ -71,8 +69,7 @@ export function build(k) {
     }
   }
 
-  // ---- what the scan got wrong next door: the eaves of the Ray Tompkins House's front (with its door), and a corner of Baker Hall's roof
-  { k.home(-374, -292); const h = k.at(...RAY, 2.3), s = k.style('gothic', TAN); h.wall([-17.95, 7], [-1.2, 6.95], -1, 9.7, s, { foot: 0, door: true }); h.pave(rect(-11.28, 8.6, 1.8, 3.2)); h.near.box(-9.6, 7.1, 16.7, 0.3, 9.46, 9.66, k.style('gothic', { ...TAN, wall: TAN.trim }), front); h.face([[-17.95, 9.65, 7.26], [-1.2, 9.65, 7.22], [-1.2, 11.1, 5.75], [-17.95, 11.1, 5.75]], s, { flags: k.F.ROOF, out: [0, 1, 0.6] }); }
+  // ---- what the scan got wrong next door: a corner of Baker Hall's roof
   { k.home(-166, -375); const b = k.at(...BAKER, 3.4), s = k.style(...dorm), c = b.at(23.05, -13.45, -51.5), near = c.near, lime = k.style('brickGothic', { ...dorm[1], wall: dorm[1].trim, mat: 'ashlar', base: null });
     for (const P of [[[-33.1, 11.75, -19.5], [-31.63, 15.15, -26.95], [-31, 15.65, -26.7]], [[-31, 15.6, -26.7], [-31.63, 15.15, -26.95], [-26.72, 10.9, -28.46], [-25.9, 10.2, -28.2], [-29.1, 15.1, -22.2], [-29.4, 15.4, -21.1]]]) b.face(P, s, { flags: k.F.ROOF, out: [0, 1, 0] });
     b.wall([-26.71, -28.43], [-31.76, -26.88], -1, [10.85, 15.1], s, { foot: 0 }); b.wall([-25.9, -28.2], [-26.7, -28.4], -1, [10.1, 10.85], s, { foot: 0, plain: true });

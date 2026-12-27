@@ -25,7 +25,7 @@ export function city(files, names) {
     const [world, inner, outer, pack] = await Promise.all(['world', 'inner', 'outer', 'city'].map(k => files[k])), land = heights({ inner: decodeGrid(inner), outer: decodeGrid(outer) }), data = JSON.parse(new TextDecoder().decode(world)), builder = () => cityBuilder({ data, heightAt: land.heightAt, marks }); // (a new one for every city: it reads the landmarks' looks only once)
     let first = null; // its landmarks' rows of the style table: the same ones every time
     const raise = () => {
-      const C = builder(), D = decodeCity(readTpk(pack)), O = outlines(D), W = C.walls(D, O, C.dress()), top = styles.n; styles.n = first ??= top + SPARE; const { parts, ...extras } = C.landmarks(marks.filter(m => !m.hot), O.rings); styles.n = Math.max(top, styles.n);
+      const C = builder(), D = decodeCity(readTpk(pack), marks), O = outlines(D), W = C.walls(D, O, C.dress()), top = styles.n; styles.n = first ??= top + SPARE; const { parts, ...extras } = C.landmarks(marks.filter(m => !m.hot), O.rings); styles.n = Math.max(top, styles.n);
       const drawn = new Map(O.rings); for (const id of marks.flatMap(m => m.gone ?? [])) drawn.delete(data.buildings.findIndex(b => b.id === id)); // (as in src/city-build.js: what never was a building leaves no outline)
       return { chunks: join([W.parts.pack(), parts.pack()]), rings: O.rings, drawn, passages: W.tunnels, extras: { ...extras, low: [lowFaces(parts, land.heightAt)] } };
     };

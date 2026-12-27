@@ -93,10 +93,26 @@ for (const { w, cls, p } of ways) { // the landmarks' own gateways: where a walk
 }
 // crosswalks: only where there is asphalt under them. Two that meet out on the asphalt are one
 const CROSSINGS = { // by hand, from the aerial photograph: [x, z] near the middle of one that is not there; [from x, z, to x, z, a ladder?] one more
-  gone: [[402, -583], [388.4, -582.1], [404, -590.4], [379.1, -593.1], [-37, -598.5]],
+  gone: [[402, -583], [388.4, -582.1], [404, -590.4], [379.1, -593.1], [-37, -598.5],
+    [40, 437.8], [29, 442.8], [26.3, 429.5], [36.7, 424.8], [254.7, 560.4], [264, 554.4], [265.6, 565.1], [255.6, 569.4], [477, 178.5], [470, 189.3], [531.6, 70.2], [393.9, -1.7], [401.8, 13.1], [412.3, 9.6], [404.3, -4.5]],
   more: [[381.6, -584.3, 397.8, -579.9, 0], [403.8, -589.8, 402.2, -580, 1], [379.5, -596.4, 377.9, -587, 1], // Hillhouse Avenue at Sachem Street
     [141.5, -131.2, 166.5, -119.3, 0], [166.2, -138.5, 166.8, -121, 0], [143.2, -151.2, 136.7, -138.5, 0], [146.5, -151, 160.2, -144.3, 0], // College and Grove Street
     [-358.5, 217.5, -345.5, 219.6, 0], [-360.2, 218.3, -366.2, 228.3, 0], [-345.4, 220.8, -352.2, 231.6, 0], [-366.2, 229.3, -353.8, 233.4, 0], // York and Chapel Street
+    [-244, 274.8, -238.2, 277.8, 1], [-247.2, 276, -252.2, 285.4, 1], [-251.6, 288.2, -245.8, 291.2, 1], [-237.8, 281.4, -242.6, 289.2, 1], // High and Chapel Street: one closed ring on the map
+    [165.1, 180.7, 173.9, 185.7, 0], [174.6, 188.1, 166.8, 204, 0], [154.9, 200.3, 163.6, 205.1, 0], [162.5, 181.9, 154.3, 197.1, 0], // Elm and Temple Street
+    [263.7, 238.7, 256, 253.5, 1], [267.8, 238.7, 280.8, 245.9, 1], [281.6, 248.7, 273.9, 263.2, 1], [256.8, 257.1, 269.6, 264.8, 1], // Elm and Church Street
+    [129.4, 481, 123.5, 493.3, 1], [134, 481, 146, 489.5, 1], [146.8, 493, 141.9, 504, 1], [123, 497.1, 138.3, 505.8, 1], // Chapel and Church Street
+    [30.9, 424.1, 23.8, 437, 1], [34.9, 423, 41.7, 427.1, 1], [42.8, 430.9, 36.8, 445.2, 1], [26, 441.9, 31.7, 445.5, 1], // Chapel and Temple Street
+    [343.7, 103.6, 356.6, 111.1, 0], [357.2, 113.2, 353.7, 119.2, 0], [339.3, 113.1, 351.3, 119.8, 0], [341.7, 104.4, 338.3, 111.1, 0], // Wall and Church Street
+    [393.6, 311.7, 387.8, 322.7, 1], [397.2, 310.4, 404.1, 314.5, 1], [404.9, 318.1, 399.2, 328.8, 1], [388.3, 326.5, 395.4, 330.4, 1], // Elm and Orange Street
+    [256.2, 555.5, 251.9, 564.4, 1], [260.3, 553.9, 267.7, 555, 1], [268.8, 558.3, 261.4, 569.8, 1], [251.9, 568.3, 258, 571.3, 1], // Chapel and Orange Street
+    [243.2, 43.8, 247.8, 46.1, 1], [236, 57.2, 240.4, 59.5, 1], [237.4, 45, 233.9, 51.5, 0], [249.5, 52, 246, 58.1, 0], // Wall and Temple Street
+    [299.2, -64.1, 308, -59.1, 1], [308.7, -56.7, 302.8, -45.7, 1], [291.4, -50.1, 300.2, -45.1, 0], [296.7, -63.4, 290.8, -52.7, 0], // Grove and Temple Street (the bars from a photograph of December 2024)
+    [103.1, -33.2, 113.3, -27.8, 1], [99.2, -23.2, 108.2, -19.1, 1], [114, -25.3, 110.7, -19.4, 0], // Wall and College Street
+    [473.5, 175.5, 481.7, 182.5, 1], [466.3, 187.9, 474.5, 191.2, 1], // Wall and Orange Street
+    [534.6, 67.4, 543, 72.2, 0], [543.6, 74.5, 538.5, 86.7, 0], [525.4, 83.1, 535.9, 87.4, 0], [532, 68, 525, 80, 0], // Grove and Orange Street
+    [398.5, -8.7, 410.9, -0.3, 1], [412.4, 2.1, 411.8, 14.1, 1], [394.8, 6.4, 409.4, 14.5, 1], [396, -7.6, 393.7, 3.9, 1], // Whitney Avenue and Grove Street (the bars from a photograph of December 2024)
+    [28.3, 100.9, 38, 107.3, 0], [38.8, 111.3, 29.7, 127.8, 0], [16.1, 122.8, 27, 128.8, 0], // Elm and College Street
   ],
 };
 const cross = []; { const list = [...json('crossings.json').walks.map(([a, b, c, d, l]) => [a / 10, b / 10, c / 10, d / 10, l]).filter(([a, b, c, d]) => !CROSSINGS.gone.some(p => { const [x, z] = p, hit = Math.hypot((a + c) / 2 - x, (b + d) / 2 - z) < 2; if (hit) p.hit = true; return hit; })), ...CROSSINGS.more]; for (const p of CROSSINGS.gone) if (!p.hit) console.log(`by hand: no crosswalk at ${p[0]}, ${p[1]}`);
@@ -244,7 +260,7 @@ for (const k of Object.keys(tally).sort()) { const l = tally[k], d = l.filter(e 
 const BY_HAND = [
   ['lamp', -235.6, 298.7], ['lamp', -213.2, 308.2], ['lamp', -150.75, 341.95], ['bin', -238.35, 297.15], ['bin', -204.8, 312.2], ['bin', -148.65, 343], ['bin', -131.85, 355.2], ['infoboard', -123.5, 356.8], ['hoop', -175.95, 329.9], ['hoop', -175.25, 330.3], ['hoop', -127.25, 356.25], ['hoop', -126.55, 356.65], ['bike', -175.15, 330.35], ['bike', -126.45, 356.7], ['hoop', -191.35, 323.15], ['hoop', -191.65, 323.85], ['tree', -167, 332, -165.0, 332.1], ['tree', -173, 326.5, -173.7, 327.3], // Chapel Street from College to High: chapel-walk.js has what stands there
   [-126, 353.8, 5.5, 1.1, 'small'], [-132, 350.7, 4.4, 1.1, 'small'], [-149.5, 343.6, 3.4, 0.7, 'small'], [-215, 306.8, 5, 1.2, 'small'], // and its young trees (June 2025)
-  ['+hydrant', -242.75, 295.25, 2.53], ['signal', -244.7, 290.6, -244.7, 291.1], // and at the corner of High Street both stay where they were
+  ['+hydrant', -242.75, 295.25, 2.53], // and the hydrant at the corner of High Street, which stays where it was
   ['bluephone', -395.3, 202.1, -393.6, 204.3], // Yale Repertory Theatre: in front of the low wall, not behind it
   ['bluephone', -364.1, 389.5, -368.3, 388.7], ['tree', -370.5, 391, -369.5, 391], // La Casa: the telephone stands beside the steps, not on the ramp
   [-357.3, 382.2, 4.3, 1.4, 'small'],
@@ -295,6 +311,20 @@ const BY_HAND = [
   ['tree', -121.0, -2.0], [-121.0, -2.0, 9, 3.2, 'locust'], // the oak is a honey locust
   [-115.4, -1.8, 1.5, 0.7, 'shrub'], [-113.1, -1.1, 1.7, 0.75, 'laurel'], [-121.5, -5.2, 0.9, 0.6, 'shrub'], [-121.3, -2.9, 0.5, 0.5, 'shrub'], [-120.8, -1.2, 0.5, 0.5, 'shrub'], [-120.1, -2.3, 0.5, 0.5, 'shrub'], [-121.9, -1.9, 0.5, 0.5, 'shrub'], // the corner door, the bed's west end, the tree's square bed
   ['+bike', -114.73, 1.45, 0.39], ['+bike', -115.03, 1.98, 0.51], ['+bike', -115.32, 2.5, 0.63], ['+bike', -115.61, 3.03, 0.39], ['+bike', -116.53, 4.69, 0.51], ['+bike', -116.82, 5.21, 0.63], // bikes along the east wall
+  [-217.9, -4.3, 5, 1.7, 'small'], [-219.7, -0.9, 4.4, 1.5, 'small'], [-221.4, 2.3, 4.8, 1.6, 'small'], [-156.7, 103.5, 1.9, 0.9, 'shrub'], [-155.1, 100.7, 1.5, 0.8, 'shrub'], [-153.6, 97.7, 2.1, 1, 'shrub'], // behind the low walls of Saybrook at Elm and York Streets and of Branford on High Street: photographs of July 2023
+  ['lamp', 6.75, 89.05], ['bluephone', 14.45, 95.15], // Grace Hopper's Elm Street front: neither stands there in the photos; the black post left of the arch is the landmark's own
+  // Broadway sweep. The island: its black tables are drawn in landmarks/broadway.js; lamps where the state's aerial picture of 2023 has them, and the trees in the grates before the shops (their kind is not known)
+  ['picnic', -302.4, -103.8], ['picnic', -296.2, -101.3], ['picnic', -295.1, -95.5], ['picnic', -288.7, -93.2], ['picnic', -278, -79.2], ['picnic', -283.9, -75.5],
+  ['lamp', -277.6, -103.65, -275.5, -102.6], ['lamp', -264.35, -65.75, -267.3, -71.4], ['+lamp', -299.2, -108.6], ['+lamp', -293.8, -103.9], ['+lamp', -287.8, -98], ['+lamp', -282.4, -91.5], ['+lamp', -278.6, -86.2], ['+lamp', -274.5, -80.6], ['+lamp', -294.4, -82.7], ['+lamp', -285.9, -72.1], ['+lamp', -268.1, -92.6], ['+lamp', -261.9, -84.4], ['+lamp', -254.8, -74.5], ['+lamp', -249.1, -66.2],
+  [-279, -107.5, 7, 2.4, 'locust'], [-271.6, -97.5, 7, 2.4, 'locust'], [-265, -88.1, 7, 2.4, 'locust'], [-259.4, -80.4, 7, 2.4, 'locust'], [-243.3, -58.5, 7, 2.4, 'locust'], ['tree', -268, -64, -268, -65.5],
+  // the Humanities Quadrangle's courts: benches on the terrace, lamps, small white-flowering trees (state aerial picture 2023; Yale Alumni Magazine, 2021 to 2024)
+  ['+bench', -162.9, -229, 0.2], ['+bench', -160, -228, 0.35], ['+bench', -157, -226.5, 0.5], ['+bench', -154, -211.7, -1.4],
+  ['+lamp', -153.4, -221.2], ['+lamp', -169, -192.3], ['+lamp', -178.2, -225.2], ['+lamp', -166.1, -230.6], ['+lamp', -181.3, -174.5], ['+lamp', -171.8, -163.6], ['lamp', -171.15, -207.35],
+  ['bluephone', -282.05, -187.15], // the black post beside Stiles' gate, in landmarks/morse-stiles.js, stands in for it (Historic Resources Inventory, 2016)
+  [-156, -230.5, 3.6, 1.5, 'dogwood'], [-152.5, -227.5, 3.4, 1.4, 'dogwood'], [-164, -196.5, 3.6, 1.5, 'dogwood'],
+  ['lamp', -7.6, 102.2], ['signal', 397.3, 308.4, 406.6, 314.4], // Elm Street: no second lamp before Grace Hopper; at Orange Street the light stays on its own corner, clear of the crosswalks
+  ['tree', -39, -1539, -38, -1542], ['tree', -646, 327, -644.5, 324.5], ['tree', -1006.5, 75.5, -997.5, 78], ['tree', 729.5, 298.5, 725, 295.5], ['tree', 1070, -406.5, 1070, -411], ['tree', -416, -109.5, -419, -109.5], ['tree', 744, 405, 746, 405], ['tree', 582, -567, 567.5, -574], ['tree', 615, -434.5, 616.5, -431], ['tree', 117.5, -815, 119, -813], ['tree', 228.5, -1694], ['bike', 391.75, -762.05, 391.3, -759.9], // these stay where they were when the kerbs were drawn anew
+  ['lamp', 443.1, -277.8], // Berzelius, Trumbull Street: no lamp before the tomb's door (photograph of October 2024)
   ['hydrant', 296, -779.3, 291.0, -779.3], ['hydrant', 291.4, -759, 286.9, -759.2], // Sloane's west end: on the strip by the curb
   ['lamp', -148, 324.8, -141.6, 318.7], ['rack', -77.35, 238.4, -76.85, 237.4], ['bluephone', -28.85, 153.7, -27.6, 152.7], ['bluephone', -85.4, 254.05, -83.2, 251.1], // Old Campus: the lamp stays at the end of the low brick wall, the bikes clear of Welch Hall's door, the telephones beside the porches of Farnam and Welch and not before their doors
   ['lamp', 178.4, -397.3, 171.9, -401.1], ['lamp', 156.3, -409.4, 162.8, -411.9], ['+lamp', 152.7, -423.4], ['+lamp', 142.6, -435.2], ['+lamp', 132.9, -447], ['lamp', 118, -455.7, 123.6, -458.6], ['+lamp', 114.1, -470.7], ['+lamp', 105.5, -483.4], // the canal trail beside Benjamin Franklin College: its lanterns stand on the college's side,

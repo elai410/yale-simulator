@@ -102,7 +102,7 @@ async function run({ id, of, near, ports = [] }, file, port, all) {
     say({ extras: { ...rest, low } }, [low.buffer]);
   };
   if (plan.walls) {
-    const D = decodeCity(readTpk(await file('city'))), O = outlines(D); lap('outlines');
+    const D = decodeCity(readTpk(await file('city')), all), O = outlines(D); lap('outlines');
     if (lead) { // (without the outlines of what never was a building: a module's export const gone = [building...])
       const rings = new Map(O.rings); for (const id of all.flatMap(m => m.gone ?? [])) rings.delete(data.buildings.findIndex(b => b.id === id));
       const r = packRings(rings); say({ outlines: r }, [r.own.buffer, r.start.buffer, r.xz.buffer]);

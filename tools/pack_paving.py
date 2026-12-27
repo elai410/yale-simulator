@@ -98,6 +98,14 @@ MENDED = [  # what the survey could not see or has wrong, put right by hand (x, 
     ('walk', [(109, -149.5), (120.5, -143.5), (124, -133), (118, -130), (107, -146)]),  # Schwarzman Center: no slivers of lawn along its wall on Grove Street
     ('walk', [(128.6, -101.4), (131.4, -107.9), (128.5, -109), (125.4, -102.6)]),  # and none in the corner of the wall south of the steps
     ('walk', [(-269, -35.6), (-301.3, -52), (-315.85, -60.5), (-314.4, -62.6), (-307.5, -59.4), (-300.3, -55.3), (-267.4, -38.7)]),  # Elm Street before the shops at 272 and 296: sidewalk from the doors to the curb
+    ('walk', [(15.2, 120.2), (5.3, 137.1), (3.4, 140.4), (-2.5, 150.9), (-12.9, 169.4), (-25.3, 191.8), (-44.8, 226.9), (-47.6, 232.2), (-45.7, 232.8), (-39.43, 221.78), (-26.6, 199.07), (-8.36, 167.12), (-3.49, 158.05), (5.37, 141.81), (13.1, 128.19), (16, 121.6)]),  # College Street before Battell, Farnam, Lawrance and Phelps: paved up to the kerb, no strip of grass (aerial photograph of March 2023)
+    # New Haven Green, from the 2023 aerial photo
+    ('walk', [(33.6, 146), (36.6, 146), (38.2, 208), (35.2, 208)]),  # the west walk goes on north to the diagonal; the survey lost it under the trees
+    ('walk', [(-62.6, 334.1), (-81, 344.1), (-79.2, 347.3), (-62.6, 337.5)]), ('walk', [(-62, 346.1), (-78.7, 348.1), (-78.7, 351), (-62, 348.7)]), ('walk', [(-88, 343.8), (-81, 344.1), (-78.7, 351), (-83.8, 355.2), (-91, 352), (-91, 349)]),  # both walks to the corner of College and Chapel (2019 photo: in 2023 a shadow lies there)
+    ('walk', [(133.6, 438), (136.4, 438), (136.3, 446), (133.1, 446)]), ('walk', [(123.2, 436), (126, 436), (127.6, 447.5), (124.7, 449)]), ('walk', [(137.2, 438), (141.8, 440), (139.8, 448.3), (136, 445)]),  # the walks run on into it
+    ('walk', [(120, 452), (131, 444.5), (136, 445), (139.5, 448), (144, 451), (144.5, 456), (137, 471), (132, 477), (128, 475), (120, 470)]),  # the brick corner about Bennett's fountain
+    ('walk', [(-349.5, -74.6), (-362.5, -81.2), (-360.5, -84.6), (-350, -79.5)]),  # 316 Elm, from the shopfronts to the curb
+    ('walk', [(-245.9, -362.4), (-244.2, -360), (-203, -386.7), (-204.7, -388.9)]),  # Payne Whitney Gym, before the seven doors of the east block: paved from wall to kerb (state aerial picture 2023, PDP Architects' picture)
     ('lawn', [(320.4, -572.9), (323.9, -585.5), (332.9, -583.1), (329.4, -570.4)]), ('lawn', [(314.8, -552.5), (319.1, -568.2), (328.1, -565.7), (323.7, -550.0)]),  # the Watson Center's upper lawn: paved while the survey took it for a building
 ]
 

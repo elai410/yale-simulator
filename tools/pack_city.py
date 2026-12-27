@@ -178,14 +178,14 @@ def streets():
         if t.get('footway') == 'crossing' and t.get('crossing') not in ('unmarked', 'no') and t.get('crossing:markings') != 'no':
             L = shapely.LineString(p)
             if 3 < L.length < 40: cross += legs(p, 1 if t.get('crossing:markings') in ('zebra', 'ladder', 'zebra:double', 'ladder:skewed') or t.get('crossing') == 'zebra' else 0)
-        if (t.get('tunnel') == 'building_passage' or t.get('covered') in ('yes', 'arcade')) and hw in WIDTH: gates.append([4.2 if hw in CAR else 2.6] + flat(p))
+        if (t.get('tunnel') == 'building_passage' or t.get('covered') in ('yes', 'arcade')) and hw in WIDTH: gates.append([4.2 if hw in CAR else 2.6] + ([-774, 208, -838, 326, -861, 336, -889, 324, -906, 328, -927, 364] if flat(p) == [-774, 208, -865, 378] else flat(p)))  # Berkeley's west passage: the map ends it at a wall with windows, the gate is 6 m further west (photographs of August 2024)
         if hw not in WIDTH or t.get('area') == 'yes': continue
         q = list(shapely.LineString(p).simplify(.35).coords); wd = road_width({**t, 'highway': hw})
         cls = 3 if hw == 'pedestrian' else 1 if hw in CAR else 2 if hw in ('path', 'track', 'bridleway') or t.get('surface') in ('fine_gravel', 'gravel', 'dirt', 'ground', 'compacted') else 4 if hw == 'steps' else 0
         up = 1 if t.get('bridge') or int(t.get('layer', '0') or 0) > 0 else 0
         roads.append([wd, cls] + flat(q))
         if cls == 1 and hw != 'service' and (not up or w['id'] in decks):
-            x = cross_section({**t, 'highway': hw}); lanes.append([len(roads) - 1, x['back'], x['fwd'], *x['bike'], *x['park']])
+            x = cross_section({**t, 'highway': hw}); lanes.append([len(roads) - 1, x['back'], x['fwd'], *((19, 0) if w['id'] == 306461344 else x['bike']), *x['park']])  # High Street's bike lane runs against the cars: a double yellow 1.9 m left of the middle (aerial photograph of March 2023)
             for i, n in enumerate(p): a, b = p[max(i - 1, 0)], p[min(i + 1, len(p) - 1)]; meet[n].append((len(roads) - 1, wd / 2, math.atan2(b[1] - a[1], b[0] - a[0])))
     crossings = [[i, *flat([n]), round(max(o / abs(s) for j, o, v in l if (s := math.sin(v - u)) and abs(s) > .5) * 10)] for n, l in meet.items() for i, _, u in l if any(abs(math.sin(v - u)) > .5 for *_, v in l)]
     return roads, lanes, cross, gates, crossings  # crossings: where another street runs across [street, x, z, how far that one reaches along it to either side], decimetres
