@@ -79,6 +79,10 @@ export function build(k) {
     for (let j = 0; j < m; j++) { const z0 = 14.76 + j * d, [a, b] = edge(z0 + d * 0.6), l = 2.5; for (let x = Math.floor(a / l) * l - (j % 2) * l / 2; x < b; x += l) { const x0 = Math.max(a, x) + joint, x1 = Math.min(b, x + l) - joint; if (x1 - x0 > 0.15) n.face([[x0, Y(x0), z0 + joint], [x1, Y(x1), z0 + joint], [x1, Y(x1), z0 + d - joint], [x0, Y(x0), z0 + d - joint]], flag, { out: [0, 1, 0] }); } }
   }
 
+  // ---- the walk from Noah Porter Gate on Elm Street over the lawn to Wall Street: grey stone slabs (photographs of July 2023); its edges are the survey's
+  { const RING = [[-34, 59.3], [-33.4, 57.6], [-9.2, 14], [-3.2, 2.9], [-3.3, 2.8], [29, -56.1], [25.7, -57.9], [21.7, -50.8], [22, -50.7], [13.6, -36.1], [-8.1, 4.1], [-15.3, 17.1], [-15.2, 17.2], [-36.3, 55.4], [-41.2, 65], [-37.8, 66.8]];
+    const g = k.at(0, 0, 61.3), c = Math.cos(61.3 * RAD), s = Math.sin(61.3 * RAD); g.pave(RING.map(([x, z]) => [x * c - z * s, x * s + z * c]), '#a3aaab', 'slabs'); }
+
   // ---- the Women's Table (Maya Lin, 1993): an ellipse of green granite, water welling up off its middle and slipping over the edge
   const w = L.at(-10, 29.7, 0, 1.13), W = w.near, ell = (a, b, m = 32) => Array.from({ length: m }, (_, i) => [Math.cos(i / m * 2 * Math.PI) * a, Math.sin(i / m * 2 * Math.PI) * b]), belt = (f, r0, y0, r1, y1, s) => f.sheet([[...r0, r0[0]].map(p => [p[0], y0, p[1]]), [...r1, r1[0]].map(p => [p[0], y1, p[1]])], s, { flags: PLAIN | k.F.ROUND, out: [0, 0, 0] });
   w.cap(ell(2.95, 2.2), 0, blue); W.band(ell(2.95, 2.2), -0.3, 0.3, 0.01, blue); W.cap(ell(2.42, 1.68), 0.03, dark);
