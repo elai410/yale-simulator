@@ -40,6 +40,7 @@ import * as downtown from './downtown.js';
 import * as durfee from './durfee.js';
 import * as dwight from './dwight.js';
 import * as elmStreet from './elm-street.js';
+import * as elmWestShops from './elm-west-shops.js';
 import * as engineering from './engineering.js';
 import * as evansHall from './evans-hall.js';
 import * as farnamLawrance from './farnam-lawrance.js';
@@ -89,6 +90,7 @@ import * as phelps from './phelps.js';
 import * as piersonCourts from './pierson-courts.js';
 import * as powerPlant from './power-plant.js';
 import * as publicLibrary from './public-library.js';
+import * as rayTompkins from './ray-tompkins.js';
 import * as rosenkranz from './rosenkranz.js';
 import * as roseWalk from './rose-walk.js';
 import * as rudolph from './rudolph.js';
@@ -128,11 +130,11 @@ import * as yorkTowers from './york-towers.js';
 export const LANDMARKS = [
   aacc, afamHouse, artGallery, battell, beinecke, berkeleyWlh, bicentennial, bingham, branfordCourts, branfordSaybrook, bridges, britishArt,
   broadway, broadwayShops, canalTrail, cemetery, chapelShops, chapelSquare, chapelYork, christChurch, churchStreet, cityHall, civic, collegeStreet, connecticut, countyCourthouse,
-  crossCampus, sillimanCourt, davenportPierson, divinity, downtown, durfee, dwight, elmStreet, engineering, evansHall, farnamLawrance,
+  crossCampus, sillimanCourt, davenportPierson, divinity, downtown, durfee, dwight, elmStreet, elmWestShops, engineering, evansHall, farnamLawrance,
   federalCourthouse, federalPlaza, gardenSculptures, green, greenChurches, greenFence, greenHall, hallOfRecords, harkness, highStreetGate, hillhouse,
   hillhouseEast, hillhouseEconomics, hospital, houses, humanities, ingalls, isps, jeCourtyard, kline, kroon, laCasa, laboratories, lanmanWright, lawSchool,
   linslyChittenden, louisLunch, luceHall, marshHall, medical, morseCourt, morseStiles, motw, murrayCourts, murrayFranklin, nacc, oldCampus, oldCampusStatues, olmo, osborn,
-  payneWhitney, peabody, phelps, piersonCourts, powerPlant, publicLibrary, rosenkranz, roseWalk, rudolph, saybrookCourts, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys,
+  payneWhitney, peabody, phelps, piersonCourts, powerPlant, publicLibrary, rayTompkins, rosenkranz, roseWalk, rudolph, saybrookCourts, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys,
   stations, sterling, stilesCourt, streetHall, tombs, trinityGreen, trumbullJeHopper, trustTower, tsaiCity, unitedChurch, universityTheatre, vanderbilt,
   watsonCenter, watsonHall, weirHall, welch, whitmanGate, whitneyShops, willoughbys, wolfsHead, woodbridge, yaleBookstore, yorkStreet, yorkTowers,
 ];

@@ -1,7 +1,7 @@
 // The shops of Elm Street (262, 272, 296 and 316) and those along Broadway's north side, from York Street to the Apple store: sweetgreen's round brick corner and lululemon beside it, Good Nature Market, the stone gable of 21
 // (Junzi), the long building of 29 to 45 with its three fronts (J.Crew, 39, Urban Outfitters), the low shops at 51, Campus Customs at 57 and Apple at 65. The walls and roofs behind are the
 // survey's; what faces the street is modelled after photographs of 2015 to 2025. Names are in plain lettering. Not seen in any photograph and so kept plain: the ground floor of 21, the shops
-// under the three storeys at 23 to 27, who is in the white front beside 51, and all of 296 and 316 Elm.
+// under the three storeys at 23 to 27, who is in the white front beside 51, and the Park Street side of 316 Elm.
 import { rect } from '../landmark-kit.js';
 import { hood, ledge, pane, pierced, plate, slab, stuff, text } from './arts-parts.js';
 
@@ -121,18 +121,34 @@ export function build(k) {
     for (const y of [4.75, 7.45]) for (let i = 0; i < 7; i++) { const x = L / 2 + (i - 3) * 2.15; f.open(x, y, 0.3, 0.95, 1.55, sash, { m: 0.09, proud: 0.05 }); slab(n, x - 0.65, x + 0.65, y + 1.62, y + 1.84, 0.3, 0.06, white); slab(n, x - 0.62, x + 0.62, y - 0.2, y - 0.07, 0.3, 0.1, white); }
     words(f, 'J PRESS', L / 2, 3.4, 0.32, 0.6, white, 4.5); }
 
-  // ---- 296 Elm, TYCO since 2021: a car showroom of 1916, three storeys of brick, wide windows, the grille of a car in relief at the top. After the building archive's description only
-  { k.home(-310, -58); const f = along([-304.8, -54.8], [-315.85, -60.5], 2.1), n = f.near, L = 12.4, m = L / 2, brick = paint('#96543f', { mat: 'brick' }), stone = paint('#d6cbb4'), win = glazed('#ece7dc', '#59646c'), B = [2.35, m, L - 2.35];
-    slab(f, 0, L, -1.5, 14.2, -0.9, 1.1, brick); slab(f, 0, L, 3.95, 4.3, 0.2, 0.2, stone); slab(f, 0, L, 12.1, 12.45, 0.2, 0.4, stone); slab(f, -0.05, L + 0.05, 14.2, 14.4, -0.9, 1.3, stone);
-    for (const x of [0.35, 4.25, L - 4.25, L - 0.35]) { slab(f, x - 0.3, x + 0.3, 4.3, 11.75, 0.2, 0.14, stone); slab(n, x - 0.4, x + 0.4, 11.75, 12.1, 0.2, 0.24, stone); }
-    for (const x of B) for (const y of [5, 8.6]) { glass(f, x - 1.35, x + 1.35, y, y + 2.4, 0.2, win, 3, 2); slab(n, x - 1.45, x + 1.45, y - 0.18, y, 0.2, 0.12, stone); }
-    slab(f, 0.4, L - 0.4, -1.5, 3, 0.2, 0.06, black); for (const x of B) glass(f, x - 1.7, x + 1.7, x === m ? 0.1 : 0.5, 2.9, 0.26, dark, 3); words(f, 'TYCO', m, 3.2, 0.22, 0.6, white, 3, 0.2);
-    f.box(m, -0.3, 3, 1.1, 14.4, 15.3, stone, { plain: true }); for (let i = 0; i < 7; i++) slab(n, m - 0.66 + i * 0.2, m - 0.54 + i * 0.2, 13.05, 14, 0.2, 0.14, stone); words(f, '1916', m, 14.68, 0.27, 0.34, slateInk, 1.6); }
+  // ---- 296 Elm, a car showroom of 1916, TYCO since 2021: tan brick, a wide bay between two narrow ones, maroon window frames, a row of little blind arches under
+  // the cornice, a curved gable. After a photograph of the years before TYCO (Trailblazer's); TYCO's own sign has not been seen and is plain lettering
+  { k.home(-310, -58); const f = along([-304.8, -54.8], [-315.85, -60.5], 2.1), n = f.near, L = 12.4, m = L / 2, brick = paint('#a08a66', { mat: 'brick' }), ochre = paint('#b8935a'), shade = paint('#7d6a4c'), maroon = paint('#6e2a30'), win = glazed('#6e2a30', '#59646c'), W = [[1.35, 0.62], ...[-2, -1, 0, 1, 2].map(i => [m + i * 1.2, 0.56]), [L - 1.35, 0.62]];
+    slab(f, 0, L, -1.5, 14, -0.9, 1.1, brick); slab(f, 0, L, -1.5, 0.45, 0.2, 0.08, granite); for (const [y, h, d] of [[3.85, 0.16, 0.14], [5.05, 0.22, 0.16], [13, 0.2, 0.22], [13.2, 0.25, 0.42]]) slab(f, 0, L, y, y + h, 0.2, d, ochre);
+    for (const x of [0.28, 2.55, L - 2.55, L - 0.28]) { slab(f, x - 0.2, x + 0.2, 5.27, 13, 0.2, 0.14, brick); slab(n, x - 0.28, x + 0.28, 12.7, 13, 0.2, 0.2, ochre); f.box(x, 0.1, 0.42, 0.42, 13.45, 14.25, brick, { plain: true, roof: ochre }); n.ball(x, 0.1, 14.42, 0.17, ochre, { n: 8, m: 5 }); }
+    for (let i = 0; i < 32; i++) slab(n, 0.2 + i * (L - 0.5) / 31, 0.32 + i * (L - 0.5) / 31, 12.86, 13.2, 0.2, 0.3, ochre); // the brackets
+    for (const [a, b, c] of [[0.65, 2.2, 4], [2.95, L - 2.95, 16], [L - 2.2, L - 0.65, 4]]) for (let i = 0; i < c; i++) { const w = (b - a) / c, x = a + (i + 0.5) * w; n.open(x, 12.05, 0.2, w * 0.62, 0.62, shade, { rise: w * 0.31, m: 0, proud: 0.015 }); }
+    for (const y of [5.4, 9.2]) { slab(n, m - 3.15, m + 3.15, y - 0.12, y + 2.5, 0.2, 0.05, maroon); for (const [x, r] of W) { if (r > 0.6) slab(n, x - r - 0.1, x + r + 0.1, y - 0.12, y + 2.5, 0.2, 0.05, maroon); // sashes: small panes in the top light only
+        glass(n, x - r + 0.05, x + r - 0.05, y, y + 1.78, 0.25, win, 1, 2); glass(n, x - r + 0.05, x + r - 0.05, y + 1.86, y + 2.4, 0.25, win, 4); } }
+    for (const [x, c] of [[1.35, 1], [m, 9], [L - 1.35, 1]]) for (let i = 0; i < c; i++) { const X = x + (i - (c - 1) / 2) * 0.55; n.face([[X - 0.24, 8.45, 0.215], [X, 8.27, 0.215], [X + 0.24, 8.45, 0.215], [X, 8.63, 0.215]], shade, { out: OUT }); } // diamonds of darker brick
+    for (const x of [1.35, L - 1.35]) { slab(n, x - 0.85, x + 0.85, -0.2, 3.15, 0.2, 0.07, maroon); for (const q of [-1, 1]) glass(n, x + q * 0.38 - 0.28, x + q * 0.38 + 0.28, 0.35, 2.4, 0.27, win); glass(n, x - 0.68, x + 0.68, 2.6, 3.02, 0.27, win, 3); slab(f, x - 1.1, x + 1.1, 3.3, 3.55, 0.2, 0.3, ochre); }
+    glass(f, m - 3.2, m + 3.2, 0.45, 3.05, 0.2, dark, 3); words(f, 'TYCO', m, 3.2, 0.22, 0.6, white, 3, 0.2);
+    { const R = Array.from({ length: 13 }, (_, i) => { const t = i / 6 - 1; return [m + 2 * t, 14.45 + 0.72 * Math.sqrt(1 - t * t * 0.96)]; }), P = [[m - 2.6, 13.4], [m - 2.6, 14.45], ...R, [m + 2.6, 14.45], [m + 2.6, 13.4]]; for (const [z, o] of [[0.26, 1], [-0.2, -1]]) f.face((o > 0 ? P : P.toReversed()).map(p => [...p, z]), brick, { out: [0, 0, o] });
+      for (let i = 1; i + 2 < P.length; i++) f.face([[...P[i], 0.32], [...P[i + 1], 0.32], [...P[i + 1], -0.26], [...P[i], -0.26]], ochre, { flags: F.TRIM, out: [0, 1, 0] }); } words(f, '1916', m, 14.4, 0.27, 0.4, slateInk, 1.9); }
 
-  // ---- 316 Elm, Nice Day and Tomatillo: a corner house of 1878, four storeys of brick under a bracketed cornice, a wooden shopfront. After written descriptions only
-  { k.home(-356, -76); const wood = paint('#3f4a43'), stone = paint('#cdbfa2');
-    for (const [A, B, L, c, shops] of [[[-349.6, -74.9], [-362.6, -81.5], 14.58, 4, true], [[-362.6, -81.5], [-369.7, -67.3], 15.88, 4, false]]) { const f = along(A, B, 1.7), n = f.near, w = L / c;
-      slab(f, 0, L, 15.7, 16.3, 0, 0.35, stone); slab(f, 0, L, 16.3, 16.6, 0, 0.75, stone); for (let i = 0; i <= c * 3; i++) { const x = 0.2 + i * (L - 0.4) / (c * 3); slab(n, x - 0.11, x + 0.11, 15.6, 16.3, 0.35, 0.3, stone); }
-      if (!shops) continue; slab(f, 0, L, -1.5, 3.9, 0, 0.12, wood); slab(f, 0, L, 3.9, 4.15, 0, 0.5, wood); for (let i = 0; i <= c; i++) { const x = Math.min(L - 0.2, Math.max(0.2, i * w)); slab(f, x - 0.2, x + 0.2, -1.5, 3.9, 0.12, 0.14, wood); if (i < c) glass(f, i * w + 0.35, (i + 1) * w - 0.35, i === 1 || i === 2 ? 0.1 : 0.6, 3, 0.12, dark, 2); }
-      words(f, 'TOMATILLO', L / 4, 3.3, 0.28, 0.4, white, 4.5); words(f, 'NICE DAY', L * 0.75, 3.3, 0.28, 0.4, white, 4.5); } }
+  // ---- 316 to 320 Elm, a corner house of 1878: four storeys of brick, white lintels and cornice, a dark red fire escape; two shopfronts in pale grey wood with white panels and dark red
+  // brackets, and the door to the flats between them. After photographs of Ivy Noodle and Bulldog Burrito there, of Tomatillo (2012) and of Nice Day (2024). The front on Park Street is not in any
+  { k.home(-356, -76); const wood = paint('#b3afa3'), stone = paint('#e3ded1'), wine = paint('#6b2529'), brick = paint('#95453a', { mat: 'brick' }), sash = stuff(k, '#eeeae1', { glass: '#59646c', win: { type: 'sash', w: 1, h: 2, sp: 9, sill: 1 } }), pale = glazed('#b3afa3');
+    for (const [A, B, L, c, shops] of [[[-349.6, -74.9], [-362.6, -81.5], 14.58, 4, true], [[-362.6, -81.5], [-369.7, -67.3], 15.88, 4, false]]) { const f = along(A, B, 1.7), n = f.near;
+      slab(f, 0, L, 15.5, 16.3, 0, 0.35, stone); slab(f, 0, L, 16.3, 16.6, 0, 0.75, stone); for (let i = 0; i <= c * 3; i++) { const x = 0.2 + i * (L - 0.4) / (c * 3); slab(n, x - 0.11, x + 0.11, 15.6, 16.3, 0.35, 0.3, stone); }
+      if (!shops) continue; const m = L / 2; slab(f, 0, L, 4.4, 15.5, 0, 0.14, brick);
+      for (const y of [5.1, 8.75, 12.3]) for (const [x, w] of [[1.9, 1.05], [4.7, 1.05], [m - 0.48, 0.62], [m + 0.48, 0.62], [L - 4.7, 1.05], [L - 1.9, 1.05]]) { f.open(x, y, 0.14, w, 2.1, sash, { m: 0.08, proud: 0.04 }); if (x === m + 0.48) continue; const [a, b] = w < 1 ? [m - 0.95, m + 0.95] : [x - 0.68, x + 0.68]; slab(n, a, b, y + 2.18, y + 2.52, 0.14, 0.07, stone); slab(n, a, b, y - 0.24, y - 0.08, 0.14, 0.1, stone); }
+      for (const y of [8.45, 12]) { const Z = 0.14, D = 0.95, a = m - 1.7, b = m + 1.7; n.box(m, Z + D / 2, b - a, D, y - 0.05, y, wine, { plain: true }); for (const h of [0.45, 0.95]) { n.box(m, Z + D, b - a, 0.05, y + h, y + h + 0.05, wine, { plain: true }); for (const x of [a, b]) n.box(x, Z + D / 2, 0.05, D, y + h, y + h + 0.05, wine, { plain: true }); } for (let i = 0; i <= 8; i++) n.box(a + i * (b - a) / 8, Z + D, 0.04, 0.04, y, y + 1, wine, { plain: true }); }
+      for (const [x0, y0, x1, y1] of [[m - 1.2, 8.45, m + 1.2, 12], [m - 3.9, 4.75, m - 1.3, 8.45]]) for (const z of [0.45, 0.95]) n.face([[x0, y0, z], [x1, y1, z], [x1, y1 + 0.22, z], [x0, y0 + 0.22, z]], wine, { out: OUT }); // its stairs, seen as two strings
+      slab(f, 0, L, 2.95, 4.1, 0, 0.16, wood); slab(f, 0, L, 4.1, 4.4, 0, 0.62, wood);
+      const X = 5.75; for (const [x0, name, wide] of [[0, 'NICE DAY CHINESE', 4], [L - X, 'TOMATILLO', 3.4]]) { const x1 = x0 + X, o = x0 + 0.72, e = (X - 1.44) / 5;
+        for (const x of [x0 + 0.36, x1 - 0.36]) { slab(f, x - 0.36, x + 0.36, -1.5, 3.05, 0, 0.3, wood); slab(n, x - 0.4, x + 0.4, -0.2, 0.6, 0, 0.36, wood); slab(n, x - 0.2, x + 0.2, 0.8, 2.6, 0.3, 0.015, white); for (let i = 0; i < 4; i++) n.ball(x - 0.22 + i * 0.147, 0.31, 2.82, 0.045, wine, { n: 6, m: 4 }); for (const q of [-0.17, 0.17]) { slab(n, x + q - 0.1, x + q + 0.1, 3.12, 4.1, 0.16, 0.22, wine); slab(n, x + q - 0.1, x + q + 0.1, 3.65, 4.1, 0.38, 0.18, wine); } }
+        slab(f, o, x1 - 0.72, -1.5, 0.62, 0, 0.12, wood); for (const i of [0, 3]) slab(n, o + i * e + 0.12, o + (i + 2) * e - 0.12, 0.16, 0.5, 0.12, 0.015, white);
+        for (let i = 0; i < 5; i++) { const a = o + i * e; glass(f, a, a + e, i === 2 ? 0.05 : 0.62, 2.3, i === 2 ? 0.13 : 0.06, i === 2 ? glazed('#e9e6de') : pale); glass(f, a, a + e, 2.38, 2.95, 0.06, pale); } words(f, name, (x0 + x1) / 2, 3.36, 0.17, 0.4, red, wide); }
+      slab(f, X, L - X, -1.5, 2.95, 0, 0.12, wood); slab(n, m - 0.55, m + 0.55, 0, 2.15, 0.12, 0.05, white); } } // the flats' door
 }

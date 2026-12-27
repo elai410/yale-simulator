@@ -3,6 +3,7 @@
 // red brick with a limestone crown and a slated spire. The scan has the tower as a low flat stump, so it is modelled whole.
 import { headAt, ngon, offset, rect } from '../landmark-kit.js';
 import { gabled, orders } from './gothic-parts.js';
+import { humanitiesCourts } from './humanities-courts.js';
 
 export const name = 'Humanities Quadrangle';
 const AT = [-177.06, -204.28, -28.4], C = Math.cos(AT[2] * Math.PI / 180), S = Math.sin(AT[2] * Math.PI / 180), world = ([x, z]) => [AT[0] + x * C + z * S, AT[1] - x * S + z * C];
@@ -108,4 +109,5 @@ export function build(k) {
   // the low ground floor in front of the north block, and a small pavilion on either side of the porch
   f.box(37.2, 5.1, 5.9, 14.3, -1.5, 5, stone, { plain: true, roof: lime }); f.box(37.2, 27.9, 5.9, 4, -1.5, 5, stone, { plain: true, roof: lime }); for (const r of [rect(37.2, 5.1, 5.9, 14.3), rect(37.2, 27.9, 5.9, 4)]) { f.near.band(r, 4.75, 0.3, 0.12, lime); f.near.band(r, 0.3, 0.25, 0.1, lime); }
   { const s = f.at(40.15, 0, 90); trio(s, -10.4, 1.6, 0, 0.55, 1.75, 0.95, 2); trio(s, -5.05, 1.6, 0, 0.55, 1.75, 0.95); trio(s, -0.97, 1.6, 0, 0.55, 1.75, 0.95); trio(s, -27.9, 1.6, 0, 0.55, 1.75, 0.95, 2); trio(f.at(38, 12.25), 0, 1.4, 0, 0.45, 2, 0.95, 2); trio(f.at(38, 25.9, 180), 0, 1.4, 0, 0.45, 2, 0.95, 2); }
+  humanitiesCourts(f, k, { brick, lime, stone, win });
 }
