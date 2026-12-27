@@ -2,6 +2,8 @@
 // and hardly a right angle, with glass only in tall slots where one wall steps behind the next. A stepped street runs down between the
 // two dining halls. The scan has every wall and both towers in place; what is added is what the eye goes to.
 import { offset } from '../landmark-kit.js';
+import { text } from './arts-parts.js';
+import { ironGate } from './college-parts.js';
 
 export const name = 'Morse and Ezra Stiles Colleges', measured = true; // (measured: it reads the surveyed outlines, k.find)
 const AT = [-262.28, -243.04, 39.47], C = Math.cos(AT[2] * Math.PI / 180), S = Math.sin(AT[2] * Math.PI / 180), local = ([X, Z]) => [(X - AT[0]) * C - (Z - AT[1]) * S, (X - AT[0]) * S + (Z - AT[1]) * C];
@@ -69,4 +71,14 @@ export function build(k) {
 
   // ---- lanterns: concrete boxes that hang on the walls along the street
   for (const [x, z, turn, y] of [[-15.7, 17.5, 66, 4.1], [-12.7, 5.8, 90, 4.7], [-8.95, 13.6, 256.3, 4.2], [-21.4, 23.9, 47, 4], [-19.1, 31, 90, 3.7], [-13.9, 33.6, 270, 3.7]]) { home(x, z); const s = f.at(x, z, turn).near; s.box(0, 0.35, 0.5, 0.42, y, y + 0.42, lamp, { flags: k.F.GLOW }); s.box(0, 0.3, 0.66, 0.62, y + 0.42, y + 0.56, conc, plain); s.box(0, 0.1, 0.24, 0.4, y - 0.1, y + 0.42, conc, plain); }
+
+  // ---- Stiles' gate beside the Bookstore (Historic Resources Inventory, 2016): iron bars in the covered way, a jutting block of concrete over it, a black post with a blue light
+  { const [x, z] = [-281.8, -190.8]; k.home(x, z); const s = k.at(x, z, 37.7, k.ground(x, z)).at(0, 2.15), n = s.near, black = st({ wall: '#26282b', roof: '#26282b', trim: '#26282b', mat: 'plain' }); ironGate(s, 2.7, 2.35, -0.3); for (let i = -6; i <= 6; i++) n.box(i * 0.2, -0.3, 0.035, 0.035, 2.45, 3.4 - i * i * 0.024, black, plain); n.box(0, -0.3, 2.7, 0.06, 2.42, 2.5, black, plain); text(n, 'EZRA STILES COLLEGE', -3.85, 4.05, 0.34, 0.2, black, { center: true });
+    const J = [[[-1.05, 0.02], [-0.55, 0.55], [0.1, 0.4], [0.6, 0.75], [1.1, 0.02]], [[-0.8, 0.02], [-0.3, 0.3], [0.2, 0.62], [0.55, 0.3], [0.85, 0.02]]]; s.loft(J[1], 3.45, J[0], 3.85, conc, plain); s.prism(J[0], 3.85, 4.2, conc, plain); s.loft(J[0], 4.2, J[1], 4.6, conc, { ...plain, top: true });
+    n.box(-1.75, 0.4, 0.2, 0.2, -0.2, 3.1, black, plain); n.box(-1.75, 0.4, 0.3, 0.3, -0.2, 0.15, black, plain); n.ball(-1.75, 0.4, 3.22, 0.12, st({ wall: '#5a7df0', doorCol: '#7fa0ff', mat: 'plain' }), { n: 8, m: 5, flags: k.F.GLOW }); }
+  // ---- Stiles' gate on Tower Parkway (Historic Resources Inventory, 2016): two leaves of iron bars between the end of the wing and the wall, the wing's number, a small blue sign and a lamp
+  { const x = -340.9, z = -265.14, y0 = k.ground(x, z), black = st({ wall: '#26282b', roof: '#26282b', trim: '#26282b', mat: 'plain' }), white = st({ wall: '#f2f1ec', mat: 'plain' }); k.home(x, z); const g = k.at(x, z, 212.9, y0);
+    for (const t of [-1, 1]) { const m = g.at(t * 1.62, 0, t * 50).near; for (let i = 0; i <= 10; i++) m.box(-t * (0.05 + i * 0.152), 0, 0.03, 0.03, 0.06, 2.35, black, plain); for (const y of [0.14, 1.95]) m.box(-t * 0.81, 0, 1.58, 0.04, y, y + 0.06, black, plain); } // (it was shut that day: here the leaves stand ajar, so that one can walk in)
+    const n = k.at(-339.71, -269, 221, y0).near; text(n, '19', 0.35, 3.1, 0.12, 0.3, black, { center: true }); n.box(0.35, 0.1, 0.62, 0.05, 1.55, 1.9, st({ wall: '#24406e', mat: 'plain' }), plain); text(n, 'EZRA STILES', 0.35, 1.75, 0.14, 0.07, white, { center: true }); text(n, 'COLLEGE', 0.35, 1.61, 0.14, 0.07, white, { center: true });
+    const s = k.at(-339.17, -265.78, -48.5, y0).near; s.box(0, 0.35, 0.5, 0.42, 4, 4.42, lamp, { flags: k.F.GLOW }); s.box(0, 0.3, 0.66, 0.62, 4.42, 4.56, conc, plain); s.box(0, 0.1, 0.24, 0.4, 3.9, 4.42, conc, plain); }
 }
