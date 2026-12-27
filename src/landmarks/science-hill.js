@@ -11,7 +11,7 @@ const SLOANE = { wall: '#8a6256', mat: 'ashlar', trim: '#9c7669', roof: '#68727b
 export const cuts = [[298.2, -734.2], [304.5, -735.5], [303.4, -728.7], [301.9, -728.3], [304.9, -735], [303.1, -735.2], [299.6, -734.7], [300.4, -734.7], [298.7, -735], [306.3, -735.2]].map(([x, z]) => rect(x, z, 0.5, 0.5)); // on Sage's flat top: one machine, which the scan took for ten boxes lying across each other
 export const styles = { w217341967: ['brickGothic', ESC], w228473355: ['gothic', SAGE], w228473356: ['gothic', SLOANE] };
 
-export function build(k) { environment(k); sage(k); sloane(k); garage(k); }
+export function build(k) { environment(k); sage(k); sloane(k); streetwalls(k); garage(k); }
 
 // The stair house of the garage on Prospect Street: the walk from Kline Tower leads through it (aerial photo of 2023). What its door is like is a guess.
 function garage(k) {
@@ -106,7 +106,7 @@ function sloane(k) {
   const mullioned = (g, x, y, w, h) => { g.open(x, y, 0, w, h, pane, SQ); g.near.box(x, 0.06, w, 0.12, y + h * 0.58, y + h * 0.58 + 0.12, pale, { ...plain, roof: pale }); }; // square-headed, with a stone bar across
   const courses = (g, x0, x1, ys = [SILL, UPPER]) => { for (const y of ys) course(g.near, x0, x1, y - 0.2, 0.2, 0.1, pale); };
   const plinth = (g, x0, x1, s = foot) => { g.wall([x0, 0.12], [x1, 0.12], -1.5, BASE, s, s === cellar ? { foot: 0 } : plain); g.face([[x0, BASE, 0.12], [x1, BASE, 0.12], [x1, BASE + 0.14, 0], [x0, BASE + 0.14, 0]], pale, { flags: F.TRIM, out: [0, 1, 1] }); };
-  const pipe = (g, x, top = EAVE) => { g.near.box(x, 0.13, 0.15, 0.15, 0, top, copper, { ...plain, top: false }); g.near.box(x, 0.16, 0.36, 0.26, top - 0.75, top - 0.35, copper, { ...plain, roof: copper }); };
+  const pipe = (g, x, top = EAVE, s = copper) => { g.near.box(x, 0.13, 0.15, 0.15, 0, top, s, { ...plain, top: false }); g.near.box(x, 0.16, 0.36, 0.26, top - 0.75, top - 0.35, s, { ...plain, roof: s }); };
   // the slates carried out over the new wall, with the green copper gutter under them
   const eaves = (g, x0, x1, y1, back) => { g.face([[x0, EAVE, 0.36], [x1, EAVE, 0.36], [x1, y1, back], [x0, y1, back]], stone, { flags: F.ROOF, out: [0, 1, 1] }); course(g, x0, x1, EAVE - 0.24, 0.24, 0.42, copper); };
   const returns = (g, L, y, d) => { for (const x of [0, L]) g.wall([x, x ? 0 : -d], [x, x ? -d : 0], -1.5, y, dark, plain); };
@@ -155,8 +155,37 @@ function sloane(k) {
     for (const s of [-1, 1]) { lights(g, c + s * 3.2, 8.25, 1, 0.78, 2.6); mullioned(g, c + s * 2.45, 3.45, 1.5, 2.65); } lights(g, c, 13, 2, 0.72, 1.7); }
   // the last piece before the turret, and the gable end behind it
   { const [g, L] = side(f, [-27.7, -24.5], [-31.6, -24.5]); g.wall([0, 0], [L, 0], -1.5, EAVE, stone, plain); plinth(g, 0, L, cellar); courses(g, 0, L); eaves(g, 0, L, 12.45, -0.65); lights(g, 1.95, 8.25, 3, 0.62, 2.6); mullioned(g, 1.95, 3.45, 1.45, 2.65); pipe(g, 0.3); }
-  { const [g, L] = side(f, [-34.05, -21.6], [-34.05, -10.9]), c = L / 2; gabled(g, L, -1.5, 12.6, 5.2, dark, pale, { d: 0.6 }); plinth(g, 0, L); courses(g, 0, L); for (const s of [-1, 1]) { lights(g, c + 0.4 + s * 2.2, 8.25, 2, 0.68, 2.6); mullioned(g, c + 0.4 + s * 2.2, 3.45, 1.6, 2.65); } lights(g, c, 13, 2, 0.72, 1.7); }
+  // the west end towards Prospect Street (Eddy's photographs of July 2025): a gable off its middle, an uneven row of windows, one buttress between them
+  { const [g, L] = side(f, [-34.05, -21.9], [-34.05, -10.85]), X = z => z + 21.9, FOOT = X(-19), TOP = X(-16.2); g.wall([0, 0], [FOOT, 0], -1.5, EAVE, dark, plain); g.wall([FOOT, 0], [TOP, 0], -1.5, [14.6, 17.8], dark, plain); g.wall([TOP, 0], [L, 0], -1.5, [17.8, 12.5], dark, plain); g.wall([L, 0], [L, -0.6], -1.5, 12.5, dark, plain); g.wall([FOOT, -0.6], [FOOT, 0], EAVE, 14.6, dark, plain);
+    for (const [a, ya, b, yb] of [[FOOT - 0.2, 14.4, TOP, 17.8], [TOP, 17.8, L + 0.2, 12.3]]) for (const [z0, z1, u, w, out] of [[0.13, 0.13, -0.06, 0.3, [0, 0, 1]], [0.13, -0.6, 0.3, 0.3, [yb < ya ? 1 : -1, 1, 0]], [-0.6, -0.6, -0.06, 0.3, [0, 0, -1]]]) g.face([[a, ya + u, z0], [b, yb + u, z0], [b, yb + w, z1], [a, ya + w, z1]], pale, { flags: F.TRIM, out });
+    eaves(g, 0, FOOT, 12.5, -0.7); plinth(g, 0, L); courses(g, 0, L); pipe(g, FOOT + 0.15, EAVE, foot); g.buttress(X(-15.15), 0, -1.5, 9.4, 0.85, 0.75, dark, { steps: [[SILL, 0.75], [6.6, 0.55], [9.4, 0.35]] });
+    for (const z of [-20.2, -16.55, -13.6]) lights(g, X(z), 8.25, 2, 0.62, 2.55); mullioned(g, X(-16.6), 3.45, 1.45, 2.65); for (const z of [-14.35, -13.3]) g.open(X(z), -0.15, 0.12, 0.72, 1.35, pane, SQ); g.open(X(-16.2), 13.2, 0, 1.1, 1.5, pane, SQ); }
+  { const [g, L] = side(f, [-34.05, -10.85], [-26.5, -10.85]); g.wall([0, 0], [L, 0], -1.5, 12.2, dark, plain); plinth(g, 0, L); courses(g, 0, L); for (const x of [2.1, 3.1]) g.open(x, -0.35, 0.12, 0.72, 1.4, pane, SQ); } // (plain above its cellar windows: a tree hides it in every photograph)
+
+  // the outside stair in the corner behind it, brown concrete, up to the attic
+  { const con = S(undefined, { wall: '#80594d', trim: '#80594d', mat: 'plain', roof: '#6d5148', roofMat: 'flat' }), post = S(undefined, { wall: '#9a7567', mat: 'plain', roof: '#9a7567' }), X0 = -29.1, XM = -27.85, X1 = -26.6, N = [-10.8, -9.5], M = [-6, -4.7], way = [N[1], M[0]];
+    const flight = (a, b, y0, y1) => { const at = (x, d, i) => [x, (i ? y1 : y0) + d, way[i]]; f.face([at(a, 0, 0), at(b, 0, 0), at(b, 0, 1), at(a, 0, 1)], con, { flags: F.ROOF, out: [0, 1, 0] }); f.face([at(a, -0.35, 0), at(b, -0.35, 0), at(b, -0.35, 1), at(a, -0.35, 1)], con, { out: [0, -1, 0] });
+      for (const [x, o] of [[a, -1], [b, 1]]) { const q = x - o * 0.12; f.face([at(x, -0.35, 0), at(x, -0.35, 1), at(x, 1, 1), at(x, 1, 0)], con, { out: [o, 0, 0] }); f.face([at(q, 0, 0), at(q, 0, 1), at(q, 1, 1), at(q, 1, 0)], con, { out: [-o, 0, 0] }); f.face([at(x, 1, 0), at(x, 1, 1), at(q, 1, 1), at(q, 1, 0)], con, { flags: F.TRIM, out: [0, 1, 0] }); } };
+    const landing = (z, y, end, a = X0) => { f.box((a + X1) / 2, (z[0] + z[1]) / 2, X1 - a, z[1] - z[0], y - 0.35, y, con, plain); f.box(a + 0.06, (z[0] + z[1]) / 2, 0.12, z[1] - z[0], y, y + 1, con, plain); if (end) f.box((a + X1) / 2, z[1] - 0.06, X1 - a, 0.12, y, y + 1, con, plain); };
+    f.box(XM, -5.35, 2.5, 1.3, -1.6, -0.3, con, plain); flight(XM, X1, 2.4, -0.3); flight(X0, XM, 2.4, 4.75); flight(XM, X1, 7.1, 4.75); flight(X0, XM, 7.1, 9.2); flight(XM, X1, 10.4, 9.2);
+    for (const y of [2.4, 7.1]) landing(N, y); landing(N, 10.4, false, XM); for (const y of [4.75, 9.2]) landing(M, y, true); for (const z of [N[1], M[0]]) f.box(XM, z, 0.34, 0.34, -1.6, 11.8, post, plain); f.box(X0 + 0.2, M[0], 0.34, 0.34, -1.6, 9, post, plain);
+    mullioned(side(f, [-23.8, -7], [-23.8, -0.1])[0], 3.4, -0.35, 1.45, 1.6);
+    for (const [x, z, w, d] of [[-29.75, -7.75, 0.35, 6.2], [-29.75, -1.45, 0.35, 3.9], [-26.9, 0.32, 5.35, 0.35]]) { f.box(x, z, w, d, -3, 0.65, stone, { ...plain, roof: pale }); f.near.box(x, z, w + 0.14, d + 0.14, 0.55, 0.72, pale, { ...plain, roof: pale }); } } // the wall round its foot
+
 
   // the pair of tall chimneys behind the entrance
   for (const x of [0.2, -6.2]) { const c = f.at(x, -19.3), q = chamfer(0, 0, 1.6, 1.05, 0.22); c.prism(q, 14, 20.75, dark, { ...plain, top: false }); c.loft(q, 20.35, offset(q, 0.14), 20.55, dark, { flags: F.TRIM }); c.prism(offset(q, 0.14), 20.55, 21.1, dark, { ...plain, roof: deck }); }
+}
+
+// The low brownstone walls that hold the lawns before Sloane and Sage up from Prospect Street's sidewalk, turning in along the drive between them. Sloane's ends in the lawn where the photograph does: how far north it goes is not known.
+function streetwalls(k) {
+  k.home(292, -770); const w = k.at(0, 0, 0, 0), F = k.F, S = (wall, o = {}) => k.style('gothic', { ...SLOANE, base: null, wall, ...o, win: { type: 'none' } }), stone = S('#7d5a4e'), cap = S('#8b7068', { mat: 'plain', trim: '#8b7068', roof: '#8b7068' }), H = 0.95, T = 0.5;
+  for (const [run, ends] of [[[[295.3, -785.7], [291.9, -767.1], [309.4, -762.9]], 0.35], [[[290.7, -760.9], [288.5, -749.8]], H]]) {
+    const P = []; run.slice(1).forEach((b, i) => { const a = run[i], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4.5)); for (let j = i ? 1 : 0; j <= n; j++) P.push([a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]); });
+    const Y = P.map(([x, z], i) => k.ground(x, z) + (i > P.length - 5 ? H + (ends - H) * (i - P.length + 5) / 4 : H)); // lower as it climbs the drive
+    P.slice(1).forEach((b, i) => {
+      const [g, L] = side(w, P[i], b), y = [Y[i], Y[i + 1]], foot = Math.min(k.ground(...P[i]), k.ground(...b)) - 0.8; g.wall([0, 0], [L, 0], foot, y, stone, plain); g.wall([L, -T], [0, -T], foot, [y[1], y[0]], stone, plain); if (!i) g.wall([0, -T], [0, 0], foot, y[0], stone, plain); if (i === P.length - 2) g.wall([L, 0], [L, -T], foot, y[1], stone, plain);
+      for (const [z0, u, z1, v, out] of [[0.1, -0.12, 0.1, 0.1, [0, 0, 1]], [0.1, 0.1, -T - 0.1, 0.1, [0, 1, 0]], [-T - 0.1, -0.12, -T - 0.1, 0.1, [0, 0, -1]]]) g.face([[-0.05, y[0] + u, z0], [L + 0.05, y[1] + u, z0], [L + 0.05, y[1] + v, z1], [-0.05, y[0] + v, z1]], cap, { flags: F.TRIM, out });
+    });
+  }
 }
