@@ -125,6 +125,12 @@ import * as woodbridge from './woodbridge.js';
 import * as yaleBookstore from './yale-bookstore.js';
 import * as yorkStreet from './york-street.js';
 import * as yorkTowers from './york-towers.js';
+import * as streetChanges from './street-changes.js';
+import * as churchElm from './church-elm.js';
+import * as collegeWall from './college-wall.js';
+import * as whitneyAvenue from './whitney-avenue.js';
+import * as chapelOrange from './chapel-orange.js';
+import * as orangeStreet from './orange-street.js';
 
 export const LANDMARKS = [
   aacc, afamHouse, artGallery, battell, beinecke, berkeleyWlh, bicentennial, bingham, branfordCourts, branfordSaybrook, bridges, britishArt,
@@ -132,8 +138,8 @@ export const LANDMARKS = [
   crossCampus, sillimanCourt, davenportPierson, divinity, downtown, durfee, dwight, elmStreet, engineering, evansHall, farnamLawrance,
   federalCourthouse, federalPlaza, gardenSculptures, green, greenChurches, greenFence, greenHall, hallOfRecords, harkness, highStreetGate, hillhouse,
   hillhouseEast, hillhouseEconomics, hospital, houses, humanities, ingalls, isps, jeCourtyard, kline, kroon, laCasa, laboratories, lanmanWright, lawSchool,
-  linslyChittenden, louisLunch, luceHall, marshHall, medical, morseCourt, morseStiles, motw, murrayCourts, murrayFranklin, nacc, oldCampus, oldCampusStatues, olmo, osborn,
+  linslyChittenden, louisLunch, luceHall, marshHall, medical, morseCourt, morseStiles, motw, murrayCourts, murrayFranklin, nacc, oldCampus, oldCampusStatues, olmo, churchElm, collegeWall, whitneyAvenue, chapelOrange, orangeStreet, osborn,
   payneWhitney, peabody, phelps, piersonCourts, powerPlant, publicLibrary, rosenkranz, roseWalk, rudolph, saybrookCourts, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys,
-  stations, sterling, stilesCourt, streetHall, tombs, trinityGreen, trumbullJeHopper, trustTower, tsaiCity, unitedChurch, universityTheatre, vanderbilt,
+  stations, sterling, stilesCourt, streetChanges, streetHall, tombs, trinityGreen, trumbullJeHopper, trustTower, tsaiCity, unitedChurch, universityTheatre, vanderbilt,
   watsonCenter, watsonHall, weirHall, welch, whitmanGate, whitneyShops, willoughbys, wolfsHead, woodbridge, yaleBookstore, yorkStreet, yorkTowers,
 ];
