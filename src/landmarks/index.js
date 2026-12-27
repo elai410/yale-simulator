@@ -25,6 +25,7 @@ import * as broadwayShops from './broadway-shops.js';
 import * as canalTrail from './canal-trail.js';
 import * as cemetery from './cemetery.js';
 import * as chapelShops from './chapel-shops.js';
+import * as chapelWalk from './chapel-walk.js';
 import * as chapelSquare from './chapel-square.js';
 import * as chapelYork from './chapel-york.js';
 import * as chemistryResearch from './chemistry-research.js';
@@ -137,7 +138,7 @@ import * as orangeStreet from './orange-street.js';
 
 export const LANDMARKS = [
   aacc, afamHouse, artGallery, battell, beinecke, berkeleyWlh, bettsGreenberg, bicentennial, bingham, branfordCourts, branfordSaybrook, bridges, britishArt,
-  broadway, broadwayShops, canalTrail, cemetery, chapelShops, chapelSquare, chapelYork, chemistryResearch, christChurch, churchStreet, cityHall, civic, collegeStreet, connecticut, countyCourthouse,
+  broadway, broadwayShops, canalTrail, cemetery, chapelShops, chapelSquare, chapelWalk, chapelYork, chemistryResearch, christChurch, churchStreet, cityHall, civic, collegeStreet, connecticut, countyCourthouse,
   crossCampus, sillimanCourt, davenportPierson, divinity, downtown, durfee, dwight, elmStreet, engineering, evansHall, farnamLawrance,
   federalCourthouse, federalPlaza, gardenSculptures, greeley, green, greenChurches, greenFence, greenHall, hallOfRecords, harkness, highStreetGate, hillhouse,
   hillhouseEast, hillhouseEconomics, hospital, houses, humanities, ingalls, isps, jeCourtyard, kline, kroon, laCasa, laboratories, lanmanWright, lawSchool,
