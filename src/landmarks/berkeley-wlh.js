@@ -3,6 +3,7 @@
 // closes the north east corner with a battlemented tower. Walls and roofs are the measured ones; each gable gets a plain coped
 // front of its own a hand before them, off photographs. One frame, as in cross-campus.js: x across the lawn, z down it from Sterling.
 import { headAt, ngon, offset, rect } from '../landmark-kit.js';
+import { campusGate } from './cross-campus-gate.js';
 
 export const name = 'Berkeley College and William L. Harkness Hall';
 const GRANITE = '#b39d7c', LIME = '#d9cdb3', C = Math.cos(60.81 * Math.PI / 180), S = Math.sin(60.81 * Math.PI / 180);
@@ -209,6 +210,8 @@ export function build(k) {
     { const x = 36.4, z = 64.6, y = G(x, z), t = n.at(x, z, 35, y + 0.95), R = 0.36, r = 0.13; L.pave(ngon(x, z, 1.5, 12), BARK); n.box(x, z, 0.03, 0.03, y + 1.42, y + 12.5, iron, open);
       t.sheet(Array.from({ length: 17 }, (_, i) => Array.from({ length: 9 }, (_, j) => { const a = i / 16 * 2 * Math.PI, b = j / 8 * 2 * Math.PI, q = R + r * Math.cos(b); return [Math.cos(a) * q, Math.sin(a) * q, r * Math.sin(b)]; })), iron, { flags: PLAIN | k.F.ROUND, out: [0, 0, 0] }); }
   }
+
+  k.home(-34, 56); campusGate(k);
 
   // ---- William L. Harkness Hall: the battlemented corner tower, a tall bay of five lights to Sterling, a crested oriel to the lawn
   k.home(49, -16); const T = rect(22.75, 118.75, 10.1, 13.3); L.prism(T, -1.5, 16.4, grey, { plain: true, roof: lead }); L.band(T, 15.95, 0.45, 0.3, lime); L.parapet(offset(T, 0.3), 16.4, 1, grey, { th: 0.45, crenel: 1.5, merlon: 0.7 }); L.spire(offset(T, -1), 16.5, 20.8, lead);

@@ -13,6 +13,7 @@ import * as artGallery from './art-gallery.js';
 import * as battell from './battell.js';
 import * as beinecke from './beinecke.js';
 import * as berkeleyWlh from './berkeley-wlh.js';
+import * as bettsGreenberg from './betts-greenberg.js';
 import * as bicentennial from './bicentennial.js';
 import * as bingham from './bingham.js';
 import * as branfordCourts from './branford-courts.js';
@@ -24,8 +25,10 @@ import * as broadwayShops from './broadway-shops.js';
 import * as canalTrail from './canal-trail.js';
 import * as cemetery from './cemetery.js';
 import * as chapelShops from './chapel-shops.js';
+import * as chapelWalk from './chapel-walk.js';
 import * as chapelSquare from './chapel-square.js';
 import * as chapelYork from './chapel-york.js';
+import * as chemistryResearch from './chemistry-research.js';
 import * as christChurch from './christ-church.js';
 import * as churchStreet from './church-street.js';
 import * as cityHall from './city-hall.js';
@@ -47,6 +50,7 @@ import * as farnamLawrance from './farnam-lawrance.js';
 import * as federalCourthouse from './federal-courthouse.js';
 import * as federalPlaza from './federal-plaza.js';
 import * as gardenSculptures from './garden-sculptures.js';
+import * as greeley from './greeley.js';
 import * as green from './green.js';
 import * as greenChurches from './green-churches.js';
 import * as greenFence from './green-fence.js';
@@ -56,6 +60,13 @@ import * as harkness from './harkness.js';
 import * as highStreetGate from './high-street-gate.js';
 import * as hillhouse from './hillhouse.js';
 import * as hillhouseEast from './hillhouse-east.js';
+import * as healthCenter from './health-center.js';
+import * as hillhouse17 from './hillhouse-17.js';
+import * as hillhouseLower from './hillhouse-lower.js';
+import * as lockStreet from './lock-street.js';
+import * as trumbullNorth from './trumbull-north.js';
+import * as whitney from './whitney.js';
+import * as whitneyGrove from './whitney-grove.js';
 import * as hillhouseEconomics from './hillhouse-economics.js';
 import * as hospital from './hospital.js';
 import * as houses from './houses.js';
@@ -119,6 +130,7 @@ import * as watsonHall from './watson-hall.js';
 import * as weirHall from './weir-hall.js';
 import * as welch from './welch.js';
 import * as whitmanGate from './whitman-gate.js';
+import * as whitneyNorth from './whitney-north.js';
 import * as whitneyShops from './whitney-shops.js';
 import * as willoughbys from './willoughbys.js';
 import * as wolfsHead from './wolfs-head.js';
@@ -126,15 +138,21 @@ import * as woodbridge from './woodbridge.js';
 import * as yaleBookstore from './yale-bookstore.js';
 import * as yorkStreet from './york-street.js';
 import * as yorkTowers from './york-towers.js';
+import * as streetChanges from './street-changes.js';
+import * as churchElm from './church-elm.js';
+import * as collegeWall from './college-wall.js';
+import * as whitneyAvenue from './whitney-avenue.js';
+import * as chapelOrange from './chapel-orange.js';
+import * as orangeStreet from './orange-street.js';
 
 export const LANDMARKS = [
-  aacc, afamHouse, artGallery, battell, beinecke, berkeleyWlh, bicentennial, bingham, branfordCourts, branfordSaybrook, bridges, britishArt,
-  broadway, broadwayShops, canalTrail, cemetery, chapelShops, chapelSquare, chapelYork, christChurch, churchStreet, cityHall, civic, collegeStreet, connecticut, countyCourthouse,
+  aacc, afamHouse, artGallery, battell, beinecke, berkeleyWlh, bettsGreenberg, bicentennial, bingham, branfordCourts, branfordSaybrook, bridges, britishArt,
+  broadway, broadwayShops, canalTrail, cemetery, chapelShops, chapelSquare, chapelWalk, chapelYork, chemistryResearch, christChurch, churchStreet, cityHall, civic, collegeStreet, connecticut, countyCourthouse,
   crossCampus, sillimanCourt, davenportPierson, divinity, downtown, durfee, dwight, elmStreet, elmWestShops, engineering, evansHall, farnamLawrance,
-  federalCourthouse, federalPlaza, gardenSculptures, green, greenChurches, greenFence, greenHall, hallOfRecords, harkness, highStreetGate, hillhouse,
+  federalCourthouse, federalPlaza, gardenSculptures, greeley, green, greenChurches, greenFence, greenHall, hallOfRecords, harkness, healthCenter, hillhouse17, hillhouseLower, lockStreet, trumbullNorth, whitney, whitneyGrove, highStreetGate, hillhouse,
   hillhouseEast, hillhouseEconomics, hospital, houses, humanities, ingalls, isps, jeCourtyard, kline, kroon, laCasa, laboratories, lanmanWright, lawSchool,
-  linslyChittenden, louisLunch, luceHall, marshHall, medical, morseCourt, morseStiles, motw, murrayCourts, murrayFranklin, nacc, oldCampus, oldCampusStatues, olmo, osborn,
+  linslyChittenden, louisLunch, luceHall, marshHall, medical, morseCourt, morseStiles, motw, murrayCourts, murrayFranklin, nacc, oldCampus, oldCampusStatues, olmo, churchElm, collegeWall, whitneyAvenue, chapelOrange, orangeStreet, osborn,
   payneWhitney, peabody, phelps, piersonCourts, powerPlant, publicLibrary, rayTompkins, rosenkranz, roseWalk, rudolph, saybrookCourts, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys,
-  stations, sterling, stilesCourt, streetHall, tombs, trinityGreen, trumbullJeHopper, trustTower, tsaiCity, unitedChurch, universityTheatre, vanderbilt,
-  watsonCenter, watsonHall, weirHall, welch, whitmanGate, whitneyShops, willoughbys, wolfsHead, woodbridge, yaleBookstore, yorkStreet, yorkTowers,
+  stations, sterling, stilesCourt, streetChanges, streetHall, tombs, trinityGreen, trumbullJeHopper, trustTower, tsaiCity, unitedChurch, universityTheatre, vanderbilt,
+  watsonCenter, watsonHall, weirHall, welch, whitmanGate, whitneyNorth, whitneyShops, willoughbys, wolfsHead, woodbridge, yaleBookstore, yorkStreet, yorkTowers,
 ];

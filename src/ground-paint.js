@@ -74,6 +74,7 @@ export function paintGroundInto(c, R) {
   c.fillStyle = WALK; for (const k of cells) c.fill(k.path.walk, 'evenodd');
   for (const { r, box, col } of PLAZAS) if (col && inView(box)) { c.fillStyle = col; trace(c, [r]); c.fill(); }
   c.fillStyle = ASPHALT; for (const k of cells) c.fill(k.path.asph, 'evenodd');
+  for (const { r, box, col, joints } of PLAZAS) if (joints === 'road' && inView(box)) { c.fillStyle = col; trace(c, [r]); c.fill(); } // coloured bands on a carriageway
   if (near) { c.strokeStyle = GUTTER; c.lineWidth = GUTTER_W; for (const k of cells) c.stroke(k.path.gutter); } // gutter pans
   c.lineCap = 'round';
   for (const [w, a] of [[3.0, 0.05], [1.5, 0.07]]) { c.strokeStyle = `rgba(40,30,20,${a})`; c.lineWidth = w; for (const { path, box } of BLD) if (inView(box, WALL)) c.stroke(path); }
@@ -92,7 +93,7 @@ function paintJoints(c, cells) { // concrete walks, underfoot only: a faint expa
 }
 const BOND = { pavers: [0.5, 1, 'rgba(112,88,66,0.3)'], slabs: [1.1, 1.8, 'rgba(70,78,82,0.34)'] }; // courses this deep, stones this long
 function paintBond(c) { // a landmark's pavers and slabs, underfoot only: laid in courses, every other one half a stone along
-  PLAZAS.forEach(({ r, box, joints, deg }, i) => { if (!joints || !inView(box)) return; const [d, l, col] = BOND[joints], a = deg * Math.PI / 180, C = Math.cos(a), S = Math.sin(a);
+  PLAZAS.forEach(({ r, box, joints, deg }, i) => { if (!BOND[joints] || !inView(box)) return; const [d, l, col] = BOND[joints], a = deg * Math.PI / 180, C = Math.cos(a), S = Math.sin(a);
     const [x0, z0, x1, z1] = [Math.max(box[0], CULL[0]), Math.max(box[1], CULL[1]), Math.min(box[2], CULL[2]), Math.min(box[3], CULL[3])], uv = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => [x * C - z * S, x * S + z * C]), U = uv.map(p => p[0]), V = uv.map(p => p[1]), u0 = Math.min(...U), u1 = Math.max(...U);
     c.save(); trace(c, [r]); c.clip(); for (const p of PLAZAS.slice(i + 1)) if (p.col && p.box[0] < box[2] && p.box[2] > box[0] && p.box[1] < box[3] && p.box[3] > box[1]) { c.beginPath(); c.rect(x0 - 9, z0 - 9, x1 - x0 + 18, z1 - z0 + 18); c.moveTo(...p.r[0]); for (const q of p.r.slice(1)) c.lineTo(...q); c.closePath(); c.clip('evenodd'); }
     const line = (u, v, w, t) => { c.moveTo(u * C + v * S, v * C - u * S); c.lineTo(w * C + t * S, t * C - w * S); }; c.beginPath(); c.strokeStyle = col; c.lineWidth = 0.05;
@@ -135,7 +136,7 @@ function paintClassInto(k, R) {
   k.fillStyle = CLS_GROUND; k.fillRect(R.x0, R.z0, R.s, R.s); fillAreas(k, AREAS.wood, CLS_WOOD);
   k.fillStyle = k.strokeStyle = CLS_PAVED; k.lineCap = 'butt'; k.lineWidth = 0.7; for (const c of cells) { if (!R.fine) k.stroke(c.path.kerb); k.fill(c.path.walk, 'evenodd'); } // (from afar the kerb is a pale line; underfoot it is a real one, and lawn and carriageway meet beneath it)
   for (const { path, box } of BLD) if (inView(box)) k.fill(path, 'evenodd'); for (const { r, box, col } of PLAZAS) if (col && inView(box)) { trace(k, [r]); k.fill(); }
-  k.fillStyle = CLS_ASPHALT; for (const c of cells) k.fill(c.path.asph, 'evenodd');
+  k.fillStyle = CLS_ASPHALT; for (const c of cells) k.fill(c.path.asph, 'evenodd'); k.fillStyle = CLS_PAVED; for (const { r, box, joints } of PLAZAS) if (joints === 'road' && inView(box)) { trace(k, [r]); k.fill(); } // (the shader paints asphalt itself, over any colour)
   k.lineWidth = GUTTER_W; for (const c of cells) k.stroke(c.path.gutter); if (R.fine) { k.lineWidth = UNDER; for (const c of cells) k.stroke(c.path.under); }
   for (const { w, p, box } of GATES) if (inView(box, w)) { lineOf(k, p); k.lineWidth = w + 0.3; k.stroke(); } k.lineCap = 'round'; CULL = null;
 }
