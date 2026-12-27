@@ -1,0 +1,48 @@
+// Two fronts of the Memorial Quadrangle after photographs of 15 July 2023: Saybrook's corner of Elm and York Streets, and Branford's gable
+// on High Street, north of the Memorial Gateway. A smooth face stands a hand before the measured wall, so the scan's stock windows go under it.
+// Called by branford-saybrook.js; frames and heights are the colleges' own.
+import { block, chimney, oriel, shield } from './college-parts.js';
+
+// a coped gable, its peak at x = 0: a metres to the left, b to the right, the eaves yl and yr; corner buttresses stepped at `steps`
+function gable(f, a, b, yl, yr, y, back, steps, { stone, lime }) {
+  const F = f.k.F, n = f.near, z = 0.3; f.face([[0, y, z], [-a, yl, z], [-a, -1.5, z], [b, -1.5, z], [b, yr, z]], stone, { out: [0, 0, 1] });
+  for (const [t, e, h] of [[-1, a, yl], [1, b, yr]]) {
+    f.face([[t * e, -1.5, z], [t * e, h, z], [t * e, h, -back], [t * e, -1.5, -back]], stone, { out: [t, 0, 0] });
+    const u = (y - h) / e, C = [[t * (e + 0.12), h - 0.12 * u + 0.12], [0, y + 0.16], [0, y - 0.2], [t * (e - 0.12), h + 0.12 * u - 0.3]];
+    n.face(C.map(p => [...p, z + 0.09]), lime, { flags: F.TRIM, out: [0, 0, 1] }); n.face([[...C[0], z + 0.09], [...C[1], z + 0.09], [...C[1], -0.2], [...C[0], -0.2]], lime, { flags: F.TRIM, out: [t, 1, 0] });
+    f.buttress(t * (e - 0.5), z, -1.5, steps.at(-1)[0], 0.95, 0.9, stone, { steps });
+  }
+}
+
+// Elm and York Streets: a gable with a bay window of two storeys, lancets and a carved band over it; round the corner a chimney breast
+// and paired lights. (The ground floor on York Street is behind trees in the photograph: only the pair that shows is drawn.)
+export function saybrookCorner(Y, s) {
+  const { stone, lime, soot, tudor, leaded } = s;
+  const g = Y.at(-44.9, -25.96, 180), n = g.near; gable(g, 3.72, 3.95, 13.1, 13.1, 18.15, 2.4, [[6.8, 0.8], [8.7, 0.55], [11.2, 0.3]], s);
+  oriel(g, 0, 0.3, 3, 0.75, 5.5, 11.7, [[6.05, 1.55], [9.3, 1.55]], lime, tudor, { c: 0.75, foot: 0.9 }); shield(n, 0, 11.35, 1.08, 0.5, lime);
+  g.open(0, 2.6, 0.3, 1.6, 1.7, tudor, { m: 0.16 }); for (const x of [-1.6, 0, 1.6]) n.open(x, 12, 0.3, 0.5, 1.45, leaded, { rise: 0.45, m: 0.14 });
+  for (let i = -2; i <= 2; i++) block(n, i * 0.92, 0.36, 0.62, 0.12, 14, 14.6, lime, 'fblrtu'); n.open(0, 15.9, 0.3, 0.26, 0.95, leaded, { m: 0.12 });
+  const w = Y.at(-49.95, -17.1, -90), m = w.near; w.wall([-6.4, 0], [6.4, 0], -1.5, 11.85, stone, { plain: true }); m.box(0, 0.06, 12.8, 0.16, 11.1, 11.3, lime, { flags: w.k.F.TRIM });
+  block(w, -5.6, -0.35, 2.5, 1.6, -1.5, 12, stone, 'flrt'); chimney(Y, -49.45, -22.7, 1.15, 2.3, 11, 21, stone, { top: soot });
+  for (const y of [6.05, 9.3]) m.open(-3.95, y, 0, 0.62, 1.55, leaded, { rise: 0.2, m: 0.16 });
+  for (const [x, y] of [[-0.8, 9.3], [1.8, 9.3], [5.1, 6.05], [5.1, 2.6]]) for (const t of [-1, 1]) m.open(x + t * 0.38, y, 0, 0.58, 1.55, leaded, { rise: 0.2, m: 0.13 });
+}
+
+// Elm Street between the corner and the next gable: over the West Gate a tall mullioned window, the arms on a panel and a low gable moulding
+// with three finials; beside it flat windows of two and three lights, their sills on the photograph's floors
+export function saybrookPorch(Y, s) {
+  const { stone, lime, tudor } = s, g = Y.at(-31.9, -27.42, 180), n = g.near, TRIM = { flags: g.k.F.TRIM, out: [0, 0, 1] };
+  block(g, 0, 0.07, 4.3, 0.14, 4.35, 11.75, stone, 'flr'); g.open(0, 6.45, 0.14, 2.05, 2.25, tudor, { m: 0.2, proud: 0.09 }); block(n, 0, 0.2, 1.1, 0.1, 4.7, 6, lime, 'flrtu'); shield(n, 0, 5.8, 0.25, 0.62, lime);
+  for (const t of [-1, 1]) { n.face([[t * 2.2, 9.85, 0.26], [0, 10.55, 0.26], [0, 10.75, 0.26], [t * 2.2, 10.05, 0.26]], lime, TRIM); n.pinnacle(t * 2.05, 0.2, 9.9, 0.2, 1, lime); } n.pinnacle(0, 0.2, 10.6, 0.2, 1, lime); n.box(0, 0.16, 4.5, 0.3, 4.3, 4.45, lime, { flags: g.k.F.TRIM });
+  const w = Y.at(-37.55, -24.46, 180), m = w.near; w.wall([-3.64, 0], [3.64, 0], -1.5, 11.75, stone, { plain: true });
+  for (const [x, L] of [[-2.55, 1.35], [1.5, 2.05]]) for (const y of [2.6, 6.05, 9.3]) w.open(x, y, 0, y < 3 && L > 2 ? 2.7 : L, 1.6, tudor, { m: 0.15 }); m.box(0, 0.06, 7.2, 0.14, 5.5, 5.66, lime, { flags: g.k.F.TRIM });
+}
+
+// High Street: a bay window of two storeys high up under a traceried window, flat mullioned lights below it
+export function branfordGable(B, s) {
+  const { stone, lime, tudor, tracery, leaded, niche } = s, g = B.at(53.06, -9.28, 90), n = g.near; gable(g, 3.88, 3.75, 14, 14.2, 19.05, 1.4, [[5.2, 0.95], [9.2, 0.7], [13, 0.4]], s);
+  oriel(g, 0, 0.3, 3, 0.8, 8.1, 14.3, [[8.6, 1.6], [11.6, 1.7]], lime, tudor, { c: 0.8, foot: 1.05 }); shield(n, 0, 10.95, 1.13, 0.5, lime);
+  g.open(0, 14.75, 0.3, 1.5, 2.4, tracery, { rise: 1.1, m: 0.24, proud: 0.09 }); for (const t of [-1, 1]) n.open(t * 3.1, 11.5, 0.72, 0.4, 1.7, niche, { rise: 0.35, m: 0.1 });
+  for (const [x, w] of [[-1.75, 0.62], [0, 1.5], [1.75, 0.62]]) g.open(x, 5, 0.3, w, 1.7, w > 1 ? tudor : leaded, { m: 0.15 }); for (const x of [-1.35, 1.35]) g.open(x, 1.75, 0.3, 1.35, 1.75, tudor, { m: 0.15 });
+  for (const y of [1.3, 4.5]) n.box(0, 0.34, 5.6, 0.14, y, y + 0.16, lime, { flags: g.k.F.TRIM });
+}

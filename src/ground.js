@@ -207,7 +207,7 @@ export function laneMarkings({ low, high }, { cross: crossings, gapOf, gapAt, ga
     const lw = (half - (L.pr ? 2.2 : 0) - (L.br ? 1.7 : 0) - x) / n;
     if (lw < 2.4) return; // squeezed by a mapped sidewalk: paint nothing rather than lanes that don't fit
     const P = pieces(p, gaps.get(i)), along = (x, hw, col, dash) => { for (const q of P) line(offsetLine(q, x), hw, col, dash); };
-    if (L.bl) along(x, 0.07, 0);
+    if (L.bl > 1) for (const e of [-0.13, 0.13]) along(-L.bl / 10 + e, 0.065, 1); else if (L.bl) along(x, 0.07, 0); // (over 1: a bike lane against the traffic, behind a double yellow this many decimetres left of the middle)
     for (let k = 1; k < n; k++) {
       x += lw;
       if (k === L.back) { along(x - 0.13, 0.065, 1); along(x + 0.13, 0.065, 1); } // double yellow

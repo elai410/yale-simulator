@@ -4,7 +4,9 @@
 // Beside them, on Park Street: the front and the white steeple of Saint Thomas More.
 import { headAt, ngon, offset, rect } from '../landmark-kit.js';
 import { BLINDS, COURTS, DORMERS } from './college-roofs.js';
-import { archRing, block, brickStack, chimney, copper, doorway, dormers, gardenWall, gatehouse, gateway, gold, grille, iron, lantern, onLand, oriel, place, portal, roundel, shield, skin } from './college-parts.js';
+import { archRing, block, brickStack, chimney, copper, doorway, dormers, gardenWall, gatehouse, gateway, gold, grille, iron, ironGate, lantern, onLand, oriel, place, portal, roundel, shield, skin } from './college-parts.js';
+import { trumbullStreet } from './elm-trumbull.js';
+import { edwardsWalkGate, trumbullNameGate, trumbullTGate } from './college-gates.js';
 import { ROOF, courts } from './trumbull-courts.js';
 import { BOXES, BRICK_STACKS, drawnHere, hopperCourt } from './hopper-court.js';
 import { hopperElm } from './hopper-elm.js';
@@ -73,14 +75,13 @@ export function build(k) {
   // ---- Trumbull
   k.home(-148, -23); const T = k.at(...TR, 1.7);
   // Elm Street: four gables with little oriels one over the other, the hall's arcade and tall windows between them, two gates
-  end(T.at(-45.57, 21.24), 3.91, 4.44, [12.8, 12.36], 16.1, TG, { w: 2.5, rows: [[4.4, 1.6], [7.7, 1.6]], top: 9.9, at: 10.9 }); end(T.at(-25.76, 21.24), 4.41, 3.12, [15.3, 16.4], 19, TG, { w: 2.5, top: 10.2, at: 11.6 }); end(T.at(26.76, 21.59), 4.46, 4.25, [14.96, 15.14], 18.7, TG, { w: 2.5, top: 10.2, at: 11.6 }); end(T.at(46.6, 21.92), 3.9, 3.9, [12.6, 12.6], 16.2, TG, { w: 2.5, rows: [[4.4, 1.6], [7.7, 1.6]], top: 9.9, at: 10.9, back: 0.7 });
+  end(T.at(-45.57, 21.24), 3.91, 4.44, [12.8, 12.36], 16.1, TG, { w: 2.5, rows: [[4.4, 1.6], [7.7, 1.6]], top: 9.9, at: 10.9 });
+  trumbullStreet(T, end, { TG, lime, tudor, leaded, oaken, dark: st({ wall: '#24272b', mat: 'plain', trim: '#24272b' }), gardenWall }); // (pictures of June 2025)
   // the last one's western roof, which the scan ran up to a spike, and the bits of wall under it
   for (const p of [[[43.84, 13.58, -2.09], [41.99, 12.06, -3.49], [41.97, 11.88, 13.38], [46.6, 15.74, 13.38], [46.35, 15.74, -8.29], [45.87, 15.34, -8.32]], [[42.16, 12.03, 14.58], [42.37, 12.13, 21.6], [46.72, 15.74, 21.6], [46.6, 15.74, 13.38], [41.97, 11.88, 13.38], [41.4, 11.4, 13.38], [40.45, 10.6, 14.06], [40.45, 10.6, 14.59]]]) T.face(p.map(q => [q[0], q[1] + 0.07, q[2]]), TG, { flags: F.ROOF, out: [-0.64, 0.77, 0] });
   for (const [a, b, c, d, y, t0, t1] of [[42.16, 14.58, 42.37, 21.6, 6.3, 12.02, 12.12], [40.45, 14.59, 42.16, 14.58, 6.3, 10.6, 12.02], [42.37, 21.6, 43.19, 21.6, -1.5, 12.12, 12.8]]) T.wall([a, b], [c, d], y, [t0, t1], TG); for (const z of [16.4, 19.8]) T.open(42.2, 7.9, z, 1.9, 1.7, tudor, { turn: -90, proud: 0.12 });
-  { const a = T.at(2.35, 21.98), n = a.near; a.arches([-15.1, 0], [15.1, 0], -1.6, 3.3, TG, { n: 10, w: 2.2, spring: 3.25, rise: 0.75, depth: 0.4, back: false, trim: lime }); block(a, 0, -0.36, 30, 0.04, -1.5, 3, dark, 'f'); block(a, 15.5, -0.18, 0.9, 0.34, -1.5, 3.32, TG, 'fr'); block(a, 0, -0.1, 30.4, 0.5, 3.1, 3.35, lime, 'flrt'); for (let i = 0; i < 10; i++) archRing(n, (i - 4.5) * 3.02, 0, 2.2, -0.3, 1.65, 0.75, 0.2, 0.07, lime, { n: 3 });
-    const h = T.at(0.35, 15.84); block(h, 0, 0.15, 34.4, 0.34, 2.9, 8.3, TG, 'flrt'); for (let i = 0; i < 9; i++) h.open((i - 4) * 3.72, 3.75, 0.32, 2.15, 3.9, tudor, { m: 0.24, proud: 0.09 }); block(h, 0, 0.2, 34.6, 0.5, 8.1, 8.4, lime, 'flrt'); }
-  gateway(T, 40.29, 21.6, 0, lime, { W: 4.4, orders: 2, dep: 0.2, lamps: 2.3 }); { const g = T.at(35.2, 21.6), n = g.near; block(g, 0, 0.15, 7.2, 0.34, -1.5, 6.3, TG, 'flr'); for (const x of [-2, 1.5]) g.open(x, 1, 0.32, 2.4, 2.4, tudor, { m: 0.22, proud: 0.09 }); g.open(-0.2, 4.1, 0.32, 5.4, 1.2, tudor, { m: 0.18 }); }
-  gateway(T, -18.66, 23.09, 0, lime, { W: 4.6, orders: 2, dep: 0.2, arms: 0.55, lamps: 2.3 }); for (const [x, z, a, w = 2.6] of [[39.47, 14.59, 180, 1.6], [-18.89, 11.96, 180], [-30.73, 11.41, -90], [-21.28, 10.51, 90], [21.4, 6.05, -90, 3.44], [31, 7.66, 90]]) gateway(T, x, z, a, lime, { ring: true, w });
+  trumbullNameGate(gateway(T, 40.29, 21.6, 0, lime, { W: 4.4, orders: 2, dep: 0.2, arms: 0 }), 2.6, 2.46, 0.94, lime);
+  trumbullTGate(gateway(T, -18.66, 23.09, 0, lime, { W: 4.1, H: 3.95, orders: 2, dep: 0.2, arms: 0 }), 2.6, 2.46, 0.94); for (const [x, z, a, w = 2.6] of [[39.47, 14.59, 180, 1.6], [-18.89, 11.96, 180], [-30.73, 11.41, -90], [-21.28, 10.51, 90], [21.4, 6.05, -90, 3.44], [31, 7.66, 90]]) gateway(T, x, z, a, lime, { ring: true, w });
   // the great court's west side: a gable with an oriel over the entryway (its doors, its great window: trumbull-courts.js)
   end(T.at(-21.25, 3.36, 90), 3.3, 3.3, [14.9, 14.9], 18.1, TG, { x: 1.3, w: 2.8, d: 0.75, rows: [[6.7, 1.7], [9.6, 1.5]], top: 11.7, lan: 0, attic: 2.9, at: 12.9, slit: 0, back: 3 }); T.open(-20.95, 4.2, 2.06, 1.3, 1.1, tudor, { turn: 90, m: 0.18 });
   // the potty court's end: a gable over an oak door
@@ -91,18 +92,18 @@ export function build(k) {
   // brick in Potty Court and Stone Court only: the Main Court and the head of college's forecourt are granite
   const wall = COURTS.trumbull.filter(r => !(r[0] < 22 && r[0] > 0) && !(r[0] > 0 && Math.max(r[1], r[3]) < -4)), stone = r => r[0] > 30, east = r => r[0] > 41.9 && r[3] > 13, north = r => r[0] > 30 && r[0] < 39.5 && Math.max(r[1], r[3]) < 1.9 && r[1] > 0.8;
   skin(T, wall.filter(east), SB, { gates: GATES.trumbull, drop: 0.13 }); skin(T, wall.filter(r => stone(r) && !east(r) && !north(r)), SW, { gates: GATES.trumbull, drop: 0.13 });
-  skin(T, wall.filter(r => !stone(r)), TB, { door: true, gates: GATES.trumbull, drop: 0.13 }); gardenWall(T, [[-50, 23.7], [-22.8, 23.7]], 0.95, TG, lime); gardenWall(T, [[23, 23.7], [37.6, 23.7]], 0.95, TG, lime); gardenWall(T, [[43, 23.7], [57.4, 23.7], [57.4, -8]], 0.95, TG, lime);
+  skin(T, wall.filter(r => !stone(r)), TB, { door: true, gates: GATES.trumbull, drop: 0.13 }); gardenWall(T, [[-50, 23.7], [-22.8, 23.7]], 0.95, TG, lime);
   stacks(T, TRUMBULL, TG, { top: sooty }); dormers(T, DORMERS.trumbull.filter(d => d[0] !== -35.29 && d[0] !== 11.3), TG, tudor, { chimneys: TRUMBULL, blinds: BLINDS.trumbull, front: inward([[-36, 4, 14], [36.5, 8, 9]], TB, TG) });
 
   // ---- Jonathan Edwards
   k.home(-255, 175); const J = k.at(...JE, 2);
   end(J.at(-52.58, -9.25, -90), 4.5, 4, [9.7, 10.3], 15.8, JG, { w: 3, d: 0.75, rows: [[4.4, 1.7], [7.7, 1.7]], top: 10.2, lan: 0, attic: 2.2, at: 11.2 }); end(J.at(-52.02, 35.37, -90), 3.9, 3.9, [10.5, 10.5], 15.8, JG, { w: 3, d: 0.75, rows: [[4.4, 1.7], [7.7, 1.7]], top: 10.2, lan: 0, attic: 2.2, at: 11.2 });
   end(J.at(-46.82, 41.1), 3.67, 4.5, [10.8, 9.7], 15.8, JG, { w: 0, lan: 0, slit: 0 }); { const g = J.at(-46.82, 41.4).near; g.open(0, 9.2, 0, 2.6, 4, tudor, { rise: 1.6, m: 0.3 }); for (const x of [-1.3, 1.3]) for (const y of [1, 4.4]) g.open(x, y, 0, 1.3, 1.7, tudor, { m: 0.2 }); }
-  block(J, -52.13, 31.06, 0.3, 0.8, -1.5, 8.8, JG, 'fblt'); block(J, -52.13, 18.86, 0.24, 1.5, -1.5, 8.8, JG, 'fblt'); { const g = J.at(-52.02, 14.51, -90); end(g, 4.15, 4.15, [11.7, 11.9], 15.8, JG, { w: 0, lan: 0, attic: 2.4, at: 11.2, back: 5, from: 4 }); for (const x of [-2.1, 2.1]) for (const y of [4.5, 7.75]) g.open(x, y, 0.3, 1.9, 1.7, tudor); } // a gable over the gate, where the scan saw boxes
-  gateway(J, -52, 15.96, -90, lime, { W: 4.4, orders: 2, dep: 0.2, lamps: 2 }); gateway(J, -40.73, -37.52, 180, lime, { W: 4.2, orders: 2, dep: 0.2, lamps: 2.2 }); for (const [x, z, a] of [[-41.78, 15.5, 90], [-40.29, -31.9, 0], [38.68, -33.64, 0]]) gateway(J, x, z, a, lime, { ring: true });
+  block(J, -52.13, 31.06, 0.3, 0.8, -1.5, 8.8, JG, 'fblt'); block(J, -52.13, 18.86, 0.24, 1.5, -1.5, 8.8, JG, 'fblt'); { const g = J.at(-52.02, 14.51, -90); end(g, 4.15, 4.15, [11.7, 11.9], 15.8, JD, { w: 0, lan: 0, back: 5, from: 4 }); for (const x of [-1.75, 1.75]) for (const y of [4.5, 7.75, 10.9]) g.open(x, y, 0.3, 1.5, 1.7, tudor); } // (brick: photograph of August 2023) // a gable over the gate, where the scan saw boxes
+  ironGate(gateway(J, -52, 15.96, -90, lime, { W: 4.4, orders: 2, dep: 0.2 }), 2.6, 2.2, -0.12, { spring: 2.46, rise: 0.94 }); gateway(J, -40.73, -37.52, 180, lime, { W: 4.2, orders: 2, dep: 0.2, lamps: 2.2 }); for (const [x, z, a] of [[-41.78, 15.5, 90], [-40.29, -31.9, 0], [38.68, -33.64, 0]]) gateway(J, x, z, a, lime, { ring: true });
   // the gate on Library Walk, its gable half lost in the scan: a carved band and a four-light window over the arch, whose head is shut with iron; low walls along the walk
   { const g = gatehouse(J, 37.96, -41.1, 180, 2.6, 1.85, 1.6, JG, lime, { c: -0.28, a: 2.87, b: 2.45, y: 9.7, el: 6.15, er: 6.6, back: 5.6, gap: 0.4, dep: 0.13, bw: [0.95, 0.5], tops: [5.8, 5.4] }), { Z, up } = g, n = g.near; const head = (x, y, r) => y + headAt(x, 1.31, r); for (let i = -5; i < 5; i++) { const [p, q] = [i, i + 1].map(v => 1.31 * Math.sin(v * Math.PI / 10)); n.face([[p, head(p, 1.68, 0.77), 0.4], [q, head(q, 1.68, 0.77), 0.4], [q, head(q, 1.88, 1.62), 0.4], [p, head(p, 1.88, 1.62), 0.4]], dark, { out: [0, 0, 1] }); } lantern(g, 0, 2.62, 0.56, { r: 0.15, h: 0.42, hang: 0.3 });
-    block(n, -0.1, Z + 0.05, 2.5, 0.1, 4.05 + up, 4.5 + up, lime, 'flrtu'); for (const t of [-1, 0, 1]) shield(n, t * 0.72 - 0.1, 4.46 + up, Z + 0.09, 0.3, lime); g.open(-0.1, 4.85 + up, Z, 2.16, 1.65, tudor, { m: 0.2, proud: 0.09 }); block(n, -0.28, Z + 0.06, 4.15, 0.12, 7.02 + up, 7.18 + up, lime, 'flrtu'); n.open(-0.28, 7.7 + up, Z, 0.24, 0.8, leaded, { m: 0.12 }); }
+    edwardsWalkGate(g, 2.6, Z, 4.1 + up, lime); g.open(-0.1, 4.85 + up, Z, 2.16, 1.65, tudor, { m: 0.2, proud: 0.09 }); block(n, -0.28, Z + 0.06, 4.15, 0.12, 7.02 + up, 7.18 + up, lime, 'flrtu'); n.open(-0.28, 7.7 + up, Z, 0.24, 0.8, leaded, { m: 0.12 }); }
   for (const [a, b] of [[35.6, 29.1], [25.9, 12.8], [9.8, -38.2]]) gardenWall(J, [[a, -42.5], [b, -42.5]], 0.9, JG, lime);
   // the great court's north side: two granite gables, one with a limestone bay, one with a round window over the door; then a long low range, brick over granite
   const row = r => r[1] < -29 && r[3] < -29 && r[0] > -14, long = COURTS.edwards.filter(row), hall = r => r[0] > 14 && r[2] > 14 && r[1] > -8.7 && r[1] < -5.9;
