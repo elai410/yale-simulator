@@ -95,9 +95,12 @@ export function build(k) {
   // the potty court's end: a gable over an oak door
   { const e = T.at(-35.29, 14.39, 180), m = e.near, y = 0.12; block(e, 0.91, 0.05, 9.2, 0.1, -1.5, 5.45, TB, 'f'); end(e, 2.05, 2.05, [6, 6], 7.65, TB, { w: 0, lan: 0, slit: 0 }); for (const x of [-3.1, 3.3]) for (const h of [1, 4]) e.open(x, y + h, 0.1, 0.75, 1.45, tudor, { m: 0.2 });
     m.open(0, y + 4.3, 0.3, 0.5, 1, tudor, { m: 0.16 }); block(m, 0, 0.36, 4.3, 0.14, y + 2.55, y + 2.75, lime, 'flrtu'); e.open(0, y, 0.3, 1.15, 2.2, oaken, { m: 0.24, proud: 0.09 }); lantern(e, 0, y + 3.05, 0.3); }
-  courts(k, T, { TG, TB, lime, tudor, oaken, dark, hedge });
+  const SB = court({ wall: '#b39576', roof: T0.roof, win: { type: 'none' } }), SW = court({ wall: '#b39576', roof: T0.roof }); // Stone Court's paler brick, without windows and with
+  courts(k, T, { TG, TB, lime, tudor, oaken, dark, hedge, SB });
   // brick in Potty Court and Stone Court only: the Main Court and the head of college's forecourt are granite
-  skin(T, COURTS.trumbull.filter(r => !(r[0] < 22 && r[0] > 0) && !(r[0] > 0 && Math.max(r[1], r[3]) < -4)), TB, { door: true, gates: GATES.trumbull, drop: 0.13 }); gardenWall(T, [[-50, 23.7], [-22.8, 23.7]], 0.95, TG, lime); gardenWall(T, [[23, 23.7], [37.6, 23.7]], 0.95, TG, lime); gardenWall(T, [[43, 23.7], [57.4, 23.7], [57.4, -8]], 0.95, TG, lime);
+  const wall = COURTS.trumbull.filter(r => !(r[0] < 22 && r[0] > 0) && !(r[0] > 0 && Math.max(r[1], r[3]) < -4)), stone = r => r[0] > 30, east = r => r[0] > 41.9 && r[3] > 13, north = r => r[0] > 30 && r[0] < 39.5 && Math.max(r[1], r[3]) < 1.9 && r[1] > 0.8;
+  skin(T, wall.filter(east), SB, { gates: GATES.trumbull, drop: 0.13 }); skin(T, wall.filter(r => stone(r) && !east(r) && !north(r)), SW, { gates: GATES.trumbull, drop: 0.13 });
+  skin(T, wall.filter(r => !stone(r)), TB, { door: true, gates: GATES.trumbull, drop: 0.13 }); gardenWall(T, [[-50, 23.7], [-22.8, 23.7]], 0.95, TG, lime); gardenWall(T, [[23, 23.7], [37.6, 23.7]], 0.95, TG, lime); gardenWall(T, [[43, 23.7], [57.4, 23.7], [57.4, -8]], 0.95, TG, lime);
   stacks(T, TRUMBULL, TG, { top: sooty }); dormers(T, DORMERS.trumbull.filter(d => d[0] !== -35.29 && d[0] !== 11.3), TG, tudor, { chimneys: TRUMBULL, blinds: BLINDS.trumbull, front: inward([[-36, 4, 14], [36.5, 8, 9]], TB, TG) });
 
   // ---- Jonathan Edwards
