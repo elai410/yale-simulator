@@ -4,6 +4,7 @@
 import { ngon, offset, rect } from '../landmark-kit.js';
 import { BRICK } from './branford-courts.js';
 import { BLINDS, DORMERS } from './college-roofs.js';
+import { saybrookYork } from './saybrook-york.js';
 import { pierpontDoors } from './library-walk-gates.js';
 import { davenportGate } from './library-walk-gates.js';
 import { archRing, block, chimney, doorway, dormers, downpipe, gardenWall, gatehouse, gateway, grille, ironGate, lantern, lead, noDoor, oakLeaves, onLand, oriel, passage, place, saint, shield } from './college-parts.js';
@@ -111,7 +112,7 @@ export function build(k) {
   gateway(Y, -10.14, 13.99, 180, lime, { ring: true }); gateway(Y, -4.29, -8.28, -90, lime, { ring: true }); gateway(Y, 6.43, -8.21, 90, lime, { ring: true }); gateway(Y, 34.75, 26.29, 0, lime, { ring: true }); gateway(Y, 34.8, 15.12, 180, lime, { ring: true }); gateway(Y, -31.67, -15.04, 0, lime, { ring: true });
   // Elm Street's gate, and its twin with the door shut
   westGate(Y, -31.48, -27.43, 180, lime); eastGate(Y, 34.55, -26.18, 180, lime, S({ doorCol: '#5a3828' }, 'door')); Y.wall([-33.96, -27.42], [-33.97, -24.37], 3.8, [5.85, 9.8], stone);
-  saybrookCorner(Y, { stone, lime, soot, tudor, leaded }); saybrookPorch(Y, { stone, lime, tudor });
+  saybrookCorner(Y, { stone, lime, soot, tudor, leaded }); saybrookPorch(Y, { stone, lime, tudor }); saybrookYork(Y, { stone, lime, tudor, leaded });
   // Elm Street: nine great pointed arches along the ground floor
   { const e = Y.at(-0.6, -21.5, 180), n = e.near; e.arches([-19.9, 0.55], [19.9, 0.55], -1.5, 3.92, stone, { n: 9, w: 3.1, spring: 3.3, rise: 1.72, depth: 0.5, back: false, trim: lime });
     e.box(0, 0.03, 39.8, 0.08, -1.5, 3.92, stone, { plain: true }); n.box(0, 0.32, 40, 0.68, 3.88, 4.03, lime, { flags: k.F.TRIM });
