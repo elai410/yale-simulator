@@ -280,6 +280,7 @@ const BY_HAND = [
   [325.3, -575.7, 14, 4.6, 'spruce'], [314, -563, 10, 2.6, 'spruce'], [312.1, -554, 10, 2.6, 'spruce'], [311, -548.7, 18, 5.5, 'elm'], // the blue spruce on the upper lawn and the trees by the low wing: missing because the survey took their crowns for a building
   ['tree', 188, -288, 189.8, -284.9], ['tree', 192, -302, 193.0, -300.4], // Watson Hall: the two pears stand in the beds beside the steps
   ['lamp', -207.8, 236.2, -203.3, 239.4], // the Whitman Gate: the lantern stands inside, right of the walk, as in photographs of 2017 and 2021, not in the gateway
+  ['lamp', -146.1, 122.5], // the gate opposite Harkness Tower: no lamp stands before it (photographs of 2015 and 2024)
   ['tree', 389.5, 6], ['tree', 387, 19, 385.2, 21.1], // Willoughby's: no tree before the porch, and the big plane clear of the far shop bay
   ['rack', 135.3, -108.8, 136.5, -107.6], ['signal', -110.6, 28.2, -121, 38.5], // the Schwarzman Center: the bikes stand clear of its steps; Elm Street: the light stays at its corner
   [-146.8, -57.3, 1.5, 0.95, 'laurel'], [-144.8, -55.6, 1.1, 0.8, 'shrub'], [-142.5, -54.9, 1.1, 0.8, 'laurel'], [-140.8, -53.4, 1.5, 0.95, 'shrub'], [-138.6, -52.7, 1.1, 0.8, 'laurel'], [-134.9, -50.1, 1.1, 0.8, 'shrub'], // Trumbull College, Main Court: the bed along the library
