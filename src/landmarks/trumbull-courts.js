@@ -37,10 +37,22 @@ function railings(T, p, q, h, kerb, lime, { gap = 0.2 } = {}) {
   for (const y of [0.55, h - 0.15]) block(f, 0, 0, L, 0.04, y, y + 0.05, I, 'fbt'); for (let i = 0; i <= n; i++) { const big = i % 10 === 0; block(f, i * L / n - L / 2, 0, big ? 0.06 : 0.025, big ? 0.06 : 0.025, 0.4, h + (big ? 0.08 : 0), I, big ? 'fblr' : 'fb'); }
 }
 
-// s: { TG granite, TB brick, lime, tudor, oaken, dark, hedge } of trumbull-je-hopper.js
-export function courts(k, T, { TG, TB, lime, tudor, oaken, dark, hedge }) {
+// Big stone flags of uneven widths in rows between the depths Z, from x0 to x1, each on the land and with an open joint; none whose middle lies where not(x, z).
+function flags(k, T, x0, x1, Z, styles, not) {
+  const n = T.near, at = (x, z) => { const P = T.pt([x, 0, z]); return [x, k.ground(P[0], P[2]) - P[1] + 0.02, z]; }, j = 0.018; let i = 0;
+  for (let r = 0; r + 1 < Z.length; r++) for (let x = x0, w; x < x1 - 0.1; x += w) {
+    const h = (++i * 0.6180339887) % 1, z0 = Z[r], z1 = Z[r + 1]; w = Math.min(0.75 + 1.15 * h, x1 - x); if (x1 - x - w < 0.5) w = x1 - x;
+    const a = [x, x + w], cut = [32.55, 35.05, 37.85, 39.6].find(c => c > a[0] + 0.05 && c < a[1] - 0.05); if (cut) { w = cut - x; a[1] = cut; }
+    if (!not((a[0] + a[1]) / 2, (z0 + z1) / 2)) n.face([at(a[0] + j, z0 + j), at(a[1] - j, z0 + j), at(a[1] - j, z1 - j), at(a[0] + j, z1 - j)], styles[(i * 7 + r * 3) % styles.length], { flags: k.F.PLAIN, out: [0, 1, 0] });
+  }
+}
+
+// s: { TG granite, TB brick, lime, tudor, oaken, dark, hedge, SB Stone Court's brick } of trumbull-je-hopper.js
+export function courts(k, T, { TG, TB, lime, tudor, oaken, dark, hedge, SB }) {
   const plain = (wall, o = {}) => k.style('limestone', { wall, trim: wall, roof: wall, mat: 'plain', roofMat: 'flat', base: null, cornice: null, win: { type: 'none' }, ...o }), F = k.F;
   const seam = k.style('limestone', { wall: '#a9afab', trim: '#a9afab', roof: '#a3aaa6', roofMat: 'metal', base: null, cornice: null, win: { type: 'none' } }), red = plain('#c8413f'), teak = plain('#a08d74'), clay = plain('#c9bfae'), green = copper(k), slim = k.style('gothic', { trim: '#cfc2a4', glass: '#48525f', win: { type: 'curtain_wall' } }); // (one clear pane in a thin frame)
+
+  const SA = k.style('brickGothic', { wall: '#9c7f60', trim: '#9c7f60', base: null, crenel: 0, door: 0, win: { type: 'none' } });
 
   // ---- Main Court, south: the dining hall. Six tall windows of four lights with a small one under each, and two limestone bays of glass from the ground to the eaves
   { const h = T.at(0.4, 5.54, 180), n = h.near, X = x => 0.4 - x; block(h, 0, 0.07, 34.6, 0.16, -1.5, 8.35, TG, 'flr'); block(n, 0, 0.2, 34.6, 0.14, 2.55, 2.7, lime, 'ftu');
@@ -80,8 +92,23 @@ export function courts(k, T, { TG, TB, lime, tudor, oaken, dark, hedge }) {
     n.loft(rect(0, -0.12, 0.5, 0.38), y + 0.86, rect(0, 0.1, 0.62, 0.34), y + 1.36, coat, { flags: F.PLAIN }); n.loft(rect(0, 0.1, 0.62, 0.34), y + 1.36, rect(0, 0.18, 0.24, 0.22), y + 1.48, coat, { flags: F.PLAIN, top: true });
     n.ball(0, 0.3, y + 1.64, 0.2, skin, { n: 8, m: 5 }); n.dome(0, 0.26, 0.215, y + 1.66, 0.2, hair, { n: 8, m: 3, flags: F.PLAIN }); n.at(0.22, 0.44).box(0, 0, 0.13, 0.14, y + 0.98, y + 1.42, coat, { plain: true }); block(n, 0.12, 0.47, 0.16, 0.14, y + 1.4, y + 1.53, skin, 'fblrtu'); block(n, -0.06, 0.42, 0.52, 0.14, y + 0.99, y + 1.11, coat, 'fblrtu'); }
 
-  // ---- Stone Court: flags from wall to wall
-  T.pave([[31.2, 1], [41.8, 1], [41.8, 14.4], [31.2, 14.4]], FLAG);
+  // ---- Stone Court (Eddy's photograph): tan brick with limestone windows round big bluestone flags. To the north the low wing: lancets in threes, casements under the eaves
+  T.pave([[31.1, 1.8], [41.9, 1.8], [41.9, 14.4], [31.1, 14.4]], '#918e86'); T.pave([[39.6, 0.3], [41.9, 0.3], [41.9, 1.8], [39.6, 1.8]], '#918e86');
+  flags(k, T, 31.05, 41.9, [0.35, 1.45, 2.75, 3.65, 4.8, 5.45, 6.15, 7.35, 8.1, 9.2, 10.25, 11, 12.2, 13.3, 14.5], ['#a9aaa8', '#b0a593', '#9da1a3', '#b5ada0', '#a89a86'].map(c => plain(c)), (x, z) => (z < 1.84 && x < 39.6) || (z < 2.86 && x > 31.5 && x < 37.85) || (x > 32.55 && x < 35.05 && z > 3.65 && z < 6.15) || (z > 9.1 && x < 37.7));
+  { const w = T.at(35.33, 1.84), n = w.near, slate = k.style('limestone', { wall: ROOF, trim: ROOF, roof: ROOF, roofMat: 'slate', base: null, cornice: null, win: { type: 'none' } }), end = 4.27;
+    w.wall([-4.3, 0], [end, 0], -1.5, 5.75, SB, { foot: 0 }); w.wall([end, 0], [end, -1], -1.5, 5.75, SB, { foot: 0 }); w.face([[-4.3, 5.66, 0.22], [end + 0.1, 5.66, 0.22], [end + 0.1, 6.2, -1.25], [-4.3, 6.2, -1.25]], slate, { flags: F.ROOF, out: [0, 1, 0.4] }); block(w, 0, 0.16, 8.75, 0.16, 5.55, 5.7, dark, 'fru'); block(w, 0, -0.5, 8.6, 1.2, 5.5, 5.68, dark, 'bt');
+    for (const [y, h, d] of [[0.72, 0.1, 0.12], [0.92, 0.14, 0.08]]) block(n, 0, d / 2, 8.6, d, y, y + h, lime, 'ftu');
+    for (const x of [-2, 2.2]) { lights(w, x, 1.35, 0.02, 2.15, 1.4, 3, lime, slim, { rise: 0.24, frame: 0.16 }); lights(w, x, 3.85, 0.02, 2.4, 1.4, 3, lime, slim, { rise: 0, frame: 0.16 }); }
+    // a small gabled dormer, a bed of bark behind a low kerb
+    { const d = w.at(-0.2, -1.5); block(d, 0, 0, 1.2, 1.7, 5.6, 7.15, lime, 'flr'); d.open(0, 6.35, 0.86, 0.8, 0.65, tudor, { m: 0.06, proud: 0.02 }); d.loft(rect(0, 0, 1.45, 1.95), 7.15, rect(0, 0, 0.05, 1.95), 7.75, slate, { flags: F.PLAIN }); }
+    T.pave([[31.6, 1.84], [37.8, 1.84], [37.8, 2.75], [31.6, 2.75]], MULCH); const g = onLand(T, 34.7, 2.8).near; block(g, 0, 0, 6.3, 0.14, -0.2, 0.1, lime, 'fblrt'); }
+  // the corner: a door in a wall of granite, a hood and a small window over it
+  { const f = onLand(T, 40.77, 0.35), n = f.near; block(f, 0, -0.15, 2.5, 0.3, -1.5, 5.9, TG, 'fbt'); f.open(-0.45, 0, 0.02, 1.05, 2.25, oaken, { m: 0.2, proud: 0.05 }); block(n, -0.45, 0.14, 1.7, 0.28, 2.75, 2.95, lime, 'flrtu'); f.open(-0.45, 3.2, 0.02, 0.95, 0.95, tudor, { m: 0.16, proud: 0.05 }); block(f, 0, -0.15, 2.5, 0.42, 5.8, 5.98, lime, 'fbtu'); }
+  // to the east the tall wing: windows of four lights, the lowest under a flat arch of brick, and a row of six little ones under the eaves (the photograph shows no more of it: the rest stays plain)
+  { const e = T.at(41.88, 0, -90), n = e.near; for (const [y, h, d] of [[0.95, 0.12, 0.12], [1.5, 0.12, 0.1], [4.72, 0.16, 0.12]]) block(n, 6.9, d / 2, 12.9, d, y, y + h, lime, 'ftu');
+    for (const x of [3.3, 7.4]) { lights(e, x, 1.95, 0, 2.45, 1.45, 4, lime, slim, { rise: 0, frame: 0.16 }); archRing(n, x, 0, 2.7, 3.6, 3.66, 0.32, 0.3, 0.05, SA, { jambs: false }); lights(e, x, 5.05, 0, 2.45, 1.5, 4, lime, slim, { rise: 0, frame: 0.16 }); lights(e, x, 8, 0, 2.45, 1.4, 4, lime, slim, { rise: 0, frame: 0.16 }); lights(e, x, 10.45, 0, 2.7, 0.62, 6, lime, slim, { rise: 0, frame: 0.12 }); } }
+  // the tree's square bed in the flags
+  T.pave([[32.55, 3.65], [35.05, 3.65], [35.05, 6.15], [32.55, 6.15]], '#7d7a55');
 
   // ---- the head of college's gate, 100 High Street: a low gatehouse between the college and the library, pierced green bronze leaves in a deep arch, four lights over it
   { const g = onLand(T, 49.72, -10.85, 90), n = g.near; block(g, 0, 0.1, 4.7, 0.36, -1, 6.35, TG, 'flrt'); const p = g.at(0, 0.27); portal(p, 2.5, 1.55, 1.75, lime, { W: 3.5, H: 3.9, orders: 2, dep: 0.16, step: 0.2, arms: 0, gates: false });
