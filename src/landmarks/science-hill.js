@@ -177,10 +177,10 @@ function sloane(k) {
   for (const x of [0.2, -6.2]) { const c = f.at(x, -19.3), q = chamfer(0, 0, 1.6, 1.05, 0.22); c.prism(q, 14, 20.75, dark, { ...plain, top: false }); c.loft(q, 20.35, offset(q, 0.14), 20.55, dark, { flags: F.TRIM }); c.prism(offset(q, 0.14), 20.55, 21.1, dark, { ...plain, roof: deck }); }
 }
 
-// The low brownstone walls that hold the lawns before Sloane and Sage up from Prospect Street's sidewalk, turning in along the drive between them.
+// The low brownstone walls that hold the lawns before Sloane and Sage up from Prospect Street's sidewalk, turning in along the drive between them. Sloane's ends in the lawn where the photograph does: how far north it goes is not known.
 function streetwalls(k) {
   k.home(292, -770); const w = k.at(0, 0, 0, 0), F = k.F, S = (wall, o = {}) => k.style('gothic', { ...SLOANE, base: null, wall, ...o, win: { type: 'none' } }), stone = S('#7d5a4e'), cap = S('#8b7068', { mat: 'plain', trim: '#8b7068', roof: '#8b7068' }), H = 0.95, T = 0.5;
-  for (const [run, ends] of [[[[302.2, -818.0], [299.7, -808.9], [296.1, -790.2], [291.9, -767.1], [309.4, -762.9]], 0.35], [[[290.7, -760.9], [288.5, -749.8]], H]]) {
+  for (const [run, ends] of [[[[295.3, -785.7], [291.9, -767.1], [309.4, -762.9]], 0.35], [[[290.7, -760.9], [288.5, -749.8]], H]]) {
     const P = []; run.slice(1).forEach((b, i) => { const a = run[i], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4.5)); for (let j = i ? 1 : 0; j <= n; j++) P.push([a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]); });
     const Y = P.map(([x, z], i) => k.ground(x, z) + (i > P.length - 5 ? H + (ends - H) * (i - P.length + 5) / 4 : H)); // lower as it climbs the drive
     P.slice(1).forEach((b, i) => {
