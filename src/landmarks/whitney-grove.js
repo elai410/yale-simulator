@@ -2,7 +2,7 @@
 // (December 2024), Temple Court's west side from above (published 2022), the taller row across the circle (listings of 2024 and 2025). Plans, roofs and
 // heights off the laser scan. Plain, because no photograph shows them: all backs, both south ends and the front of the southernmost house on Temple Street.
 // So do the first and the last of the eight tall houses: only the six between them are photographed (which six: the kerb and beds on the state's air photograph of 2023).
-// Left out: hedges, awnings, what lies low before the north end.
+// Left out: awnings, what lies low before the north end.
 import { rect } from '../landmark-kit.js';
 import { stuff } from './arts-parts.js';
 import { balustrade, block, edges, land, windows } from './hillhouse-parts.js';
@@ -11,7 +11,7 @@ export const name = 'Whitney Grove Square', replaces = ['w114670807', 'w11467080
 const bare = { plain: true, top: false }, RISE = 3, FLAT = 2.4, FRONT = { out: [0, 0, 1] };
 
 export function build(k) {
-  const c = (hex, o) => stuff(k, hex, o), S = { brick: c('#8f5545', { mat: 'brick' }), pale: c('#d6cdbd'), white: c('#dcdad4'), metal: c('#8b98a3'), slate: c('#6d7277', { roofMat: 'slate' }), cap: c('#b4bac0'), stucco: c('#cbc6bd'), step: c('#a9a397'), dark: c('#2f3133'), door: c('#b9bdbf'), pipe: c('#5a4640'), roof: c('#8d8a84'),
+  const c = (hex, o) => stuff(k, hex, o), S = { brick: c('#8f5545', { mat: 'brick' }), pale: c('#d6cdbd'), white: c('#dcdad4'), metal: c('#8b98a3'), slate: c('#6d7277', { roofMat: 'slate' }), cap: c('#b4bac0'), stucco: c('#cbc6bd'), step: c('#a9a397'), dark: c('#2f3133'), door: c('#b9bdbf'), pipe: c('#5a4640'), roof: c('#8d8a84'), leaf: c('#52663f'),
     glass: c('#6f665c', { glass: '#5b6a78', win: { type: 'ribbon' } }), light: c('#dcdad4', { glass: '#4f5c68', win: { type: 'ribbon' } }) };
   low(k, S, 347.77, -116.58, 240.58, -3, 5.75, 2.95, 0.15, -7.6, -9.5, [-34, -26.9, -20.15, -13.4, -6.65, 0.1, 6.85, 13.6, 20.8], 1);
   low(k, S, 372.13, -106.69, 60.61, 0, 7.3, 7.1, 4.25, -3.4, -4.7, [-23.5, -16.4, -9.65, -2.95, 3.8, 10.5, 17.15, 24.25], -1);
@@ -70,7 +70,8 @@ function low(k, S, wx, wz, deg, foot, E, zf, zr, zc, zb, X, side) {
     const right = side > 0 || i === 0, a = right ? X[i + 1] : X[i], t = right ? -1 : 1, xd = a + t * 1.4, xp = a + t * 4.3;
     pair(g, xp, E - 2.65, 1.42, 1.55, S); windows(g, [xd], E - 2.4, 0.62, 0.68, S.glass, { m: 0.05, sill: false }); stones(g, xd, E - 2.4, 0.62, 0.68, S.pale); door(g, xd, E - 7, S); bow(g, xp, E - 6.75, 2.75, 2.35, 0.55, S, 0);
     if (i && i < n - 1) { const d = g.at(xp, 0); block(d, 0, -2, 1.9, 2, E - 0.1, E + 1.75, S.brick, 'flr'); windows(d, [0], E + 0.2, 1.24, 1.4, S.glass, { bars: [2, 1], m: 0.05, sill: false }); d.face([[-1.15, E + 1.72, 0.12], [1.15, E + 1.72, 0.12], [0, E + 2.75, 0.12]], S.pale, FRONT); d.face([[-1.15, E + 1.72, 0.12], [1.15, E + 1.72, 0.12], [1.15, E + 1.72, 0], [-1.15, E + 1.72, 0]], S.pale, { out: [0, -1, 0] }); for (const q of [-1, 1]) d.face([[q * 1.15, E + 1.72, 0.14], [0, E + 2.75, 0.14], [0, E + 2.75, zr - zf], [q * 1.15, E + 1.72, zr - zf]], S.slate, { ...F, out: [q, 1, 0] }); }
-    const D = stair(g, xd, E - 7, 1.25, 0.26, S, 0.55), o = right ? X[i] : X[i + 1]; if (side > 0) fence(g, Math.min(xd + t * 0.95, o), Math.max(xd + t * 0.95, o) - 0.75, Math.max(2.2, D), S); }
+    const D = stair(g, xd, E - 7, 1.25, 0.26, S, 0.55), o = right ? X[i] : X[i + 1]; if (side > 0) { const a = Math.min(xd + t * 0.95, o), b = Math.max(xd + t * 0.95, o) - 0.75, z = Math.max(2.2, D); fence(g, a, b, z, S); // and a clipped hedge behind it
+      const y = land(g, (a + b) / 2, z), R = rect((a + b) / 2, z - 0.5, b - a - 0.4, 0.66); g.loft(R, y - 0.4, R, y + 0.7, S.leaf); g.loft(R, y + 0.7, rect((a + b) / 2, z - 0.5, b - a - 0.6, 0.42), y + 0.82, S.leaf, { top: true }); } }
   for (let i = 1; i < n; i++) { const x = X[i]; block(g, x, -0.35, 0.5, 0.42, E - 0.1, E + 0.75, S.brick); block(g, x, -0.4, 0.6, 0.52, E + 0.75, E + 0.83, S.cap, 'fblrtu'); const y = land(g, x, 0.3); block(g.near, x, 0, 0.13, 0.13, y, E - 0.1, S.pipe, 'flr');
     f.prism(rect(x, zr + 0.05, 1.7, 1), T - 0.2, R + 0.85, S.metal, { plain: true, roof: S.metal }); f.near.cyl(x, zr, 0.17, R + 0.85, R + 1.2, S.dark, { n: 8 }); }
   if (side > 0) northEnd(f, S, E, x0, zf);
@@ -105,4 +106,6 @@ function tall(k, S) {
     door(g, xd, 2.85, S); stair(g, xd, 2.85, 1.25, 0.28, S); bow(g, xb, 3.55, 2.75, 2.4, 0.8, S, 0.75, 5);
     const lo = Math.max(land(g, xb, 0.4), -0.6); block(g, xb, 0, 4.1, 0.08, lo - 0.4, 2.65, S.white, 'flrt'); for (const q of [-1, 1]) block(n, xb + q * 2.17, 0, 0.26, 0.05, 2.7, 3.2, S.pale, 'flrtu'); const y = Math.min(lo + 0.35, 0.85), d = Math.min(2.05, 2.5 - lo); windows(g, [xb - 0.95], y, 1.6, 2.3 - y, S.glass, { bars: [2, 2], m: 0.05, sill: false, z: 0.08 }); block(g, xb + 0.85, 0.08, 1.02, 0.05, lo, lo + d + 0.08, S.cap, 'flrt'); block(g, xb + 0.85, 0.13, 0.86, 0.03, lo, lo + d, S.door, 'f'); block(n, xb + 0.85, 0.16, 0.52, 0.02, lo + 0.3, lo + d - 0.2, S.white, 'f');
   }
+  // the beds along the circle have the same fence (listing of 2025; where they run: the air photograph of 2023)
+  for (const [x0, z0, x1, z1] of [[398.45, -97.98, 398.85, -94.08], [398.45, -90.58, 397.64, -87.22], [396.16, -84.18, 394.06, -82.1]]) { const L = Math.hypot(x1 - x0, z1 - z0); fence(k.at((x0 + x1) / 2, (z0 + z1) / 2, Math.atan2(z0 - z1, x1 - x0) * 180 / Math.PI, 0), -L / 2, L / 2, 0, S); }
 }
