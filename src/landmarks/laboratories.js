@@ -12,8 +12,8 @@ const SCIENCE = { wall: '#7c594f', mat: 'clapboard', trim: '#6d4c43', roof: '#a1
 export const styles = {
   w363820905: ['brickGothic', STERLING], w719112933: ['glassy', SCIENCE],
   r14221284: ['brickGothic', { wall: '#8b6759', trim: '#c4b5a1', roof: '#757c82', base: { h: 1, col: '#b3a18e' }, win: { type: 'grid', w: 1.7, h: 2.3, sp: 3.1, sill: 0.8 }, floorH: 4.1, crenel: 0, door: 0 }], // Bass Center
-  w228473354: ['brownBrick', { wall: '#84665a', trim: '#99796b' }], w363775878: ['brownBrick', { wall: '#84665a', trim: '#99796b' }], w363775881: ['concrete', { wall: '#b3a899' }], w1465262374: ['brownBrick', { wall: '#7d6155', trim: '#99796b' }], // the Wright Laboratory
-  w1465262372: ['brownBrick', { ...RESEARCH }], w1065752956: ['glassy', { ...SCIENCE }], // passages between them
+  w363775878: ['brownBrick', { wall: '#84665a', trim: '#99796b' }], // the Wright Laboratory
+  w1065752956: ['glassy', { ...SCIENCE }], // passages between them
   w364853587: ['brownBrick', { wall: '#7a5d57', trim: '#5d4a47', win: { type: 'ribbon', w: 2, h: 2.1, sp: 2.2, sill: 0.8 }, floorH: 3.6 }], // the bridge from Kline Geology to the Environmental Science Center
 };
 
