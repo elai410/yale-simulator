@@ -1,5 +1,5 @@
 // The west side of York Street between Rudolph Hall and the University Theatre. Wolf's Head (Bertram Goodhue, 1924): a dark-windowed house of
-// golden stone under rough pale slates, set back behind a garden wall with one small gate and a load of ivy. 202 York Street: the Yale Daily
+// golden stone under rough pale slates, set back behind a garden wall with one small gate. 202 York Street: the Yale Daily
 // News since 1932. The brick houses behind them were built for fraternities; they keep their measured walls.
 import { offset, rect } from '../landmark-kit.js';
 import { lamp, pane, pierced, plate, slab, stuff, text } from './arts-parts.js';
@@ -37,18 +37,18 @@ export function build(k) {
   { const g = w.at(12.2, 9.5, 90), b = rect(0, 0.45, 3.7, 1.1); coping(g, 5.2, 5, 11.6); g.prism(b, -1.5, 1.05, house, { plain: true, roof: dark }); g.prism(b, 1.05, 4.5, dark, { plain: true }); g.near.band(b, 4.3, 0.2, 0.1, dark); for (let i = 0; i < 5; i++) for (const [y, h] of [[1.25, 1.75], [3.15, 0.9]]) pane(g, (i - 2) * 0.7, y, 1, 0.56, h, lead, { cols: 2, rows: h > 1 ? 5 : 3 }); for (const t of [-1, 1]) pane(g.at(t * 1.85, 0.5, t * 90), 0, 1.25, 0, 0.6, 2.75, lead, { cols: 2, rows: 7 }); stone(g, -1.15, 1.15, 5.7, 8); for (const x of [-0.7, 0, 0.7]) pane(g, x, 5.9, 0.12, 0.56, 1.85, lead, { cols: 2, rows: 4 }); }
   { const g = w.at(10.45, 1.5, 90); for (const x of [-1.9, 1.7]) slit(g, x, 1.3, 1.3); slab(g, -3.2, 3.3, 5.3, 5.46, 0, 0.5, slates, TR); } // the low part between: two slits, and a copper gutter
 
-  // ---- the garden wall; its gate stands open where the path comes out
+  // ---- the garden wall, bare of ivy, its door shut (photographs of August 2024)
   const Y = w.at(31.2, -0.9, 90), H = 2.05; for (const turn of [0, 180]) pierced(Y.at(0, 0, turn), -1.55, 1.55, -1.5, 2.87, 0.25, wall, [{ x: 0, w: 1.3, sill: -1.5, spring: 1.75, rise: 0.3 }], { depth: 0.25, n: 6 });
   Y.box(0, 0, 3.24, 0.64, 2.75, 2.9, cope, TR); for (const t of [-1, 1]) { Y.face([[t * 1.55, 1, 0.25], [t * 1.55, 1, -0.25], [t * 1.55, 2.87, -0.25], [t * 1.55, 2.87, 0.25]], wall, { out: [t, 0, 0] }); const a = 1.55, b = t > 0 ? 17 : 18.6; Y.box(t * (a + b) / 2, 0, b - a, 0.5, -1.5, H + 0.1, wall, { plain: true, top: false }); Y.box(t * (a + b) / 2, 0, b - a, 0.62, H, H + 0.13, cope, TR); }
   for (let i = -4; i <= 4; i++) { const a = i * 0.155, b = i * 0.2, e = 0.05, y = 2.03 - i * i * 0.012; plate(Y.near, [[a - e, y - 0.02], [a + e, y - 0.02], [b + e, y + 0.36], [b - e, y + 0.36]], 0.25, 0.05, cope); }
-  { const g = Y.near.at(0.62, -0.28, 84); g.box(0.6, 0, 1.16, 0.07, -0.05, 1.86, oak, TR); for (const x of [0.12, 0.6, 1.08]) g.box(x, 0, 0.1, 0.11, -0.05, 1.86, oak, TR); }
+  { const g = Y.near.at(0, -0.12), bar = (x, w, y0, y1) => g.box(x, 0, w, 0.08, y0, y1, oak, TR); bar(0, 1.3, -0.6, 0.3); bar(0, 1.3, 1.62, 2.05); for (const x of [-0.6, -0.22, 0.22, 0.6]) bar(x, 0.09, 0.3, 1.62); for (const y of [0.62, 0.94, 1.27]) bar(0, 1.3, y, y + 0.06); } // shut, twelve open lights in it
   // ivy on a wall that faces +z, from its upper edge top(t) down to low(t), t = 0..1 from left to right, in rounded clumps; over: it grows across the top of a garden wall
   const grow = (g, x0, x1, top, low, seed, over = 0) => {
     const n = Math.round((x1 - x0) / 0.22), v = (i, a) => Math.sin(i * a + seed) * 0.6 + Math.sin(i * a * 2.3 + seed * 3) * 0.4, clump = i => Math.sqrt(Math.abs(Math.sin((x1 - x0) * i / n * 2.4 + seed + v(i, 0.21)))), row = f => Array.from({ length: n + 1 }, (_, i) => { const e = Math.max(0.1, Math.min(1, i / 2, (n - i) / 2)); return [x0 + (x1 - x0) * i / n + 0.05 * v(i, 3.1), ...f(i / n, i, e)]; });
     const y = (t, i, q) => top(t) + (low(t) - top(t)) * q * (over ? Math.min(1, (i + 1.2) / 4, (n - i + 1.2) / 4) ** 0.7 : 1), z = over ? 0.32 : 0.02;
     g.sheet([...(over ? [row(t => [top(t) - 0.03, -over]), row((t, i, e) => [top(t) + (0.13 + 0.07 * v(i, 1.3)) * e, -over * 0.3])] : []), row((t, i, e) => [top(t) + (over ? 0.03 : 0.3 * clump(i + 3) - 0.3), z + 0.06 * e]), row((t, i, e) => [y(t, i, 0.3), z + (0.16 + 0.06 * v(i, 1.1)) * e]), row((t, i, e) => [y(t, i, 0.4 + 0.2 * clump(i)), z + (0.14 + 0.05 * v(i, 1.9)) * e]), row((t, i) => [y(t, i, 0.56 + 0.44 * clump(i)), z])], ivy, { flags: F.TRIM | F.ROUND, out: [0, 0.75, 0.66] });
   };
-  grow(Y.near, 2.6, 15.6, () => H + 0.13, t => 0.75 - 0.35 * Math.sin(t * 7 + 1), 1, 0.4); grow(m.at(12.75, -4.15, 90), 0.75, 2.45, () => 8.62, t => 7.2 - 3.6 * t, 4, 0.3); grow(m.at(10.2, -12.45, 90), -0.75, 1.1, t => 0.4 + 3.3 * Math.sin(0.5 + t * 2.3), () => -1, 5);
+  grow(m.at(12.75, -4.15, 90), 0.75, 2.45, () => 8.62, t => 7.2 - 3.6 * t, 4, 0.3); grow(m.at(10.2, -12.45, 90), -0.75, 1.1, t => 0.4 + 3.3 * Math.sin(0.5 + t * 2.3), () => -1, 5);
 
   // ==== 202 York Street, the Yale Daily News: its name in stone over the door, to the left and right of a bronze lantern
   k.home(-338, 157);
