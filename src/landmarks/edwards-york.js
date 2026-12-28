@@ -4,7 +4,14 @@
 import { block, chimney, downpipe } from './college-parts.js';
 import { gable } from './quad-fronts.js';
 
-export function edwardsYork(J, s) {
+export const name = 'Jonathan Edwards on York Street';
+
+export function build(k) {
+  const st = (o, win) => k.style('gothic', { wall: '#a99478', roof: '#7a807d', trim: '#cbbea2', doorCol: '#96592f', base: null, crenel: 0, cornice: null, ...o, win: { w: 2, h: 5, sp: 9, sill: 1, type: win ?? 'none' } });
+  k.home(-300, 160); edwardsYork(k.at(-254.75, 174.77, -28.82, 2), { stone: st({}), lime: st({ wall: '#cfc2a4', mat: 'ashlar' }), tudor: st({}, 'tudor'), leaded: st({}, 'arched') });
+}
+
+function edwardsYork(J, s) {
   const { stone, lime, tudor, leaded } = s, f = J.at(-51.35, 0, -90), brick = f.k.style('brickGothic', { wall: '#a67c64', trim: '#d0c3a8', base: null, crenel: 0 }), n = f.near, z = 0.14, TRIM = { flags: f.k.F.TRIM };
   const face = (a, b, y0, y1, q, m) => f.wall([a, q], [b, q], y0, y1, m, { plain: true }), light = (x, y, w, h, q = z) => f.open(x, y, q, w, h, w < 0.8 ? leaded : tudor, { m: 0.14 });
   face(-38.45, -20.2, -1.5, 9.75, z, stone); f.wall([-38.45, -0.3], [-38.45, z], -1.5, 9.75, stone, { plain: true });

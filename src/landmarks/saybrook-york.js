@@ -4,7 +4,14 @@
 import { block, downpipe } from './college-parts.js';
 import { gable } from './quad-fronts.js';
 
-export function saybrookYork(Y, s) {
+export const name = 'Saybrook on York Street';
+
+export function build(k) {
+  const st = (o, win) => k.style('gothic', { wall: '#b6a68b', trim: '#d5c8ae', roof: '#7a7168', glass: '#3c4552', doorCol: '#96592f', base: null, crenel: 0, ...o, win: { w: 2, h: 5, sp: 9, sill: 1, type: win ?? 'none' } });
+  k.home(-225, 10); saybrookYork(k.at(-182.71, 38.68, -28.42, 1.9), { stone: st({}), lime: st({ wall: '#cbbea4', mat: 'ashlar' }), tudor: st({}, 'tudor'), leaded: st({}, 'arched') });
+}
+
+function saybrookYork(Y, s) {
   const { stone, lime, tudor, leaded } = s;
   // the gable before the tower
   { const g = Y.at(-52.4, 18.83, -90), n = g.near, z = 0.3; gable(g, 3.96, 3.96, 12.6, 12.6, 18, 3, [[7.4, 0.8], [10.8, 0.5]], s);
