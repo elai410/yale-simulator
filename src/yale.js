@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { createApp, sendAhead } from './kit.js';
 import { createAvatar } from './player.js';
 import { grassLayer, birds } from './nature.js';
-import FOLIAGE from './foliage-presets.js';
+import FOLIAGE, { KEY as SEASON_KEY, SEASON, SEASONS } from './season.js';
 import { unpack } from './loader.js';
 import { REACH, START, TITLE } from './start.js';
 import { isMobile } from './touch.js';
@@ -147,6 +147,10 @@ if (isMobile()) freeStatic(triton, mb => { yale.freedMB = mb; });
 // shows a title banner (yale.area). ui: the title screen, character editor and account panel; if it cannot load, index.html drops the
 // title after a few seconds and the game plays. net: online players, silent unless the page is served with the Cloudflare worker.
 if (!lab) { // (the landmark lab is only looked at)
+  triton.settings.addRow('display', { type: 'select', label: 'Season', options: SEASONS, get: () => SEASON, set: v => { // (an input event comes first, then a change event: only one of them may load the page)
+    if (v === SEASON || triton.leaving) return; triton.leaving = true; const url = new URL(location.href), d = triton.camera.getWorldDirection(new V3()); url.searchParams.delete('season');
+    try { localStorage.setItem(SEASON_KEY, v); if (triton.title === false) sessionStorage.setItem('triton.back', JSON.stringify({ x: yale.pos.x, z: yale.pos.z, yaw: Math.atan2(-d.x, -d.z) })); } catch {}
+    location.replace(url); } });
   import('./minimap.js').then(m => m.minimap(yale, triton)).catch(e => console.warn('minimap failed', e));
   import('./areas.js').then(m => m.areas(yale, triton)).catch(e => console.warn('areas failed', e));
   import('./ui.js').then(m => m.ui(yale, triton)).catch(e => console.warn('ui failed', e));

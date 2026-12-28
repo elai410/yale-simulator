@@ -9,12 +9,12 @@ import * as THREE from 'three';
 import { U, FOG, SHADOW, CAMFADE, TOON } from './kit.js';
 import { FOLIAGE_GLSL } from './trees.js';
 import { NOISE } from './nature.js';
-import FOLIAGE from './foliage-presets.js';
+import FOLIAGE, { FALL, FAR_SHADE } from './season.js';
 import { isMobile } from './touch.js';
 
 const SMALL = isMobile(), CELL = 1024, NEAR_TREES = 420, ALL_TREES = 1250; // metres to a square: finer crowns within the first, one crown per four trees past the second
 const [TURF_DARK, TURF, TURF_LIGHT] = FOLIAGE.grass.lush;
-const PAINT = { land: TURF, lot: '#b3ad9f', park: TURF_LIGHT, marsh: '#9c9f68', sand: '#d8caa8', rock: '#8a6a56', bed: '#7d97a3', street: '#8f9092', avenue: '#868890', road: '#85868c', verge: '#c9c3b2', rail: '#6d6661', wood: '#37603d' };
+const PAINT = { land: TURF, lot: '#b3ad9f', park: TURF_LIGHT, marsh: '#9c9f68', sand: '#d8caa8', rock: '#8a6a56', bed: '#7d97a3', street: '#8f9092', avenue: '#868890', road: '#85868c', verge: '#c9c3b2', rail: '#6d6661', wood: FALL ? '#8a5f36' : '#37603d' };
 const WALLS = ['#efe6d6', '#e8dcc6', '#dfe2dc', '#f1e6d2', '#d9cbb3', '#cfd6d2', '#b9c3c1', '#c9b89a', '#a9b0a0', '#d8c7c0', '#b7a68e', '#a5654d', '#9a5a46', // houses (yale-styles.js), the last two brick
   '#a9674e', '#8e5847', '#c3a98a', '#d2c6b0', '#c7bba8', '#cfc7b8', '#b9b0a1']; // blocks, schools and works
 const ROOFS = ['#6f6a66', '#7a6a60', '#5f646a', '#807870', '#6a5d58', '#a19b90', '#8f8b84', '#b7b2a7']; // five shingles, three flat
@@ -97,7 +97,7 @@ const boxMat = () => new THREE.ShaderMaterial({
 });
 
 // a crown: the far canopy's paint (forest.js blobMaterial), on a dome open underneath
-const LEAVES = ['oak', 'redOak', 'elm', 'maple', 'plane', 'linden'].map(k => FOLIAGE.trees[k].leaf[1]);
+const LEAVES = (FALL ? ['oak', 'plane', 'elm', 'maple', 'oak', 'linden'] : ['oak', 'redOak', 'elm', 'maple', 'plane', 'linden']).map(k => FOLIAGE.trees[k].leaf[1]);
 const treeMat = (defines = {}) => new THREE.ShaderMaterial({ defines,
   uniforms: { ...U, uLeaves: { value: LEAVES.map(lin) } },
   vertexShader: /* glsl */`
@@ -119,7 +119,7 @@ const treeMat = (defines = {}) => new THREE.ShaderMaterial({ defines,
         if (abs(dot(normalize(vN), normalize(vWorld - cameraPosition))) < 0.34 + 0.3 * lf) discard; }
       #endif
       vec3 n = normalize(vN + vec3(0.0, 0.2 + 0.45 * nz, 0.0));
-      vec3 col = foliageLight(treeTint(vAlb, vOrigin.xz) * (0.9 + 0.14 * nz), vec3(0.58, 0.7, 0.92), vec3(1.45, 1.3, 1.05), n, cloudShadow(vWorld), smoothstep(-0.9, 0.3, vLocal.y) * (0.72 + 0.28 * nz), normalize(vWorld - cameraPosition));
+      vec3 col = foliageLight(treeTint(vAlb, vOrigin.xz) * (0.9 + 0.14 * nz), ${FAR_SHADE}, vec3(1.45, 1.3, 1.05), n, cloudShadow(vWorld), smoothstep(-0.9, 0.3, vLocal.y) * (0.72 + 0.28 * nz), normalize(vWorld - cameraPosition));
       gl_FragColor = vec4(applyFog(col, vWorld), 1.0);
     }`,
 });

@@ -2,6 +2,7 @@
 // birds and footprints. Everything shares the kit's fog, sun and shadow uniforms.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { GRASS_LEAVES as LEAVES, litter } from './season.js';
 import { U, FOG, SHADOW, CAMFADE, TOON, segGeo, at, styleMat } from './kit.js';
 
 const V3 = THREE.Vector3;
@@ -163,7 +164,7 @@ export function grass({ height, mask, colors, lush = null, dry = null, spacing =
       ...U, ...height.uniforms, ...mask.uniforms, ...lush?.uniforms, uCenter: { value: new V3() }, uHole: { value: new V3() }, uRadius: { value: radius }, uInner: { value: inner },
       uBladeH: { value: bladeH }, uBladeW: { value: bladeW }, uLawn: { value: lawn }, uDryW: { value: dryW }, uTuft: { value: tuft }, uHeightVar: { value: heightVar }, uLean: { value: lean }, uThin: { value: thin }, uGrow: { value: grow },
       uGust: { value: gust }, uSheenAmt: { value: sheen }, uRootShade: { value: rootShade }, uTipLight: { value: tipLight }, uBacklight: { value: backlight }, uGlow: { value: glow },
-      uFlowers: { value: flowers }, uStalks: { value: stalks }, uTread: { value: tread },
+      uFlowers: { value: flowers }, uStalks: { value: stalks }, uTread: { value: tread }, uLitter: litter,
       uShadeT: C(colors[0]), uMidT: C(colors[1]), uLightT: C(colors[2]), uDryShadeT: C(D[0]), uDryMidT: C(D[1]), uDryLightT: C(D[2]),
     },
     vertexShader: /* glsl */`
@@ -171,7 +172,7 @@ export function grass({ height, mask, colors, lush = null, dry = null, spacing =
     uniform vec3 uCenter, uHole, uLightDir, uShadeT, uMidT, uLightT, uDryShadeT, uDryMidT, uDryLightT, uTread[${TREADS}]; uniform vec2 uWind;
     attribute vec2 aOffset; attribute vec4 aRand;
     varying vec3 vWorld, vBody, vRootC, vTipC; varying float vH, vNL, vBack;
-    ${GLSL_LIB}${NOISE}${height.glsl('terrainH')}${mask.glsl('grassMask')}${lush ? lush.glsl('grassLush') : 'float grassLush(vec2 p){ return 1.0; }\n'}
+    ${GLSL_LIB}${NOISE}${height.glsl('terrainH')}${mask.glsl('grassMask')}${lush ? lush.glsl('grassLush') : 'float grassLush(vec2 p){ return 1.0; }\n'}${LEAVES.head}
     void main(){
       gl_Position = vec4(2.0, 2.0, 2.0, 1.0); // (a dropped dab: all its vertices off-screen)
       float span = 2.0 * uRadius;
@@ -211,12 +212,12 @@ export function grass({ height, mask, colors, lush = null, dry = null, spacing =
       float g = gustAt(wxz, wd, uTime * uGust);
       // kinds: a small flower held just above the lawn, a seed head standing out of the dry grass (both in patches)
       float fr = fract(aRand.x * 37.0), kind = 0.0, baseY = 0.0, y = position.y, px = position.x;
-      if (uFlowers > 0. && lu > 0.5 && mow.x < 0.5 && fr < uFlowers * smoothstep(0.6, 0.72, vnoise(wxz * 0.31 + 9.0)) && cover > 0.9) { kind = 1.0; baseY = h * 0.85; h = 0.028 + 0.014 * aRand.y; w = 0.034 + 0.014 * aRand.z; }
+      ${LEAVES.map}${LEAVES.kind}if (uFlowers > 0. && lu > 0.5 && mow.x < 0.5 && fr < uFlowers * smoothstep(0.6, 0.72, vnoise(wxz * 0.31 + 9.0)) && cover > 0.9) { kind = 1.0; baseY = h * 0.85; h = 0.028 + 0.014 * aRand.y; w = 0.034 + 0.014 * aRand.z; }
       else if (uStalks > 0. && lu < 0.5 && fr < uStalks * smoothstep(0.45, 0.7, vnoise(wxz * 0.17 + 3.0)) && cover > 0.9) { kind = 2.0; h = h * 1.5 + 0.12; w = 0.05; px *= y > 0.6 ? 1.0 : 0.22; }
       // lean: a clump leans one way (mostly downwind), a gust lays it further over; slow, no flutter
       float ca = cl.x * 6.2831;
       vec2 ld = normalize(wd * 1.0 + vec2(cos(ca), sin(ca)) * 0.6 - gClumpTo / max(tod, 1e-3) * (uTuft * 2.2 * smoothstep(0.03, 0.25, tod)) + (aRand.xz - 0.5) * 0.6);
-      float th = (uLean * (0.6 + 0.8 * fract(aRand.y * 5.3)) + ws * (0.1 + 0.5 * g) + sin(uTime * 1.1 + cl.y * 6.2831 + wxz.x * 0.2) * 0.06 * ws) * (kind > 0.5 ? 0.35 : 1.0);
+      float th = (uLean * (0.6 + 0.8 * fract(aRand.y * 5.3)) + ws * (0.1 + 0.5 * g) + sin(uTime * 1.1 + cl.y * 6.2831 + wxz.x * 0.2) * 0.06 * ws) * (kind > 0.5 ? 0.35 : 1.0);${LEAVES.lie}
       vec2 part = vec2(0.0);
       if (uTread[0].z > 0.0) { // (only the ring round you is trodden; one shader for both rings all the same)
       float press = 0.0; // feet and wheels: dabs under them lie down, dabs beside them part a little; they spring back as the trail fades
@@ -234,13 +235,13 @@ export function grass({ height, mask, colors, lush = null, dry = null, spacing =
       wp += side * (px * w);
       // colour: flat mixes per dab. Body = the turf's colour here (exactly the ground's); the root steps to the shade
       // mix, tips that catch the light (more of them inside a gust) step to the light mix. Both ease off with distance.
-      vec3 body = turfColor(mix(uDryMidT, uMidT, lu), mix(uDryLightT, uLightT, lu), tint, g, uSheenAmt);
+      vec3 body = turfColor(mix(uDryMidT, uMidT, lu), mix(uDryLightT, uLightT, lu), tint, g, uSheenAmt);${LEAVES.tint}
             float lightHere = smoothstep(0.2, 0.5, vnoise(wxz * 0.27 + 60.0) + 0.35 * g); // (in soft patches a few metres wide: calm stretches between)
       float catchL = smoothstep(0.5, 0.85, aRand.y * 0.55 + cl.y * 0.65 + 0.35 * g) * lightHere * uTipLight * mix(0.5, 1.0, nearK) * (1.0 - 0.55 * mow.x); // (a mown lawn stays one calm carpet)
       vBody = body; vRootC = mix(body, mix(uDryShadeT, uShadeT, lu) * tint, uRootShade * nearK * mix(0.6, 0.8, shag) * (1.0 - 0.6 * mow.x));
       vTipC = mix(body, mix(uDryLightT, uLightT, lu) * tint, catchL);
       if (kind > 0.5) { vec3 fc = kind > 1.5 ? mix(uDryLightT, vec3(0.93, 0.86, 0.66), 0.5) * tint : (aRand.z > 0.45 ? vec3(0.93, 0.92, 0.86) : vec3(0.95, 0.8, 0.3)) * mix(0.4, 1.0, min(uShadowOn, 1.0));
-        vTipC = fc; if (kind < 1.5) { vBody = fc; vRootC = fc; } }
+        vTipC = fc; if (kind < 1.5) { vBody = fc; vRootC = fc; } }${LEAVES.colour}
       float day = min(uShadowOn, 1.0), fwd = max(dot(-V, uLightDir), 0.0);
       vBack = day * (uBacklight * fwd * fwd * fwd + uGlow * (0.3 + 0.7 * fwd * fwd)); // translucency: looking toward the sun the upper blade glows
       vNL = dot(normalize(vec3(-gTurfGrad.x, 1.0, -gTurfGrad.y)), uLightDir); // lit as the ground under it is

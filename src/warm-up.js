@@ -11,7 +11,7 @@ import { blobMaterial, impostorMat } from './forest.js';
 import { bakeMat } from './sky-clouds.js';
 import { grassLayer } from './nature.js';
 import { terrain } from './terrain.js';
-import FOLIAGE from './foliage-presets.js';
+import FOLIAGE from './season.js';
 import * as ground from './ground.js';
 import * as edge from './world-edge.js';
 import * as props from './props.js';

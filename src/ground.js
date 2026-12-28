@@ -6,7 +6,7 @@ import { raised } from './bridges.js';
 import { U, FOG, SHADOW, styleMat } from './kit.js';
 import { LIGHT } from './light.js';
 import { NOISE } from './nature.js';
-import FOLIAGE from './foliage-presets.js';
+import FOLIAGE, { GROUND_LEAVES, litter } from './season.js';
 import { ASPHALT, canvas, collectNoGrass, GLOBAL, GS, GX0, GZ0, paintGroundInto, paintMaskInto, PAVING, ROADS, setPlazas } from './ground-paint.js';
 import { onPage } from './paint-thread.js';
 import { isMobile } from './touch.js';
@@ -263,7 +263,7 @@ export function groundMat(gp, turfFar) {
       uGroundM: { value: gp.mgTex }, uMaskM: { value: gp.mmTex }, uRectM: { value: gp.rectM },
       uRect: { value: new THREE.Vector3(GX0, GZ0, GS) }, uField: C(FIELD), uAsphalt: C(ASPHALT),
       uTurfFar: turfFar, uGustK: { value: new THREE.Vector2(G.shared.gust, G.shared.sheen) },
-      uLushA: C(LUSH[0]), uLushB: C(LUSH[1]), uLushS: C(LUSH[2]), uDryA: C(DRY[0]), uDryB: C(DRY[1]), uDryS: C(DRY[2]) },
+      uLitter: litter, uLushA: C(LUSH[0]), uLushB: C(LUSH[1]), uLushS: C(LUSH[2]), uDryA: C(DRY[0]), uDryB: C(DRY[1]), uDryS: C(DRY[2]) },
     vertexShader: /* glsl */`varying vec3 vWorld, vN;
       void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vWorld = wp.xyz; vN = normal; gl_Position = projectionMatrix * viewMatrix * wp; }`,
     fragmentShader: /* glsl */`${FOG}${SHADOW}
@@ -273,7 +273,7 @@ export function groundMat(gp, turfFar) {
     ${LIGHT}
     ${WINDOW_W}
     ${CUBIC}
-    ${NOISE}
+    ${NOISE}${GROUND_LEAVES.head}
     void main(){
       vec2 p = vWorld.xz, uv = (p - uRect.xy) / uRect.z;
       bool inside = all(greaterThan(uv, vec2(0.0))) && all(lessThan(uv, vec2(1.0)));
@@ -328,7 +328,7 @@ export function groundMat(gp, turfFar) {
         float wear = vnoise(p * 0.055 + 11.0) * 0.55 + vnoise(p * 0.21 + 4.0) * 0.45;
         vec3 ac = uAsphalt * (0.93 + 0.14 * wear) * (1.0 + 0.1 * smoothstep(1.0, 0.8, mk.y));
         col = mix(col, ac, asph);
-      }
+      }${GROUND_LEAVES.main}
       // steep ground (a cut beside a sunken road, a terrace edge): a concrete retaining wall in courses, not a slope with paths
       // smeared down it. By the facet's own slope (vertex normals are smoothed); a bank of grass stays grass up to some 45 degrees,
       // and there the smoothed slope decides, or a long bank would be a patchwork of green and concrete triangles

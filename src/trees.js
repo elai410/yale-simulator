@@ -8,6 +8,7 @@
 // the shape forest() (forest.js) instances and bakes impostors from.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { TURN_GLSL } from './season.js';
 import { styleMat, segGeo, at, rng, U, FOG, SHADOW, CAMFADE, TOON } from './kit.js';
 
 // ---------------------------------------------------------------- broadleaf shading (crowns, impostors, far canopy)
@@ -25,7 +26,7 @@ export const FOLIAGE_GLSL = /* glsl */`
 float fHash(vec2 p){ vec3 a = fract(vec3(p.xyx) * 0.1031); a += dot(a, a.yzx + 33.33); return fract((a.x + a.y) * a.z); } // (no sin(): phones round it differently, and it costs more)
 float fIgn(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 vec3 treeTint(vec3 c, vec2 o){
-  float h = fHash(o), h2 = fract(h * 7.31), h3 = fract(h * 23.71);
+  float h = fHash(o), h2 = fract(h * 7.31), h3 = fract(h * 23.71);${TURN_GLSL}
   c *= mix(vec3(1.07, 1.0, 0.86), vec3(0.88, 0.98, 1.10), h) * mix(0.8, 1.12, h2); // cool blue-greens to a few warmer ones: never yellow
   return mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, mix(0.78, 1.06, h3));
 }
