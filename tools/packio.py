@@ -21,6 +21,7 @@ DTM = np.load(f'{RAW}/dtm_core.npy').astype(np.float64)
 FILLED = [  # holes the scan has and the game should not (x, z): closed as level as the land around them allows
     [(380, -753), (391, -753), (399, -748), (399, -738), (396, -731), (392, -724), (389, -716), (387, -708), (378, -705), (370, -709), (368, -716), (370, -723), (372, -728), (376, -734), (378, -741), (378, -748)],  # between Sloane and Kline Tower: a building pit in 2023
     [(414.6, -813.2), (433.8, -807.8), (429.2, -792.6), (409.2, -797.6)],                  # north of Kline Tower: a light well behind a wall, which landmarks/laboratories.js draws
+    [(126, 541), (146, 552), (168, 563), (175, 521), (186, 521), (222, 543), (240, 547), (248, 572), (243, 592), (230, 606), (210, 606), (184, 617), (166, 609), (148, 596), (116, 576), (116, 560)],  # the block of Chapel, Church, Center and Orange Street: pits up to 4 m deep under and between its houses, two of them in the pavement (848 Chapel was a building site)
 ]
 
 
