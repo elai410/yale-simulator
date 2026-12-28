@@ -131,6 +131,20 @@ MENDED = [  # what the survey could not see or has wrong, put right by hand (x, 
     ('lawn', [(403.6, -1015.8), (400.9, -1020.9), (376.3, -1027.6), (372.4, -1012.2), (379, -1011.4), (391.7, -1007.8), (393.3, -1013.6), (402.4, -1011.2)]),  # the bed and the high wall north of it: the car park ends behind the wall
     ('walk', [(626.2, -812.6), (630, -821.8), (633.9, -821.2), (630.3, -810.2), (628.3, -811)]),  # the corner of Whitney Avenue is sidewalk
     ('walk', [(600.6, -810.9), (623.9, -803.9), (623.4, -801.8), (600.0, -808.6)]),  # the walk on the south side of the way in
+    ('walk', [(171.8, 527.7), (221.5, 554.5), (224.0, 550.0), (174.2, 523.2)]), ('walk', [(149.1, 596.6), (169.2, 607.4), (171.1, 604.0), (151.0, 593.2)]),  # Chapel Street from 848 to 808, and Center Street behind 848: pavement up to the walls (street pictures of 2024 and 2025)
+    # Hillhouse, Prospect and Canal Street, second round (the state's air photograph of March 2023, 7.5 cm)
+    ('walk', [(-127.4, -566.35), (41.9, -522.35), (41.5, -520.3), (-127.8, -564.2)]),  # Canal Street, south side: the pavement along the cemetery wall, from Ashmun Street to the crossing by the Health Center
+    ('walk', [(164.3, -384.4), (167.2, -381), (170.1, -376.2), (173.1, -372.5), (176.1, -370.6), (179.6, -369), (185.3, -368.7), (188.3, -366.5), (189.2, -363.8), (188.4, -361.2), (187.6, -358.6), (187.3, -355.1), (185.4, -355.6), (185.5, -356.7), (182.2, -359.7), (182.7, -360.5), (163.2, -382.8)]),  # and round the cemetery's corner into Prospect Street
+    ('foot', [(192.9, -311), (193.8, -316), (203.8, -315.2), (203.6, -307.8), (198.5, -310)]), ('foot', [(187.8, -284.3), (189, -290.7), (194, -289.7), (192.9, -283.4)]),  # to the doors of Malone, and of the engineering building south of it
+    ('foot', [(182.6, -133.4), (184.6, -136.2), (190.5, -132.8), (189.2, -129.4)]),  # the steps of Sheffield-Sterling-Strathcona Hall on Grove Street
+    ('foot', [(259.6, -116.8), (267.2, -114.8), (272.7, -116.2), (270.3, -107.2), (265.6, -108.9), (263.6, -109.2), (258, -110.6)]),  # Warner House: from the kerb to the steps
+    ('foot', [(8, -541.3), (9.1, -546), (6.7, -547), (7.7, -550.4), (21, -548), (19.5, -542), (17.9, -543.6), (16.7, -539.4)]), ('lawn', [(11.5, -540.9), (12.4, -540.6), (12.7, -543.2), (16.8, -542.2), (17.5, -544.5), (11.9, -545.8)]),  # the Health Center's stair to Canal Street and the pad beside it, a planted bed between and behind
+    ('walk', [(-1, -623.6), (1.6, -625.9), (4, -626.4), (4, -623.3), (2.7, -622.9), (-1, -621.2)]),  # behind the Health Center: the path went missing for two metres
+    ('foot', [(111, -611.5), (112.8, -620.2), (117, -620.2), (118.6, -611), (117, -608.5), (108, -609)]), ('foot', [(133, -611), (133, -620), (142, -622), (144, -611)]),  # Murray College: to its gate and its door on Sachem Street
+    ('foot', [(375.6, -257.5), (389.6, -249.8), (395.5, -246.6), (377.4, -214.5), (371.5, -217.6), (361.3, -198), (346.7, -204)]),  # Temple Street: where Helen Hadley Hall stood is light bare ground as far as its fence lets one see (June 2026), not a doorstep and lawn
+    ('foot', [(446.46, -283.2), (450.35, -281.6), (447.39, -274.6), (443.52, -276.09)]), ('foot', [(444.97, -286.12), (445.06, -285.22), (445.81, -283.83), (446.46, -283), (450.5, -281.4), (451.68, -282.06), (452.61, -282.61), (453.26, -283.17)]), ('lawn', [(450.6, -281.5), (451.7, -281.9), (449.1, -276), (448.55, -276.8)]),  # Berzelius: a flagged walk, and the pavement curving in to it
+    ('lawn', [(407, -299.7), (410.1, -298.8), (416.9, -287), (414.8, -286.6)]),  # Trumbull Street at Whitney Avenue: a planted corner, no path across it
+    ('walk', [(222.2, -554), (223.1, -558.7), (229.3, -557.5), (228.4, -552.8)]), ('walk', [(200.7, -524.9), (196.7, -525.7), (198, -531.9), (202, -531)]), ('walk', [(197.9, -441), (198.8, -444.8), (203, -443.9), (202.1, -440.1)]),  # Murray's main gate, Franklin's main gate and the gate of the Class of 1964: bluestone as wide as the gate, no grass before it (2017, 2025)
 ]
 
 

@@ -99,7 +99,7 @@ export function build(k) {
 
   // ---- the Loria Center: a limestone box held out over the pavement, zinc beside and beneath it, a curved room of glass over the door
   k.home(-361, 164);
-  const L = f.at(-3.18, -27.08, 0, 0.2), lbox = boxes(L), Y = (x, z) => L.at(x, z, 90), zinc = stuff(k, ZINC[1].wall, { mat: 'metal', roof: ZINC[1].roof }), lime = stuff(k, '#c9c0b0', { mat: 'ashlar', roof: '#b9b2a5' }), steel = stuff(k, '#a4a9ad'), clear = stuff(k, '#b4b8b9', { glass: '#4f5c65', win: { type: 'ribbon' } });
+  const L = f.at(-3.18, -27.08, 0, 0.2), lbox = boxes(L), Y = (x, z) => L.at(x, z, 90), zinc = stuff(k, ZINC[1].wall, { mat: 'metal', roof: ZINC[1].roof }), lime = stuff(k, '#e3dfd6', { mat: 'ashlar', roof: '#b9b2a5' }), steel = stuff(k, '#a4a9ad'), clear = stuff(k, '#b4b8b9', { glass: '#4f5c65', win: { type: 'ribbon' } });
   lbox(12.7, 23.4, -2.45, 1.5, -1.5, 23.6, zinc, 'fr'); lbox(12.7, 23.5, -2.45, 1.6, 23.6, 24.6, steel, 'fr'); lbox(12.7, 18.7, 1.5, 7.8, -1.5, 23.8, zinc, 'fr'); lbox(12.7, 18.8, 1.6, 7.8, 23.8, 24.6, steel, 'fr'); lbox(12.7, 22.3, -14.9, -2.4, -1.5, 6.8, zinc, 'rb');
   // its front with the six windows let into it, and the corner cut away for more
   const front = Y(26.2, -9), hole = (y0, y1, x0, x1) => front.face([[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]], lime, { out: [0, 0, 1] }); hole(6.7, 12.7, -6.6, 6.6); hole(22, 24.5, -6.6, 6.6); hole(12.7, 22, -6.6, -3.56); hole(12.7, 22, 0.02, 5.3);
