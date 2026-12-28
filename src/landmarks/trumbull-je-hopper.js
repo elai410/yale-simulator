@@ -17,7 +17,7 @@ const T0 = { wall: '#ab9779', roof: ROOF, trim: '#cfc2a6', doorCol: '#8a5631' },
 export const name = 'Trumbull, Jonathan Edwards and Hopper';
 export const styles = {
   r3634728: ['gothic', T0], m6345: ['gothic', { ...T0, crenel: 0, win: { type: 'none' } }], w363808899: ['gothic', J0], w981830404: ['brickGothic', {}], r2840328: ['gothic', H0], m6338: ['brickGothic', { wall: '#9c5743', base: null }],
-  w215319809: ['georgian', {}], w39360789: ['georgian', { wall: '#a2674f', win: { w: 1.2, h: 1.8, sp: 2.9 } }], w215319808: ['brickGothic', { wall: '#a2644c' }], w224973107: ['georgian', { win: { type: 'shutter' }, shut: '#2f4a3c' }], r5463450: ['georgian', { wall: '#a05e49' }], m6324: ['georgian', { wall: '#a05e49' }],
+  w215319809: ['georgian', {}], w39360789: ['georgian', { wall: '#a2674f', win: { w: 1.2, h: 1.8, sp: 2.9 } }], w215319808: ['brickGothic', { wall: '#a2644c' }], w224973107: ['brickGothic', { wall: '#a3796a', roof: '#6b7078', base: null, crenel: 0 }], r5463450: ['georgian', { wall: '#a05e49' }], m6324: ['georgian', { wall: '#a05e49' }],
 };
 // where the scan went astray: a roof of Trumbull's that ran up to a spike; boxes on the roofs of Edwards and Hopper that are gables
 const hole = (F, x, z, a = 0.13, b = a) => place(...F)([[x - a, z - b], [x + a, z - b], [x + a, z + b], [x - a, z + b]]);
