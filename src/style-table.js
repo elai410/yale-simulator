@@ -11,7 +11,7 @@ export const COLS = 128, TEX = 9; // styles per line of the texture; texels per 
 export const ROW = TEX * 4; // numbers per style
 
 export class StyleTable {
-  constructor(cap = 16384) { this.n = 0; this.cap = cap; this.data = new Float32Array(cap * ROW); this.changed = null; } // changed(): called after every new row
+  constructor(cap = 20480) { this.n = 0; this.cap = cap; this.data = new Float32Array(cap * ROW); this.changed = null; } // changed(): called after every new row
   add(S, seed = 0) { // -> the row a vertex refers to
     if (this.n >= this.cap) throw new Error('the style table is full');
     const i = this.n++, o = i * ROW, D = this.data, w = S.win ?? { type: 'none', w: 1, h: 1, sp: 4, sill: 1 }, fh = S.floorH ?? 3.4, h = Math.min(w.h, fh - 0.45);
@@ -22,4 +22,4 @@ export class StyleTable {
     this.changed?.(); return i;
   }
 }
-export const styles = new StyleTable(/[?&]lab=/.test(globalThis.location?.search ?? '') ? 65536 : 16384); // (in the lab every file has rows of its own: labs/landmarks.js)
+export const styles = new StyleTable(/[?&]lab=/.test(globalThis.location?.search ?? '') ? 65536 : 20480); // (in the lab every file has rows of its own: labs/landmarks.js)
