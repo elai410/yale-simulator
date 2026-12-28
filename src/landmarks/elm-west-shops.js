@@ -1,11 +1,11 @@
 // Elm Street west of Park: the black corner house of 338 Elm (after a photograph of 29 December 2022, Yale Alumni Magazine) and the white wall of 344 (Mark Morosse, on secretimages.org, by 2019). The walls and
-// roofs behind are the survey's. The restaurant of 338 is said to have closed, so its name, its banner, the ivy and the strings of lights are left out; its west and south sides, and the fronts of
-// 340 to 342, are in no photograph and stay plain.
+// roofs behind are the survey's. The restaurant of 338 is said to have closed, so its name, its banner, the ivy and the strings of lights are left out; its Park Street side is after
+// Google Street View of August 2024 and June 2025. Its west and south sides, and the fronts of 340 to 342, are in no photograph and stay plain.
 import { pane, slab, stuff } from './arts-parts.js';
 
 export const name = 'Elm Street west of Park';
 const bare = (wall, o = {}) => ['georgian', { wall, mat: 'brick', trim: wall, roof: '#4a4b4d', roofMat: 'flat', door: 0, base: null, cornice: null, eave: 0, win: { type: 'none', w: 1, h: 1, sp: 4, sill: 1 }, ...o }];
-const INK = '#2f3136', IVORY = '#d9d7cf';
+const INK = '#363433', IVORY = '#d9d7cf';
 export const styles = {
   w249442347: bare(INK), m4891: bare(INK, { mat: 'plain' }), w249314134: bare(IVORY, { mat: 'ashlar', roof: '#81777a', roofMat: 'metal' }),
   m4890: ['georgian', { wall: '#8e9aa6', mat: 'clapboard', trim: '#eeeeea', roof: '#8a837b', roofMat: 'shingle' }], // 340 to 342: its side is seen beside 344
@@ -26,6 +26,7 @@ export function build(k) {
       for (let i = 0; i < 41; i++) { const x = a + i * 0.4; quad(n, [[x, 2.46, Z + 0.01], [x + 0.2, 2.46, Z + 0.01], [x + 0.2, 3.61, 0.05], [x, 3.61, 0.05]], frame); } }
     const e = wall(o, [6.1, 6], [6.1, 1.6], 1.8); glass(e, 1.7, 2.8, 5.45, 7.2, 0.04, glazed('#6d4238'), 3, 3); slab(e.near, 0, 4.4, 4.85, 5.05, 0, 0.07, ink);
     const p = wall(o, [8, 13.9], [7.9, 6], 1.8), q = wall(o, [7.9, 6], [6.1, 6], 1.8); slab(p.near, 0, 7.9, 4.35, 4.6, 0, 0.07, ink); slab(p, -0.02, 7.92, 6.75, 6.9, 0, 0.1, edge);
+    quad(p, [[2.1, -0.3, 0.03], [3.9, -0.3, 0.03], [3.9, 2.05, 0.03], [2.1, 2.05, 0.03]], paint('#191a1c')); slab(p.near, 2, 4, 2.05, 2.25, 0, 0.06, frame); for (const [a, b] of [[0.3, 1.5], [4.05, 4.75]]) { slab(p, a, b, -0.3, 0.5, 0.25, 0.55, frame); p.near.dome((a + b) / 2, 0.52, 0.42, 0.45, 0.5, paint('#7c7a4c'), { n: 7, m: 3, flags: F.PLAIN }); } // a dark entry, two troughs of plants
     q.near.face(Array.from({ length: 12 }, (_, i) => [0.95 + 0.34 * Math.cos(i * Math.PI / 6), 5.5 + 0.34 * Math.sin(i * Math.PI / 6), 0.03]), frame, { flags: F.PLAIN, out: OUT }); // a round window
     // the glazed corner: dark frames, a flat roof with a deep edge, a base striped aslant in black and white
     for (const [a, b, w, door] of [[[7.9, 5.9], [7.9, 1.6], 4.3, 9], [[7.9, 1.6], [6.1, 1.6], 1.8, 1]]) { const g = wall(o, a, b, 1.8), m = g.near, c = door === 1 ? 2 : 3;
