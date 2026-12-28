@@ -43,6 +43,18 @@ export function saybrookPorch(Y, s) {
   for (const [x, L] of [[-2.55, 1.35], [1.5, 2.05]]) for (const y of [2.6, 6.05]) w.open(x, y, 0, y < 3 && L > 2 ? 2.7 : L, 1.6, tudor, { m: 0.15 }); m.box(0, 0.06, 7.2, 0.14, 5.5, 5.66, lime, { flags: g.k.F.TRIM });
 }
 
+// Elm Street, the tall gable between the porch and the great arches (June 2025): a round bay of two storeys on a rounded corbel, a pair of lights
+// either side under it, three narrow windows low down. Leaves hide the peak and the left edge: plain.
+export function saybrookElmGable(Y, s) {
+  const { stone, lime, leaded, dark } = s, g = Y.at(-24.8, -24.65, 180), n = g.near, z = 0.3; gable(g, 4.3, 4.2, 13.65, 13.65, 19.1, 0.6, [[4.9, 0.5], [12.4, 0.3]], s);
+  const bow = (w, d) => { const R = (w * w / 4 + d * d) / (2 * d), A = Math.asin(w / 2 / R); return Array.from({ length: 6 }, (_, i) => { const a = (i / 2.5 - 1) * A; return [Math.sin(a) * R, z + Math.cos(a) * R - R + d]; }); }, c = g.at(-0.4, 0), m = c.near, r = bow(2.9, 0.75);
+  c.prism(r, 8.4, 14.6, stone, { plain: true, sides: j => j === 5 ? false : null }); c.loft(bow(1.3, 0.12), 7.2, r, 8.4, lime, { flags: g.k.F.PLAIN }); for (const [y, h] of [[8.35, 0.18], [9.5, 0.14], [11.5, 0.16], [12.4, 0.14], [14.5, 0.16]]) m.band(r, y, h, 0.08, lime);
+  for (const y of [9.75, 12.65]) for (let i = 0; i < 5; i++) { const [p, q] = [r[i], r[i + 1]]; m.open((p[0] + q[0]) / 2, y, (p[1] + q[1]) / 2, 0.46, 1.55, leaded, { rise: 0.14, m: 0.08, proud: 0.05, turn: Math.atan2(p[1] - q[1], q[0] - p[0]) * 180 / Math.PI }); }
+  for (const x of [-2, 1]) for (const t of [-0.27, 0.27]) n.open(x + t, 5.6, z, 0.42, 1.3, leaded, { rise: 0.14, m: 0.12 }); for (const x of [-1.9, -0.4, 1.1]) n.open(x, 2.75, z, 0.46, 1.25, leaded, { m: 0.13 });
+  n.box(0, z + 0.05, 7.6, 0.12, 4.75, 4.9, lime, { flags: g.k.F.TRIM });
+  Y.at(-29.62, -25.26, 90).near.open(0, 1.3, 0, 0.95, 1.8, dark, { rise: 0.45, m: 0.16 }); // a small dark arch beside the porch
+}
+
 // High Street: a bay window of two storeys high up under a traceried window, flat mullioned lights below it
 export function branfordGable(B, s) {
   const { stone, lime, tudor, tracery, leaded, niche } = s, g = B.at(53.06, -9.28, 90), n = g.near; gable(g, 3.88, 3.75, 14, 14.2, 19.05, 1.4, [[5.2, 0.95], [9.2, 0.7], [13, 0.4]], s);
