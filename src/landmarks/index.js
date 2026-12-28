@@ -97,6 +97,7 @@ import * as oldCampus from './old-campus.js';
 import * as oldCampusStatues from './old-campus-statues.js';
 import * as olmo from './olmo.js';
 import * as osborn from './osborn.js';
+import * as parkStreet from './park-street.js';
 import * as payneWhitney from './payne-whitney.js';
 import * as peabody from './peabody.js';
 import * as phelps from './phelps.js';
@@ -164,7 +165,7 @@ export const LANDMARKS = [
   federalCourthouse, federalPlaza, gardenSculptures, greeley, green, greenChurches, greenFence, greenHall, hallOfRecords, harkness, healthCenter, hillhouse17, hillhouseLower, lockStreet, trumbullNorth, whitney, whitneyGrove, highStreetGate, hillhouse,
   hillhouseEast, hillhouseEconomics, hospital, houses, humanities, ingalls, isps, jeCourtyard, kline, kroon, laCasa, laboratories, lanmanWright, lawSchool,
   linslyChittenden, louisLunch, luceHall, marshHall, medical, morseCourt, morseStiles, motw, murrayCourts, murrayFranklin, nacc, oldCampus, oldCampusStatues, olmo, churchElm, collegeWall, whitneyAvenue, chapelOrange, orangeStreet, templeWhitney, whitneyRow, orangeCourt, trumbullStreet, chapelState, chapelArchive, collegeStreetHalls, audubonStreet, osborn,
-  payneWhitney, peabody, phelps, piersonCourts, powerPlant, publicLibrary, rayTompkins, rosenkranz, roseWalk, rudolph, saybrookCourts, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys,
+  parkStreet, payneWhitney, peabody, phelps, piersonCourts, powerPlant, publicLibrary, rayTompkins, rosenkranz, roseWalk, rudolph, saybrookCourts, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys,
   stations, sterling, stilesCourt, streetChanges, streetHall, tombs, trinityGreen, trumbullJeHopper, trustTower, tsaiCity, unitedChurch, universityTheatre, livingVillage, upperHill, vanderbilt,
   watsonCenter, watsonHall, weirHall, welch, whitmanGate, whitneyNorth, whitneyShops, willoughbys, wolfsHead, woodbridge, yaleBookstore, yorkStreet, yorkCorner, yorkTowers,
 ];
