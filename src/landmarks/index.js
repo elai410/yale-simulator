@@ -82,6 +82,7 @@ import * as laboratories from './laboratories.js';
 import * as lanmanWright from './lanman-wright.js';
 import * as lawSchool from './law-school.js';
 import * as linslyChittenden from './linsly-chittenden.js';
+import * as livingVillage from './living-village.js';
 import * as louisLunch from './louis-lunch.js';
 import * as luceHall from './luce-hall.js';
 import * as marshHall from './marsh-hall.js';
@@ -125,6 +126,7 @@ import * as trustTower from './trust-tower.js';
 import * as tsaiCity from './tsai-city.js';
 import * as unitedChurch from './united-church.js';
 import * as universityTheatre from './university-theatre.js';
+import * as upperHill from './upper-hill.js';
 import * as vanderbilt from './vanderbilt.js';
 import * as watsonCenter from './watson-center.js';
 import * as watsonHall from './watson-hall.js';
@@ -146,6 +148,14 @@ import * as collegeWall from './college-wall.js';
 import * as whitneyAvenue from './whitney-avenue.js';
 import * as chapelOrange from './chapel-orange.js';
 import * as orangeStreet from './orange-street.js';
+import * as templeWhitney from './temple-whitney.js';
+import * as whitneyRow from './whitney-row.js';
+import * as orangeCourt from './orange-court.js';
+import * as trumbullStreet from './trumbull-street.js';
+import * as chapelState from './chapel-state.js';
+import * as chapelArchive from './chapel-archive.js';
+import * as collegeStreetHalls from './college-street-halls.js';
+import * as audubonStreet from './audubon-street.js';
 
 export const LANDMARKS = [
   aacc, afamHouse, artGallery, battell, beinecke, berkeleyWlh, bettsGreenberg, bicentennial, bingham, branfordCourts, branfordSaybrook, bridges, britishArt,
@@ -153,8 +163,8 @@ export const LANDMARKS = [
   crossCampus, sillimanCourt, davenportPierson, divinity, downtown, durfee, dwight, elmStreet, elmWestShops, engineering, evansHall, farnamLawrance,
   federalCourthouse, federalPlaza, gardenSculptures, greeley, green, greenChurches, greenFence, greenHall, hallOfRecords, harkness, healthCenter, hillhouse17, hillhouseLower, lockStreet, trumbullNorth, whitney, whitneyGrove, highStreetGate, hillhouse,
   hillhouseEast, hillhouseEconomics, hospital, houses, humanities, ingalls, isps, jeCourtyard, kline, kroon, laCasa, laboratories, lanmanWright, lawSchool,
-  linslyChittenden, louisLunch, luceHall, marshHall, medical, morseCourt, morseStiles, motw, murrayCourts, murrayFranklin, nacc, oldCampus, oldCampusStatues, olmo, churchElm, collegeWall, whitneyAvenue, chapelOrange, orangeStreet, osborn,
+  linslyChittenden, louisLunch, luceHall, marshHall, medical, morseCourt, morseStiles, motw, murrayCourts, murrayFranklin, nacc, oldCampus, oldCampusStatues, olmo, churchElm, collegeWall, whitneyAvenue, chapelOrange, orangeStreet, templeWhitney, whitneyRow, orangeCourt, trumbullStreet, chapelState, chapelArchive, collegeStreetHalls, audubonStreet, osborn,
   payneWhitney, peabody, phelps, piersonCourts, powerPlant, publicLibrary, rayTompkins, rosenkranz, roseWalk, rudolph, saybrookCourts, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys,
-  stations, sterling, stilesCourt, streetChanges, streetHall, tombs, trinityGreen, trumbullJeHopper, trustTower, tsaiCity, unitedChurch, universityTheatre, vanderbilt,
+  stations, sterling, stilesCourt, streetChanges, streetHall, tombs, trinityGreen, trumbullJeHopper, trustTower, tsaiCity, unitedChurch, universityTheatre, livingVillage, upperHill, vanderbilt,
   watsonCenter, watsonHall, weirHall, welch, whitmanGate, whitneyNorth, whitneyShops, willoughbys, wolfsHead, woodbridge, yaleBookstore, yorkStreet, yorkCorner, yorkTowers,
 ];

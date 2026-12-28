@@ -5,7 +5,7 @@ import { offset, rect } from '../landmark-kit.js';
 export const name = 'Skyline', replaces = ['w218090237', 'w169018090', 'w114615867', 'w39264081', 'm6357'];
 // What the other towers are made of. (Their shapes are the scan's.)
 const flat = { roof: '#a19b91', roofMat: 'flat', cornice: null, base: null, eave: 0, door: 0, ground: 'same' }, punched = (w, h, sp, sill) => ({ type: 'punched', w, h, sp, sill }), sash = (w, h, sp, sill = 0.8) => ({ type: 'sash', w, h, sp, sill });
-const court = ['brownBrick', { ...flat, wall: '#854f3f', trim: '#d9cdb5', win: sash(1.2, 1.9, 2.9), floorH: 4.1, cornice: { h: 1.5, col: '#cfc1a8' } }];
+const court = ['brownBrick', { ...flat, wall: '#c8b399', base: { h: 20, col: '#b5694a' }, trim: '#d9cdb5', win: sash(1.2, 1.9, 2.9), floorH: 4.1, cornice: { h: 1.5, col: '#cfc1a8' } }];
 export const styles = {
   w141129258: court, m5992: court, // Center Court
   w268206544: ['concrete', { ...flat, wall: '#a68b73', trim: '#93795f', mat: 'ribs', glass: '#4b535a', win: punched(1.5, 1.9, 4.6, 0.6), floorH: 2.9 }], // Crawford Manor (Paul Rudolph, 1966), fluted block
