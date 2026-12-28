@@ -4,6 +4,8 @@
 // Beside them, on Park Street: the front and the white steeple of Saint Thomas More.
 import { headAt, ngon, offset, rect } from '../landmark-kit.js';
 import { BLINDS, COURTS, DORMERS } from './college-roofs.js';
+import { edwardsYork } from './edwards-york.js';
+import { edwardsYorkEnd } from './library-walk-gates.js';
 import { archRing, block, brickStack, chimney, copper, doorway, dormers, gardenWall, gatehouse, gateway, gold, grille, iron, ironGate, lantern, onLand, oriel, place, portal, roundel, shield, skin } from './college-parts.js';
 import { trumbullStreet } from './elm-trumbull.js';
 import { edwardsWalkGate, trumbullNameGate, trumbullTGate } from './college-gates.js';
@@ -100,7 +102,7 @@ export function build(k) {
   end(J.at(-52.58, -9.25, -90), 4.5, 4, [9.7, 10.3], 15.8, JG, { w: 3, d: 0.75, rows: [[4.4, 1.7], [7.7, 1.7]], top: 10.2, lan: 0, attic: 2.2, at: 11.2 }); end(J.at(-52.02, 35.37, -90), 3.9, 3.9, [10.5, 10.5], 15.8, JG, { w: 3, d: 0.75, rows: [[4.4, 1.7], [7.7, 1.7]], top: 10.2, lan: 0, attic: 2.2, at: 11.2 });
   end(J.at(-46.82, 41.1), 3.67, 4.5, [10.8, 9.7], 15.8, JG, { w: 0, lan: 0, slit: 0 }); { const g = J.at(-46.82, 41.4).near; g.open(0, 9.2, 0, 2.6, 4, tudor, { rise: 1.6, m: 0.3 }); for (const x of [-1.3, 1.3]) for (const y of [1, 4.4]) g.open(x, y, 0, 1.3, 1.7, tudor, { m: 0.2 }); }
   block(J, -52.13, 31.06, 0.3, 0.8, -1.5, 8.8, JG, 'fblt'); block(J, -52.13, 18.86, 0.24, 1.5, -1.5, 8.8, JG, 'fblt'); { const g = J.at(-52.02, 14.51, -90); end(g, 4.15, 4.15, [11.7, 11.9], 15.8, JD, { w: 0, lan: 0, back: 5, from: 4 }); for (const x of [-1.75, 1.75]) for (const y of [4.5, 7.75, 10.9]) g.open(x, y, 0.3, 1.5, 1.7, tudor); } // (brick: photograph of August 2023) // a gable over the gate, where the scan saw boxes
-  ironGate(gateway(J, -52, 15.96, -90, lime, { W: 4.4, orders: 2, dep: 0.2 }), 2.6, 2.2, -0.12, { spring: 2.46, rise: 0.94 }); gateway(J, -40.73, -37.52, 180, lime, { W: 4.2, orders: 2, dep: 0.2, lamps: 2.2 }); for (const [x, z, a] of [[-41.78, 15.5, 90], [-40.29, -31.9, 0], [38.68, -33.64, 0]]) gateway(J, x, z, a, lime, { ring: true });
+  ironGate(gateway(J, -52, 15.96, -90, lime, { W: 4.4, orders: 2, dep: 0.2 }), 2.6, 2.2, -0.12, { spring: 2.46, rise: 0.94 }); edwardsYorkEnd(J, -40.73, -37.52, lime); edwardsYork(J, { stone: JG, lime, tudor, leaded }); for (const [x, z, a] of [[-41.78, 15.5, 90], [-40.29, -31.9, 0], [38.68, -33.64, 0]]) gateway(J, x, z, a, lime, { ring: true });
   // the gate on Library Walk, its gable half lost in the scan: a carved band and a four-light window over the arch, whose head is shut with iron; low walls along the walk
   { const g = gatehouse(J, 37.96, -41.1, 180, 2.6, 1.85, 1.6, JG, lime, { c: -0.28, a: 2.87, b: 2.45, y: 9.7, el: 6.15, er: 6.6, back: 5.6, gap: 0.4, dep: 0.13, bw: [0.95, 0.5], tops: [5.8, 5.4] }), { Z, up } = g, n = g.near; const head = (x, y, r) => y + headAt(x, 1.31, r); for (let i = -5; i < 5; i++) { const [p, q] = [i, i + 1].map(v => 1.31 * Math.sin(v * Math.PI / 10)); n.face([[p, head(p, 1.68, 0.77), 0.4], [q, head(q, 1.68, 0.77), 0.4], [q, head(q, 1.88, 1.62), 0.4], [p, head(p, 1.88, 1.62), 0.4]], dark, { out: [0, 0, 1] }); } lantern(g, 0, 2.62, 0.56, { r: 0.15, h: 0.42, hang: 0.3 });
     edwardsWalkGate(g, 2.6, Z, 4.1 + up, lime); g.open(-0.1, 4.85 + up, Z, 2.16, 1.65, tudor, { m: 0.2, proud: 0.09 }); block(n, -0.28, Z + 0.06, 4.15, 0.12, 7.02 + up, 7.18 + up, lime, 'flrtu'); n.open(-0.28, 7.7 + up, Z, 0.24, 0.8, leaded, { m: 0.12 }); }

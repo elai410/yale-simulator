@@ -4,13 +4,13 @@
 import { block, chimney, oriel, shield } from './college-parts.js';
 
 // a coped gable, its peak at x = 0: a metres to the left, b to the right, the eaves yl and yr; corner buttresses stepped at `steps`
-function gable(f, a, b, yl, yr, y, back, steps, { stone, lime }) {
+export function gable(f, a, b, yl, yr, y, back, steps, { stone, lime }) {
   const F = f.k.F, n = f.near, z = 0.3; f.face([[0, y, z], [-a, yl, z], [-a, -1.5, z], [b, -1.5, z], [b, yr, z]], stone, { out: [0, 0, 1] });
   for (const [t, e, h] of [[-1, a, yl], [1, b, yr]]) {
     f.face([[t * e, -1.5, z], [t * e, h, z], [t * e, h, -back], [t * e, -1.5, -back]], stone, { out: [t, 0, 0] });
     const u = (y - h) / e, C = [[t * (e + 0.12), h - 0.12 * u + 0.12], [0, y + 0.16], [0, y - 0.2], [t * (e - 0.12), h + 0.12 * u - 0.3]];
     n.face(C.map(p => [...p, z + 0.09]), lime, { flags: F.TRIM, out: [0, 0, 1] }); n.face([[...C[0], z + 0.09], [...C[1], z + 0.09], [...C[1], -0.2], [...C[0], -0.2]], lime, { flags: F.TRIM, out: [t, 1, 0] });
-    f.buttress(t * (e - 0.5), z, -1.5, steps.at(-1)[0], 0.95, 0.9, stone, { steps });
+    if (steps) f.buttress(t * (e - 0.5), z, -1.5, steps.at(-1)[0], 0.95, 0.9, stone, { steps });
   }
 }
 
