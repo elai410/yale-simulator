@@ -82,6 +82,7 @@ import * as laboratories from './laboratories.js';
 import * as lanmanWright from './lanman-wright.js';
 import * as lawSchool from './law-school.js';
 import * as linslyChittenden from './linsly-chittenden.js';
+import * as livingVillage from './living-village.js';
 import * as louisLunch from './louis-lunch.js';
 import * as luceHall from './luce-hall.js';
 import * as marshHall from './marsh-hall.js';
@@ -125,6 +126,7 @@ import * as trustTower from './trust-tower.js';
 import * as tsaiCity from './tsai-city.js';
 import * as unitedChurch from './united-church.js';
 import * as universityTheatre from './university-theatre.js';
+import * as upperHill from './upper-hill.js';
 import * as vanderbilt from './vanderbilt.js';
 import * as watsonCenter from './watson-center.js';
 import * as watsonHall from './watson-hall.js';
@@ -152,8 +154,8 @@ export const LANDMARKS = [
   crossCampus, sillimanCourt, davenportPierson, divinity, downtown, durfee, dwight, elmStreet, elmWestShops, engineering, evansHall, farnamLawrance,
   federalCourthouse, federalPlaza, gardenSculptures, greeley, green, greenChurches, greenFence, greenHall, hallOfRecords, harkness, healthCenter, hillhouse17, hillhouseLower, lockStreet, trumbullNorth, whitney, whitneyGrove, highStreetGate, hillhouse,
   hillhouseEast, hillhouseEconomics, hospital, houses, humanities, ingalls, isps, jeCourtyard, kline, kroon, laCasa, laboratories, lanmanWright, lawSchool,
-  linslyChittenden, louisLunch, luceHall, marshHall, medical, morseCourt, morseStiles, motw, murrayCourts, murrayFranklin, nacc, oldCampus, oldCampusStatues, olmo, churchElm, collegeWall, whitneyAvenue, chapelOrange, orangeStreet, osborn,
+  linslyChittenden, livingVillage, louisLunch, luceHall, marshHall, medical, morseCourt, morseStiles, motw, murrayCourts, murrayFranklin, nacc, oldCampus, oldCampusStatues, olmo, churchElm, collegeWall, whitneyAvenue, chapelOrange, orangeStreet, osborn,
   payneWhitney, peabody, phelps, piersonCourts, powerPlant, publicLibrary, rayTompkins, rosenkranz, roseWalk, rudolph, saybrookCourts, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys,
-  stations, sterling, stilesCourt, streetChanges, streetHall, tombs, trinityGreen, trumbullJeHopper, trustTower, tsaiCity, unitedChurch, universityTheatre, vanderbilt,
+  stations, sterling, stilesCourt, streetChanges, streetHall, tombs, trinityGreen, trumbullJeHopper, trustTower, tsaiCity, unitedChurch, universityTheatre, upperHill, vanderbilt,
   watsonCenter, watsonHall, weirHall, welch, whitmanGate, whitneyNorth, whitneyShops, willoughbys, wolfsHead, woodbridge, yaleBookstore, yorkStreet, yorkTowers,
 ];
