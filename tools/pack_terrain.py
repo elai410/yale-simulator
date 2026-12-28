@@ -37,6 +37,7 @@ MENDED = [(x, z, y) for y, spots in COURT.items() for x, z in spots] + [  # and 
     (16, -168, 1), (32, -160, 1.4),                                                  # behind the garden wall beside Beinecke Plaza: the higher garden there, which made two mounds of the level bed before it
 ]
 MENDED += [tuple(c) for c in json.load(open(f'{os.path.dirname(os.path.abspath(__file__))}/trail_corners.json'))]  # the canal trail's cutting and its underpass below Prospect Street: src/trail-decks.js carries the streets over it
+MENDED += [tuple(c) for c in json.load(open(f'{os.path.dirname(os.path.abspath(__file__))}/science_hill_corners.json'))]  # the Living Village's court, and the land beside the new laboratory, garage and safety building, graded after the scan of 2023
 for x, z, y in MENDED: D4[(z - CORE['z0']) // 4, (x - CORE['x0']) // 4] = ZERO + y
 write('dtm.tpk.gz', grid(D4, {'x0': CORE['x0'], 'z0': CORE['z0'], 'd': 4, 'nx': D4.shape[1], 'nz': D4.shape[0]}))
 
