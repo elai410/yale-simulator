@@ -26,8 +26,8 @@ const PIERSON = [[-35.5, -40.1, 16.4, 1.2], [-35, -32.6, 16.4], [-35.8, -17.4, 1
 
 export function build(k) {
   const F = k.F, plain = { plain: true }, st = (b, o, win) => k.style(b, { base: null, crenel: 0, cornice: null, ...o, win: { w: 2, h: 5, sp: 9, sill: 1, type: win ?? 'none' } });
-  const G = { wall: '#b5a184', trim: '#d2c5ab', roof: '#6f757b', glass: '#3f4956' }, W = { wall: '#ebe5d8', mat: 'plain', trim: '#ebe5d8', roof: '#6f757b', glass: '#4a5460', doorCol: '#33443d' };
-  const granite = st('gothic', G), lime = st('gothic', { ...G, wall: '#cdc0a6', mat: 'ashlar' }), tudor = st('gothic', G, 'tudor'), leaded = st('gothic', G, 'arched'), panel = st('gothic', { ...G, doorCol: '#a89c84', trim: '#cdc0a6' }, 'door');
+  const G = { wall: '#cac2b2', trim: '#ddd6c8', roof: '#6f757b', glass: '#3f4956' }, W = { wall: '#ebe5d8', mat: 'plain', trim: '#ebe5d8', roof: '#6f757b', glass: '#4a5460', doorCol: '#33443d' };
+  const granite = st('gothic', G), lime = st('gothic', { ...G, wall: '#dbd4c5', mat: 'ashlar' }), tudor = st('gothic', G, 'tudor'), leaded = st('gothic', G, 'arched'), panel = st('gothic', { ...G, doorCol: '#a89c84', trim: '#cdc0a6' }, 'door');
   const brick = k.style('georgian', geo), LOW = k.style('georgian', low), wall = st('georgian', { wall: geo.wall, roof: geo.roof, trim: '#e6dfd0' }), white = st('georgian', W), sash = st('georgian', W, 'sash'), fan = st('georgian', W, 'arched'), door = st('georgian', W, 'door'), louvre = st('georgian', { ...W, doorCol: '#a3aaa8' }, 'louvre'), clock = st('georgian', { ...W, glass: '#3c4a4e', doorCol: '#d0a94f' }, 'clock');
   const round = f => [0, 90, 180, 270].map(a => f.at(0, 0, a)); // a tower's four faces
 
