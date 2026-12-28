@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { U, FOG, SHADOW, CAMFADE, TOON } from './kit.js';
 import { FOLIAGE_GLSL } from './trees.js';
-import { FAR_SHADE } from './season.js';
+import { FAR_MIXES } from './season.js';
 import { blobSectors } from './far-lod.js';
 import { isMobile } from './touch.js';
 
@@ -157,7 +157,7 @@ export function blobMaterial() {
         vec3 n = normalize(vN + vec3(0.0, 0.2 + 0.45 * nz, 0.0));
         float ao = smoothstep(-1.1, 0.25, vLocal.y) * (0.72 + 0.28 * nz);
         vec3 alb = treeTint(vAlb, vOrigin.xz) * (0.9 + 0.14 * nz);
-        vec3 col = foliageLight(alb, ${FAR_SHADE}, vec3(1.45, 1.3, 1.05), n, cloudShadow(vWorld), ao, normalize(vWorld - cameraPosition));
+        vec3 col = foliageLight(alb, ${FAR_MIXES}, n, cloudShadow(vWorld), ao, normalize(vWorld - cameraPosition));
         gl_FragColor = vec4(applyFog(col, vWorld), 1.0);
       }`,
   });
