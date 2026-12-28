@@ -18,6 +18,9 @@ export function build(k) {
 // (in every house x runs along the front to the right, z towards the avenue)
 const house = (k, x, z, deg, y) => { k.home(Math.round(x), Math.round(z)); return k.at(x, z, deg, y).at(0, 0, 270); };
 
+// A garden fence along the avenue: from a to b in pieces that follow the ground, each a stone kerb `h` high with its ironwork from panel(near, w, y)
+function garden(g, z, a, b, kerb, h, panel) { const n = Math.max(1, Math.round((b - a) / 2.4)), w = (b - a) / n; for (let i = 0; i < n; i++) { const p = g.at(a + (i + 0.5) * w, z), y = land(p, 0, 0) + h; block(p, 0, -0.16, w + 0.02, 0.32, y - h - 0.6, y, kerb, 'fblrt'); panel(p.near, w, y); } }
+
 function president(k, { metal, slate, white, pale, brown, tan, brick, pane, light }) { // no. 43
   const s = house(k, 397.55, -464.79, -18.52, -0.3), foot = -3;
   const B = rect(-2.15, 2.3, 15.7, 24.6), W = rect(8.5, 4.45, 5.9, 7.9), R = rect(-2.15, -12.6, 15.7, 5.2), f = s.at(-2.15, 14.6), bays = [-6.25, -3.75, -1.25, 1.25, 3.75, 6.25];
@@ -34,6 +37,13 @@ function president(k, { metal, slate, white, pale, brown, tan, brick, pane, ligh
   // the south wing with its half-timbered front, a flat one at the back
   s.prism(W, foot, 7.9, brick, bare); s.gable(8.5, 4.45, 5.9, 7.9, 7.9, 3.9, slate, { ov: 0.6 }); { const g = s.at(8.5, 8.4); block(g, 0, 0, 5.6, 0.2, 0.7, 7.55, brown, 'flrt'); const h = g.at(0, 0.23).near; for (let i = 0; i < 6; i++) { const x = -2.25 + i * 0.9, c = Array.from({ length: 10 }, (_, j) => { const a = j / 10 * 2 * Math.PI; return [x + Math.cos(a) * 0.36, 6.85 + Math.sin(a) * 0.36, 0]; }); h.face(c, pale, { out: [0, 0, 1] }); if (i % 3 !== 1) { block(h, x, -0.02, 0.68, 0.02, 4.7, 6.1, pale, 'f'); block(h, x, -0.02, 0.68, 0.02, 2.8, 4.2, pale, 'f'); } } windows(g.at(0, 0.2), [-1.35, 1.35], 4.7, 0.7, 1.35, pane, { sill: false, m: 0.05 }); windows(g.at(0, 0.2), [-1.35, 1.35], 1.2, 0.7, 1.7, pane, { sill: false, m: 0.05 }); windows(s.at(11.45, 4.45, 90), [-2.2, 0, 2.2], 4.4, 1, 1.9, pane, { sill: false }); }
   s.prism(R, foot, 7.4, brick, { ...plain, roof: metal }); s.near.band(R, 7, 0.4, 0.14, white); { const g = s.at(-2.15, -15.2, 180), r = edges(s, R); for (const y of [1.6, 4.8]) { windows(g, [-5.6, -1.9, 1.9, 5.6], y, 1.1, 1.8, pane, { sill: false }); for (const i of [1, 3]) windows(r[i][0], [-1.2, 1.2], y, 1.1, 1.8, pane, { sill: false }); } windows(s.at(-2.15, -10, 180), [-5.6, -1.9, 1.9, 5.6], 8.2, 1.05, 1.9, pane, { sill: false }); }
+  // the front garden's iron fence with its scrolls, two pointed brownstone posts and the gate standing open between them (only the stretch the photograph shows; how far it goes on to either side no photograph shows)
+  { const Z = 20.4, c = -1.63, iron = k.style('limestone', { mat: 'plain', wall: '#2b2e31', roof: '#2b2e31', trim: '#2b2e31', cornice: null, win: none });
+    const scroll = (N, x, y, r) => { for (let i = 0; i < 4; i++) { const q = (j, R) => [x + Math.cos(Math.PI + j * Math.PI / 4) * R, y + Math.sin(Math.PI + j * Math.PI / 4) * R, 0]; N.face([q(i, r), q(i + 1, r), q(i + 1, r - 0.022), q(i, r - 0.022)], iron, { out: [0, 0, 1] }); } };
+    const grille = (N, w, y, top = 0.98) => { for (const h of [0.05, top - 0.16]) block(N, 0, -0.015, w, 0.03, y + h, y + h + 0.03, iron, 'fbt'); const m = Math.round(w / 0.3), d = w / m; for (let i = 0; i < m; i++) { const x = (i + 0.5) * d - w / 2; block(N, x, -0.012, 0.024, 0.024, y, y + top, iron, 'fb'); block(N, x, -0.012, 0.07, 0.024, y + top - 0.07, y + top - 0.04, iron, 'fb'); for (const u of [0.3, 0.55, 0.8]) scroll(N, x, y + u * (top - 0.02), d * 0.46); } };
+    for (const q of [-1, 1]) { const p = s.at(c + q * 1.4, Z), y = land(p, 0, 0); p.prism(rect(0, 0, 0.6, 0.6), y - 0.6, y + 0.3, brown, bare); p.prism(rect(0, 0, 0.5, 0.5), y + 0.3, y + 1.85, brown, bare); p.loft(rect(0, 0, 0.56, 0.56), y + 1.85, rect(0, 0, 0.02, 0.02), y + 2.15, brown); p.cap(rect(0, 0, 0.56, 0.56), y + 1.85, brown, { up: false });
+      const l = s.at(c + q * 1.12, Z - 0.55, q * 78), Y = land(l, 0, 0) + 0.1; grille(l.near, 1.02, Y, 1.15); for (const x of [-0.5, 0.5]) block(l.near, x, -0.02, 0.04, 0.04, Y, Y + 1.12, iron, 'fblr'); }
+    garden(s, Z, c - 4.4, c - 1.65, brown, 0.22, grille); garden(s, Z, c + 1.65, c + 4.4, brown, 0.22, grille); }
 }
 
 function horchow(k, { metal, brown, tan, glass, blue, buff }) { // no. 55
@@ -112,6 +122,11 @@ function prichard(k, { metal, white, step, pane, light: door, ochre: shut, yello
   f.open(0, 0.9, 0, 1.4, 2.95, door, { m: 0.16 }); block(f.near, 0, 0, 0.05, 0.1, 0.9, 3.85, white, 'f'); windows(f, [-0.34, 0.34], 2.4, 0.36, 1.2, pane, { sill: false, m: 0.03, z: 0.06 }); windows(f, [0], 5.45, 1.35, 1.7, pane, { trim: white, m: 0.08 }); for (const x of [-4.2, 4.2]) { windows(g, [x], 0.95, 1.4, 3, pane, sh); windows(g, [x], 5.45, 1.4, 1.95, pane, sh); }
   for (const [i, xs] of [[1, [-5.6, -1.9, 1.9, 5.6]], [3, [-5.6, -1.9, 1.9, 5.6]], [2, [-4.8, 0, 4.8]]]) for (const [y, h] of [[0.75, 2.4], [4.75, 2.1]]) windows(E[i][0], xs, y, 1.1, h, pane, sh);
   chimney(s, -3.4, 2, 0.8, 1.3, 9.4, 11.6, wall, white); chimney(s, 8, 2, 0.8, 1.3, 9.4, 11.6, wall, white); belt(s, B, foot, 3.5, 0.08, base, 't');
+  // the garden's cast-iron fence of long ovals on a granite kerb, with two granite posts at the walk (the kerb's run off the air photograph of 2023)
+  { const granite = k.style('limestone', { mat: 'plain', wall: '#b3aea6', roof: '#b3aea6', trim: '#b3aea6', cornice: null, win: none }), iron = k.style('limestone', { mat: 'plain', wall: '#2b2e31', roof: '#2b2e31', trim: '#2b2e31', cornice: null, win: none }), Z = 23.55, c = 2.45, o = { out: [0, 0, 1] };
+    const ovals = (N, w, y) => { for (const h of [0.03, 0.8]) block(N, 0, -0.02, w, 0.04, y + h, y + h + 0.04, iron, 'fbt'); const m = Math.round(w / 0.165), d = w / m; for (let i = 0; i < m; i++) { const x = (i + 0.5) * d - w / 2; block(N, x, -0.02, 0.04, 0.04, y + 0.06, y + 0.8, iron, 'fb'); for (const [u, v] of [[0.8, 0.7], [0.07, 0.17]]) N.face([[x - d / 2, y + u, 0], [x + d / 2, y + u, 0], [x + 0.02, y + v, 0], [x - 0.02, y + v, 0]], iron, o); N.face([[x, y + 0.37, 0.004], [x + 0.055, y + 0.435, 0.004], [x, y + 0.5, 0.004], [x - 0.055, y + 0.435, 0.004]], iron, o); } };
+    for (const q of [-1, 1]) { const p = s.at(c + q * 1.25, Z), y = land(p, 0, 0), b = (r, a, e) => p.prism(rect(0, 0, r, r), y + a, y + e, granite, bare); b(0.62, -0.5, 0.24); b(0.54, 0.24, 0.34); b(0.48, 0.34, 1.02); b(0.64, 1.02, 1.14); p.cap(rect(0, 0, 0.64, 0.64), y + 1.14, granite); p.cap(rect(0, 0, 0.64, 0.64), y + 1.02, granite, { up: false }); p.prism(rect(0, 0, 0.44, 0.44), y + 1.14, y + 1.19, granite, bare); p.near.dome(0, 0, 0.19, y + 1.18, 0.11, granite, { n: 10, m: 3 }); p.cap(rect(0, 0, 0.62, 0.62), y + 0.24, granite); p.cap(rect(0, 0, 0.44, 0.44), y + 1.19, granite); }
+    garden(s, Z, -17.6, c - 1.5, granite, 0.2, ovals); garden(s, Z, c + 1.5, 17.7, granite, 0.2, ovals); }
 }
 
 function allwin(k, { metal, slate, white: trim, step, brick, pane, dark: door, boards: wall, green: shut }) { // no. 31
