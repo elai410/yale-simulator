@@ -19,7 +19,10 @@ const plain = { plain: true }, wall = (f, a, b) => edges(f, [a, b])[0][0]; // wa
 const sash = (k, c, glass = '#4b555f') => stuff(k, c, { glass, win: { type: 'sash' } }), each = (e, list, s, o) => { for (const [x, y, w, h, rise = 0] of list) windows(e, [x], y, w, h, s, { rise, ...o }); };
 const skirt = (f, R, y0, y1, d, s) => { for (const [e, L] of edges(f, R)) block(e, 0, 0, L + d, d, y0, y1, s, 'ft'); }; // another material round the foot of a house
 
-export function build(k) { n202(k); n204(k); n210(k); n230(k); n238(k); n242(k); n254(k); n276(k); n282(k); n300(k); n310(k); n314(k); }
+// A piece of a low stone wall with a coping, its street side running from a to b (left to right seen from the street), its top at height y
+function low(k, a, b, y, stone, cope) { const [e, L] = edges(k.at(0, 0, 0, 0), [a, b])[0]; block(e, 0, -0.45, L, 0.45, y - 2, y - 0.14, stuff(k, stone, { mat: 'ashlar' }), 'flrb'); block(e, 0, -0.5, L + 0.05, 0.55, y - 0.14, y, stuff(k, cope), 'flrbt'); }
+
+export function build(k) { banks(k); n202(k); n204(k); n210(k); n230(k); n238(k); n242(k); n254(k); n276(k); n282(k); n300(k); n310(k); n314(k); }
 
 function n202(k) { // blue clapboard between two bays, a Palladian window, a white dormer under a bowed pediment, a bowed porch
   k.home(254, -751); const f = k.at(254.36, -751.66, -16.08, 6.2), white = stuff(k, '#e4e3de'), glass = sash(k, '#e4e3de'), red = stuff(k, '#9b5342', { mat: 'brick' }), blue = stuff(k, BLUE, { mat: 'clapboard' }), roof = stuff(k, '#5e5b57', { roofMat: 'shingle' }), dark = stuff(k, '#3a4148'), step = stuff(k, '#a9a69d');
@@ -135,7 +138,7 @@ function n310(k) { // half-timbered, the upper storey standing out over a dark p
   block(g, 0, 0, 9.8, 0.04, -0.4, 3.15, dark, 'f'); for (const y of [3.15, 6.35, 4.2]) block(g, 0, 0, 10, 0.08, y, y + 0.22, oak, 'ftu'); for (let i = 0; i <= 11; i++) { const x = -4.9 + i * 0.89; if (![0.45, 3.2].some(v => Math.abs(x - v) < 0.6)) block(g, x, 0, 0.17, 0.07, 3.3, 6.4, oak, 'flr'); }
   each(g, [[0.45, 4.45, 0.9, 1.6], [3.2, 4.45, 0.9, 1.6]], glass, { trim: oak, m: 0.14, sill: false });
   // the low stone wall along the sidewalk, from the drive northwards
-  const stone = stuff(k, '#857b6d', { mat: 'ashlar' }), cope = stuff(k, '#9a9184'), A = [326.7, -1049.6], B = [329.3, -1062.4]; for (let i = 0; i < 4; i++) { const at = t => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t], [a, b] = [at(i / 4), at((i + 1) / 4)], y = k.ground((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), [e, L] = edges(k.at(0, 0, 0, y), [a, b])[0]; block(e, 0, -0.45, L, 0.45, -0.6, 0.8, stone, 'flrb'); block(e, 0, -0.5, L + 0.05, 0.55, 0.8, 0.92, cope, 'flrbt'); }
+for (let i = 0, A = [326.7, -1049.6]; i < 4; i++) { const B = [A[0] + 0.65, A[1] - 3.2]; low(k, A, B, k.ground((A[0] + B[0]) / 2, (A[1] + B[1]) / 2) + 0.92, '#857b6d', '#9a9184'); A = B; }
 }
 
 function n314(k) { // green clapboard below, red shingles above, cream timbers, a steep slate roof with two dormers and two tall chimneys
@@ -150,3 +153,6 @@ function n314(k) { // green clapboard below, red shingles above, cream timbers, 
   const p = g.at(2.95, 0), D = 1.7; block(p, 0, 0, 3.7, D, 4.1, 4.65, green, 'flru'); balustrade(p, [-1.8, D - 0.1], [1.8, D - 0.1], 4.65, 0.75, cream, { gap: 0.24, post: 0.1, t: 0.05 }); p.cap(rect(0, D / 2, 3.7, D), 4.66, step); block(p, 0, 0, 3.7, D, -1, 0.65, clay); p.cap(rect(0, D / 2, 3.7, D), 0.66, step); for (const x of [-1.72, -1.05, 1, 1.72]) block(p, x, D - 0.25, 0.2, 0.2, 0.65, 4.1, cream, 'flrb');
   block(p, 0, 0.02, 1.7, 0.04, 0.65, 3.8, dark, 'f'); p.at(0, D, 0, -0.15).steps(0, 0, 2.8, 4, step, { rise: 0.2, run: 0.32 }); chimney(f, 0.2, -4.4, 1.05, 1.4, 11.5, 17, clay); chimney(f, 0.2, 5.6, 1.05, 1.15, 10, 17.4, clay);
 }
+
+// Across the street, before Sterling Chemistry: the brownstone wall that holds the lawn, four steps down the hill from the drive to where a car hides it
+function banks(k) { k.home(311, -860); for (const [a, b, y] of [[[313.35, -872.4], [312.58, -868.5], 15], [[312.58, -868.5], [311.2, -861.7], 14.45], [[311.2, -861.7], [309.75, -854.5], 13.95], [[309.75, -854.5], [308.33, -847.5], 13.45]]) low(k, a, b, y, '#80604f', '#5f5650'); }
