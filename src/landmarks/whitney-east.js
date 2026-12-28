@@ -6,10 +6,10 @@ import { hood, stuff } from './arts-parts.js';
 import { balustrade, belt, block, chimney, edges, gable, pillar, windows } from './hillhouse-parts.js';
 
 const dress = (wall, roof, o = {}) => ['georgian', { wall, mat: 'brick', roof, roofMat: 'flat', trim: wall, base: null, cornice: null, door: 0, eave: 0, parapet: 0, ...o, win: { type: 'none' } }], PITCH = { roofMat: 'slate', eave: 0.3 };
-const RED = '#8f5143', CLARET = '#7f4a40', BROWN = '#5f463e', TUDOR = '#74534a', GREY = '#85898a';
+const RED = '#855542', CLARET = '#715347', BROWN = '#534740', TUDOR = '#68594f', GREY = '#85898a';
 export const name = 'Whitney Avenue east', replaces = ['w209100042'];
 export const styles = {
-  w209100054: dress('#8d5347', '#a5a099'), w209100056: dress('#96503f', '#a5a099'), w209100047: dress(RED, '#a5a099'), w209057553: dress(BROWN, '#6a6b6c', PITCH), w209057563: dress('#855045', '#a5a099'),
+  w209100054: dress('#8d5347', '#a5a099'), w209100056: dress('#96503f', '#a5a099'), w209100047: dress(RED, '#a5a099'), w209057553: dress(BROWN, '#6a6b6c', PITCH), w209057563: dress('#765447', '#a5a099'),
   w209049176: dress(GREY, '#5d5f62', { ...PITCH, mat: 'clapboard', roofMat: 'shingle', trim: '#e6e4de', base: { h: 0.5, col: '#80594c' } }), w209049178: dress(TUDOR, '#98978c', { ...PITCH, eave: 0 }),
   m1168: dress(BROWN, '#6a6b6c'), m1170: dress(BROWN, '#6a6b6c'), m2017: dress(GREY, '#6d6f72', { mat: 'clapboard', trim: '#e6e4de', base: { h: 1, col: '#80594c' } }),
 };

@@ -6,7 +6,7 @@ import { hood, stuff } from './arts-parts.js';
 import { archivolt, balustrade, belt, block, chimney, dormer, edges, gable, pillar, windows } from './hillhouse-parts.js';
 
 const dress = (wall, roof, trim, o = {}) => ['georgian', { wall, mat: 'clapboard', roof, roofMat: 'shingle', trim, base: null, cornice: null, door: 0, eave: 0.35, parapet: 0, ...o, win: { type: 'none' } }], BASE = { base: { h: 0.6, col: '#8a6a5c' } };
-const BLUE = '#8f9eb1', CREAM = '#cdc2a6', PALE = '#c6c5ab', YELLOW = '#cdab63', SHINGLE = '#c9bfa9', STUCCO = '#a6988a', SEA = '#8ba4a0', RED = '#a5553f', SLATEBLUE = '#8895a0', WHITE = '#dcdad0', GREEN = '#6f776a', BRICK = '#8a4e40';
+const BLUE = '#8f9eb1', CREAM = '#cdc2a6', PALE = '#c6c5ab', YELLOW = '#c7b488', SHINGLE = '#c9bfa9', STUCCO = '#a6988a', SEA = '#8ba4a0', RED = '#995a43', SLATEBLUE = '#8895a0', WHITE = '#dcdad0', GREEN = '#6f776a', BRICK = '#8a4e40';
 export const name = 'Prospect Street west', replaces = ['w291405621', 'm2559', 'm4560', 'm4564']; // a house whose bays and eaves the scan ran together, and three open porches it has as solid blocks
 export const styles = {
   w290774808: dress(CREAM, '#5b5653', '#5d6a5c'), w290774807: dress(PALE, '#6b6761', '#e0dccf', { eave: 0 }), w291405623: dress(YELLOW, '#65686a', '#4f7c70', { ...BASE, eave: 0.8 }),
