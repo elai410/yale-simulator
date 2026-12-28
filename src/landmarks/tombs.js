@@ -7,8 +7,6 @@ import { bar, classical, each } from './bicentennial-parts.js';
 
 export const name = 'Society halls', replaces = ['w212496509', 'w212496508'];
 export const styles = {
-  w363860236: ['brownstone', { wall: '#c4bba9', trim: '#d3cab9', base: { h: 1, col: '#b8ae9b' }, win: { type: 'tudor', w: 1.6, h: 1.9, sp: 3.2, sill: 0.95 }, floorH: 3.7, parapet: 0.9, crenel: 1 }], // Saint Anthony Hall: pale stone like its neighbour Silliman's (street photographs, December 2024)
-  w216863215: ['georgian', { wall: '#ab735b', trim: '#dccfb6', roof: '#a49c90', roofMat: 'flat', base: { h: 1.1, col: '#cbbda4' }, cornice: { h: 0.7, col: '#dccfb6' }, eave: 0.5, parapet: 0.7, win: { type: 'arched', w: 1.25, h: 2.3, sp: 3.1, sill: 0.95 }, floorH: 3.7 }], // Stoeckel Hall: a Venetian palace in brick
   w216863217: ['gothic', { wall: '#b7a78f', mat: 'ashlar', trim: '#d3c5aa', base: { h: 1, col: '#a5967f' }, win: { type: 'tudor', w: 1.9, h: 1.95, sp: 3.7, sill: 0.95 }, floorH: 3.9, crenel: 0 }], // Leigh Hall
   r6888590: ['limestone', { wall: '#d4c9b6', roofMat: 'flat', roof: '#a9a294', base: { h: 1.2, col: '#c2b6a2' }, cornice: { h: 0.8, col: '#ddd2c0' }, eave: 0.7, win: { type: 'sash', w: 1.3, h: 2.2, sp: 3.4, sill: 1 }, floorH: 4.4, parapet: 1 }], // Hendrie Hall
   w114626279: ['georgian', { wall: '#a4664f', trim: '#d8ccb6', roof: '#a29a8e', roofMat: 'flat', base: { h: 0.9, col: '#c4b7a0' }, cornice: { h: 0.35, col: '#d8ccb6' }, eave: 0, win: { type: 'punched', w: 1.35, h: 1.95, sp: 3.1, sill: 0.9 }, floorH: 3.7 }], // Slifka Center: brick
