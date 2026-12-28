@@ -25,6 +25,10 @@ export function build(k) {
     for (let j = 1; j < m; j++) for (const e of [-1, 1]) { const x = (j / m - 0.5) * L; g.face([[x - 0.012, 0.28, e * 0.012], [x + 0.012, 0.28, e * 0.012], [x + 0.012, 1.01, e * 0.012], [x - 0.012, 1.01, e * 0.012]], iron, { flags: TRIM, out: [0, 0, e] }); } });
   f.light(0, 1, 0, 9, 9, 0.35);
 
+  // the walks across the lower Green are asphalt, lighter than the streets' (photographs of 2024 and 2025); not the wide ones along the streets, nor the ring of the flagpole
+  for (const r of [[[142.5, 268.5], [107.5, 338], [72, 416], [72, 424], [118, 446], [124.5, 449.5], [131, 445], [142.5, 420], [142.5, 369.4], [138.1, 368.6], [134.3, 366.4], [131.4, 363], [129.9, 358.8], [129.9, 354.4], [131.4, 350.2], [134.3, 346.8], [138.1, 344.6], [142.5, 343.8]],
+    [[166, 222.5], [239, 260], [224, 290], [206, 318], [173, 377], [136.6, 445], [131, 445], [142.5, 420], [142.5, 369.4], [146.9, 368.6], [150.7, 366.4], [153.6, 363], [155.1, 358.8], [155.1, 354.4], [153.6, 350.2], [150.7, 346.8], [146.9, 344.6], [142.5, 343.8], [142.5, 268.5]]]) k.at(0, 0, 0).pave(r, '#848d98', 'tar');
+
   // ---- Bennett's fountain: a round open temple of six columns on a square pedestal, after the Choragic Monument of Lysicrates; a lion's
   // head gave the water. It looks at the corner of the streets.
   k.home(132, 452); const b = k.at(132.2, 451.7, 16.5, -5.15), c = b.near, M = S('#d6cbbf'), D = S('#b9ada0'), dark = S('#7d746a'), sq = (w, y0, y1, o = PL) => b.box(0, 0, w, w, y0, y1, M, o);
