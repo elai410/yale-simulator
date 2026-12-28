@@ -10,6 +10,7 @@
 // draws as one LineSegments of falling streaks wrapped round the camera (one draw call, hidden when dry).
 import * as THREE from 'three';
 import { sunDir } from './sky.js';
+import { SPRING, WINTER } from './season.js';
 
 const LAT = 41.311, LON = -72.927, TZ = 'America/New_York';
 const URL_WX = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}`
@@ -99,13 +100,32 @@ function createRain(scene, U) {
 }
 
 // ---------------------------------------------------------------- controller
+// What drifts through the air: snow all winter (more of it when the real weather is wet), in spring now and then a petal. Points wrapped round the camera like the rain.
+function createDrift(scene, U, n, size, fall, col) {
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from({ length: n * 3 }, Math.random), 3));
+  const mesh = new THREE.Points(g, new THREE.ShaderMaterial({
+    uniforms: { uTime: U.uTime, uSun: U.uSunTint, uFill: U.uFill, uCol: { value: new THREE.Color(col) }, uH: { value: 900 } },
+    vertexShader: /* glsl */`uniform float uTime, uH; varying float vA; const vec3 BOX = vec3(40.0, 22.0, 40.0);
+      void main(){ float r = fract(position.x * 91.7 + position.y * 37.3); vec3 vel = vec3(0.5 + 0.5 * r, -${fall.toFixed(2)} * (0.7 + 0.6 * r), 0.3 - 0.5 * r);
+        vec3 p = position * BOX + vel * uTime + vec3(sin(uTime * (0.7 + r) + r * 40.0), 0.0, cos(uTime * (0.5 + r) + r * 70.0)) * 0.35;
+        p = mod(p - cameraPosition + BOX * 0.5, BOX) - BOX * 0.5 + cameraPosition; float d = length(p - cameraPosition);
+        vA = smoothstep(0.8, 2.5, d) * (1.0 - smoothstep(13.0, 19.5, d)); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); gl_PointSize = clamp(${size.toFixed(3)} * (0.6 + 0.8 * r) * uH / d, 1.5, 14.0); }`,
+    fragmentShader: /* glsl */`uniform vec3 uCol, uSun, uFill; varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; gl_FragColor = vec4(uCol * (0.6 * uSun + 0.5 * uFill), vA * smoothstep(0.5, 0.3, d)); }`,
+    transparent: true, depthWrite: false }));
+  mesh.onBeforeRender = (r, s, cam) => { mesh.material.uniforms.uH.value = (r.getRenderTarget()?.height ?? 720) * cam.projectionMatrix.elements[5] / 2; };
+  mesh.frustumCulled = false; mesh.renderOrder = 10; mesh.name = 'drift'; scene.add(mesh); return mesh;
+}
+
 export function createLive({ day, scene, U, timeOn = true, weatherOn = true }) {
   const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
   const st = {
     time: timeOn, weather: weatherOn, // always the real New Haven time and weather (?t= in the URL pins a test hour)
     target: null, data: null, fetchedAt: 0, error: null,
   };
-  const rain = createRain(scene, U), wx = day.weather;
+  const rain = createRain(scene, U), wx = day.weather, FLAKES = 14000;
+  const drift = WINTER ? createDrift(scene, U, FLAKES, 0.05, 1.1, '#ffffff') : SPRING ? createDrift(scene, U, 900, 0.045, 0.6, '#ffc4d8') : null;
+  const wanted = () => { const t = st.weather && st.target; return WINTER && st.weather ? { fog: 0.12, rain: 0, wind: 2, windDir: 300, ...(t || {}), cloud: Math.max(t?.cloud ?? 0, 0.85) } : t; }; // (it snows: never out of a clear blue sky)
+  if (WINTER && st.weather) Object.assign(wx, { on: 1, ...wanted() }); // (from the first picture on)
   let rainNow = 0, lastTick = performance.now(), listeners = [];
 
   const fetchWeather = async () => {
@@ -124,14 +144,15 @@ export function createLive({ day, scene, U, timeOn = true, weatherOn = true }) {
     const now = performance.now(), dt = Math.min((now - lastTick) / 1000, 5); lastTick = now;
     if (st.weather && (Date.now() - st.fetchedAt > REFRESH)) fetchWeather();
     // ease toward the target (or back to the art-directed sky when off)
-    const k = 1 - Math.exp(-dt * 3 / EASE), want = st.weather && st.target;
+    const k = 1 - Math.exp(-dt * 3 / EASE), want = wanted();
     wx.on += ((want ? 1 : 0) - wx.on) * k;
-    if (want) for (const p of ['cloud', 'fog', 'rain']) wx[p] += (st.target[p] - wx[p]) * k;
+    if (want) for (const p of ['cloud', 'fog', 'rain']) wx[p] += (want[p] - wx[p]) * k;
     if (wx.on < 0.002 && !want) wx.on = 0;
     rainNow = wx.rain * wx.on;
     const u = rain.material.uniforms;
-    u.uRain.value = rainNow; rain.visible = rainNow > 0.01;
-    if (want) { const a = (st.target.windDir + 180) * D2R, s = Math.min(st.target.wind, 10) * 0.6; u.uWind.value.set(Math.sin(a) * s, -Math.cos(a) * s); } // blowing toward; +z south
+    u.uRain.value = rainNow; rain.visible = rainNow > 0.01 && !WINTER;
+    if (WINTER) drift.geometry.setDrawRange(0, FLAKES * Math.min(1, 0.6 + rainNow));
+    if (want) { const a = (want.windDir + 180) * D2R, s = Math.min(want.wind, 10) * 0.6; u.uWind.value.set(Math.sin(a) * s, -Math.cos(a) * s); } // blowing toward; +z south
     const P = day.palette; u.uCol.value.copy(P.horizon).lerp(P.sun, 0.3).multiplyScalar(0.95);
     if (st.time) day.set(modelHour()); else day.reweather();
   };

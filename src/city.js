@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { FOG, SHADOW, toCard, TOON, U } from './kit.js';
 import { NOISE } from './nature.js';
+import { SNOW, snow } from './season.js';
 import { F, walled } from './city-mesh.js';
 import { COLS, MAT, ROW, styles, TEX, WIN } from './style-table.js';
 
@@ -75,6 +76,7 @@ vec3 roofPaint(vec3 col, float m, vec3 n, vec3 fp){ // fp: fwidth(vWorld)
   }
   return col * k3;
 }
+${SNOW}
 const int STROKES[12] = int[12](4, 1, 2, 3, 4, 2, 3, 4, 5, 3, 2, 3); // in the numerals XII, I, II ... XI
 void main(){
   float cd = distance(vWorld, cameraPosition); vec3 fp = fwidth(vWorld); vec2 fuv = vec2(max(fwidth(vW.x), 1e-4), max(fwidth(vW.y), 1e-4));
@@ -187,7 +189,7 @@ void main(){
     }
   }
   if ((fl & ${F.GLOW}) != 0) em += look(8).rgb * uNight * 0.9;
-  gl_FragColor = vec4(applyFogE(toonShade(col, n, dot(n, uLightDir), sh * (1.0 - open), uShade), em, vWorld), 1.0);
+  gl_FragColor = vec4(applyFogE(toonShade(${snow('col', 'n')}, n, dot(n, uLightDir), sh * (1.0 - open), uShade), em, vWorld), 1.0);
 }`;
 
 const NEAR = 320, NEAR_FADE = 60, WIDE_TAN = 0.77;

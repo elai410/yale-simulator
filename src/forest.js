@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { U, FOG, SHADOW, CAMFADE, TOON } from './kit.js';
 import { FOLIAGE_GLSL } from './trees.js';
-import { FAR_MIXES } from './season.js';
+import { crownSnow, FAR_MIXES } from './season.js';
 import { blobSectors } from './far-lod.js';
 import { isMobile } from './touch.js';
 
@@ -118,7 +118,7 @@ export function impostorMat(atlas, protos) {
           float sh = cloudShadow(vWorld);
           vec3 leaf = foliageLight(treeTint(col, vOrigin.xz), uKS, uKL, n, sh, clamp((length(nl) - 0.35) / 0.65, 0.0, 1.0), normalize(vWorld - cameraPosition));
           vec3 bark = toonShade(col * (0.86 + 0.26 * fHash(vOrigin.xz + 1.3)), n, dot(n, uLightDir), sh, uShade * 0.85);
-          col = mix(bark, leaf, smoothstep(0.25, 0.75, g.a));
+          leaf = ${crownSnow('leaf', 'col', 'n', 'sh', '0.6')}; col = mix(bark, leaf, smoothstep(0.25, 0.75, g.a));
         } else {
           float th = fHash(vOrigin.xz);
           col *= mix(vec3(1.06, 1.03, 0.86), vec3(0.88, 0.98, 1.05), th) * (0.92 + 0.14 * fract(th * 7.3));
@@ -158,6 +158,7 @@ export function blobMaterial() {
         float ao = smoothstep(-1.1, 0.25, vLocal.y) * (0.72 + 0.28 * nz);
         vec3 alb = treeTint(vAlb, vOrigin.xz) * (0.9 + 0.14 * nz);
         vec3 col = foliageLight(alb, ${FAR_MIXES}, n, cloudShadow(vWorld), ao, normalize(vWorld - cameraPosition));
+        col = ${crownSnow('col', 'vAlb', 'n', 'cloudShadow(vWorld)', '0.6')};
         gl_FragColor = vec4(applyFog(col, vWorld), 1.0);
       }`,
   });

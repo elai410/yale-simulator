@@ -8,7 +8,7 @@
 // the shape forest() (forest.js) instances and bakes impostors from.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { TURN_GLSL } from './season.js';
+import { CROWN_SNOW, crownSnow, SNOW, snow, TURN_GLSL, TWIG_SNOW, WINTER } from './season.js';
 import { styleMat, segGeo, at, rng, U, FOG, SHADOW, CAMFADE, TOON } from './kit.js';
 
 // ---------------------------------------------------------------- broadleaf shading (crowns, impostors, far canopy)
@@ -53,26 +53,33 @@ vec3 foliageDab(vec3 alb, vec3 kS, vec3 kL, vec3 n, float sh, float ao, vec3 V, 
   c = mix(c, shade * 0.8, under * 0.85); // undersides sit in the crown's own shade
   return mix(c, lit * vec3(1.7, 1.62, 0.6), back * thin * rim * smoothstep(0.3, 0.9, sh) * min(uShadowOn, 1.0));
 }
-vec3 foliageLight(vec3 alb, vec3 kS, vec3 kL, vec3 n, float sh, float ao, vec3 V){ return foliageDab(alb, kS, kL, n, sh, ao, V, 0.0, 0.25 * ao); }`;
+vec3 foliageLight(vec3 alb, vec3 kS, vec3 kL, vec3 n, float sh, float ao, vec3 V){ return foliageDab(alb, kS, kL, n, sh, ao, V, 0.0, 0.25 * ao); }${CROWN_SNOW}`;
 
 // Leaf-cluster cards. Each card is a small bough: a lumpy clump of many little leaves over a dark heart, so a crown
 // built from a few hundred cards reads as foliage masses with a leafy fringe, not as single giant leaves.
 // Red = leaf tone (dark gaps .. light outer leaves), alpha = silhouette. Styles:
 //   'oak' small stiff ovals (most broadleaf trees), 'fine' slim little leaves (olive, shrubs),
 //   'euc' long hanging sickles (eucalyptus), 'needle' short sprays along twigs (cedar, redwood, cypress).
-const crownTex = new Map(), STYLES = ['oak', 'fine', 'euc', 'needle'];
+const crownTex = new Map(), STYLES = ['oak', 'fine', 'euc', 'needle', 'twig'];
 export function crownTexture(style) {
   if (!STYLES.includes(style)) style = 'oak';
   if (crownTex.has(style)) return crownTex.get(style);
   const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
   const x = c.getContext('2d'), rnd = rng(STYLES.indexOf(style) * 97 + 5);
+  if (style === 'twig') { // a bare spray, forking three times from the middle, a line of snow along the top of the level ones
+    const lines = []; x.lineCap = 'round';
+    const fork = (px, py, a, len, w, n) => { const mx = px + Math.cos(a) * len, my = py + Math.sin(a) * len; lines.push([px, py, mx, my, w]); if (n) for (let i = 0, k = n > 2 ? 3 : 2; i < k; i++) fork(px + (mx - px) * (0.55 + 0.45 * (i + 1) / k), py + (my - py) * (0.55 + 0.45 * (i + 1) / k), a + (i % 2 ? 1 : -1) * (0.3 + 0.45 * rnd()), len * (0.62 + 0.2 * rnd()), w * 0.7, n - 1); };
+    for (let i = 0; i < 5; i++) fork(S / 2, S / 2, (i + rnd() * 0.6) / 5 * Math.PI * 2, S * 0.17, 5.5, 3);
+    for (const [ax, ay, bx, by, w] of lines) { const v = 90 + rnd() * 60 | 0; x.strokeStyle = `rgb(${v},${v},${v})`; x.lineWidth = w; x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke(); }
+    x.strokeStyle = '#fff'; for (const [ax, ay, bx, by, w] of lines) if (Math.abs(bx - ax) > Math.abs(by - ay) * 0.8) { x.lineWidth = w * 0.7; x.beginPath(); x.moveTo(ax, ay - w * 0.45); x.lineTo(bx, by - w * 0.45); x.stroke(); }
+  }
   const lobes = [[S / 2, S / 2, S * 0.2]], nl = style === 'euc' ? 4 : 6;
   for (let i = 0; i < nl; i++) {
     const a = (i + rnd() * 0.7) / nl * Math.PI * 2, d = S * (0.12 + 0.07 * rnd()) * (style === 'euc' ? 0.7 : 1);
     lobes.push([S / 2 + Math.cos(a) * d, S / 2 + Math.sin(a) * d * (style === 'euc' ? 0.6 : 0.92) - (style === 'euc' ? S * 0.1 : 0), S * (0.15 + 0.04 * rnd())]);
   }
   const heart = { oak: 0.74, fine: 0.62, euc: 0.4, needle: 0.6 }[style];
-  const leaves = [], N = { oak: 170, fine: 210, euc: 64, needle: 230 }[style];
+  const leaves = [], N = { oak: 170, fine: 210, euc: 64, needle: 230, twig: 0 }[style];
   for (let i = 0; i < N; i++) {
     const [lx, ly, lr] = lobes[Math.floor(rnd() * lobes.length)], a = rnd() * Math.PI * 2, e = Math.sqrt(rnd()), d = lr * e;
     const px = lx + Math.cos(a) * d, py = ly + Math.sin(a) * d, out = Math.atan2(py - S / 2, px - S / 2);
@@ -83,7 +90,7 @@ export function crownTexture(style) {
     else { len = S * (0.05 + 0.03 * rnd()); wid = len * 0.2; ang = out + (rnd() - 0.5) * 1.1; }
     leaves.push([px, py, ang, len, wid, 112 + 88 * e + 34 * (1 - py / S) + rnd() * 34, rnd() - 0.5]);
   }
-  for (const [lx, ly, lr] of lobes) for (let j = 0; j < (style === 'euc' ? 9 : 16); j++) { // the bough's heart: dark leaves, never a disc
+  if (N) for (const [lx, ly, lr] of lobes) for (let j = 0; j < (style === 'euc' ? 9 : 16); j++) { // the bough's heart: dark leaves, never a disc
     const a = rnd() * Math.PI * 2, d = lr * heart * 0.85 * Math.sqrt(rnd()), len = S * (style === 'euc' ? 0.2 : 0.085 + 0.04 * rnd());
     leaves.push([lx + Math.cos(a) * d, ly + Math.sin(a) * d, style === 'euc' ? Math.PI / 2 + (rnd() - 0.5) : rnd() * Math.PI * 2, len, len * (style === 'oak' ? 0.5 : style === 'euc' ? 0.16 : 0.3), 56 + rnd() * 26, rnd() - 0.5]); }
   leaves.sort((a, b) => a[5] - b[5]); // darker inner leaves first, the light outer ones over them
@@ -156,12 +163,14 @@ export function crownMaterial({ size, leaf, baseY, topY, sway = 0, aspect = 1, s
       if (tx.a < (uBake > 0.5 ? 0.5 : mix(0.5, 0.3, smoothstep(30.0, 150.0, dist)))) discard; // far cards keep their coverage as the mips blur the leaves
       vec3 alb = uLeafMid * (0.8 + 0.3 * tx.r) * mix(0.84, 1.0, ao) * mix(0.92, 1.06, clamp((vLY - uBaseY) / (uTopY - uBaseY), 0., 1.));
       alb *= mix(vec3(1.07, 1.02, 0.86), vec3(0.93, 1.0, 1.08), fract(vRand * 13.7)); // bough to bough
-      if (uBake > 0.5) { gl_FragColor = vec4(alb, 1.0); return; }
+      ${TWIG_SNOW}if (uBake > 0.5) { gl_FragColor = vec4(alb, 1.0); return; }
       treeLod(vOrigin, uLodFade); // no camFade: near the lens and the character whole cards shrink away (vertex shader), so leaves never screen-door
       if (uTint > 0.) alb = mix(alb, treeTint(alb, vOrigin.xz), uTint);
       // one dab per card: its own step between the mixes; the outer leaves of the crown's edge cards let the sun through
-      vec3 col = foliageDab(alb, uKS, uKL, n, shadowSoft(vWorld + uLightDir * 1.6 + n * 0.8), ao, normalize(vWorld - cameraPosition),
+      float sh = shadowSoft(vWorld + uLightDir * 1.6 + n * 0.8);
+      vec3 col = foliageDab(alb, uKS, uKL, n, sh, ao, normalize(vWorld - cameraPosition),
         fract(vRand * 7.7) - 0.5, smoothstep(0.45, 0.95, vAO) * smoothstep(0.55, 0.9, tx.r));
+      col = ${crownSnow('col', 'uLeafMid', 'n', 'sh', 'tx.r')};
       gl_FragColor = vec4(applyFog(col, vWorld), 1.0);
     }`,
   });
@@ -186,7 +195,7 @@ export function barkMaterial({ bark, topY, crownY, sway = 0 }) {
       vOrigin = m[3].xyz; vWorld = wp.xyz; vN = normalize(mat3(m) * normal); gl_Position = projectionMatrix * viewMatrix * wp; }`,
     fragmentShader: /* glsl */`${FOG}${SHADOW}${CAMFADE}
     uniform vec3 uLightDir, uShadeColor, uSunTint, uBark0, uBark1; uniform float uShade, uTopY, uCrownY, uTint, uBake;
-    ${TOON}${FOLIAGE_GLSL}
+    ${TOON}${FOLIAGE_GLSL}${SNOW}
     varying vec3 vWorld, vN, vOrigin; varying vec2 vUv; varying float vLY;
     void main(){
       vec3 n = normalize(vN);
@@ -194,7 +203,8 @@ export function barkMaterial({ bark, topY, crownY, sway = 0 }) {
       vec3 col = mix(uBark0, uBark1, smoothstep(0.0, 0.5, vLY / uTopY));
       col *= 0.88 + 0.2 * smoothstep(0.3, 0.7, fract(vUv.x * 4.0 + sin(vUv.y * 1.9) * 0.3)); // bark plates
       col *= mix(0.45, 1.0, smoothstep(0.15, 1.5, vLY)); // the foot stands in contact shade
-      col *= mix(1.0, 0.58, smoothstep(uCrownY - 0.8, uCrownY + 1.6, vLY)); // limbs go dark inside the crown
+      col *= mix(1.0, ${WINTER ? 0.9 : 0.58}, smoothstep(uCrownY - 0.8, uCrownY + 1.6, vLY)); // limbs go dark inside the crown
+      col = ${snow('col', 'n')};
       if (uBake > 0.5) { gl_FragColor = vec4(col, 1.0); return; }
       camFade(vWorld); treeLod(vOrigin, uLodFade);
       col *= mix(1.0, 0.86 + 0.26 * fHash(vOrigin.xz + 1.3), uTint);
