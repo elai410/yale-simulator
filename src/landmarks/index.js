@@ -98,6 +98,7 @@ import * as oldCampusStatues from './old-campus-statues.js';
 import * as olmo from './olmo.js';
 import * as osborn from './osborn.js';
 import * as parkStreet from './park-street.js';
+import * as parkStreetGable from './park-street-gable.js';
 import * as parkStreetWest from './park-street-west.js';
 import * as payneWhitney from './payne-whitney.js';
 import * as peabody from './peabody.js';
@@ -166,7 +167,7 @@ export const LANDMARKS = [
   crossCampus, sillimanCourt, davenportPierson, divinity, downtown, durfee, dwight, elmStreet, elmWestShops, engineering, evansHall, farnamLawrance,
   federalCourthouse, federalPlaza, gardenSculptures, greeley, green, greenChurches, greenFence, greenHall, hallOfRecords, harkness, healthCenter, hillhouse17, hillhouseLower, lockStreet, trumbullNorth, whitney, whitneyGrove, highStreetGate, hillhouse,
   hillhouseEast, hillhouseEconomics, hospital, houses, humanities, ingalls, isps, jeCourtyard, kline, kroon, laCasa, laboratories, lanmanWright, lawSchool,
-  linslyChittenden, louisLunch, luceHall, marshHall, medical, morseCourt, morseStiles, motw, murrayCourts, murrayFranklin, nacc, oldCampus, oldCampusStatues, olmo, churchElm, collegeWall, whitneyAvenue, chapelOrange, orangeStreet, templeWhitney, whitneyRow, orangeCourt, trumbullStreet, chapelState, chapelArchive, collegeStreetHalls, audubonStreet, osborn, parkStreet, parkStreetWest,
+  linslyChittenden, louisLunch, luceHall, marshHall, medical, morseCourt, morseStiles, motw, murrayCourts, murrayFranklin, nacc, oldCampus, oldCampusStatues, olmo, churchElm, collegeWall, whitneyAvenue, chapelOrange, orangeStreet, templeWhitney, whitneyRow, orangeCourt, trumbullStreet, chapelState, chapelArchive, collegeStreetHalls, audubonStreet, osborn, parkStreet, parkStreetGable, parkStreetWest,
   payneWhitney, peabody, phelps, piersonCourts, powerPlant, publicLibrary, rayTompkins, rosenkranz, roseWalk, rudolph, saybrookCourts, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys,
   stations, sterling, stilesCourt, streetChanges, streetHall, thomasMore, tombs, trinityGreen, trumbullJeHopper, trustTower, tsaiCity, unitedChurch, universityTheatre, livingVillage, upperHill, vanderbilt,
   watsonCenter, watsonHall, weirHall, welch, whitmanGate, whitneyNorth, whitneyShops, willoughbys, wolfsHead, woodbridge, yaleBookstore, yorkStreet, yorkCorner, yorkTowers,

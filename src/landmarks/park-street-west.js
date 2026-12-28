@@ -11,7 +11,7 @@ export const styles = {
   w266652536: bare('#dfe2e1', 'clapboard', { trim: WHITE, roof: '#7d7a76', roofMat: 'shingle', eave: 0.3 }),
   w266652515: bare(STUCCO, 'plain'), w266652522: bare(DEEP, 'brick'), w249442345: bare(BLUE, 'clapboard', { trim: WHITE, roof: '#77777a', roofMat: 'shingle', eave: 0.3 }), w249442350: bare(ROSE, 'brick'),
 };
-export const replaces = ['m5989-2', 'w266652544'], gone = ['m5989-2']; // the front of Harrison Court's south wing and its balconies in one lump, and 204, whose roofs the survey joins with a spike: both are built here
+export const replaces = ['m5989-2', 'w266652544', 'm6427-2'], gone = ['m5989-2', 'm6427-2']; // the front of Harrison Court's south wing and its balconies in one lump, and 204, whose roofs the survey joins with a spike: both are built here
 
 export function build(k) {
   const F = k.F, OUT = [0, 0, 1], UP = [0, 1, 0], paint = (c, o) => stuff(k, c, o), glazed = (c, glass = '#4b5862') => stuff(k, c, { glass, win: { type: 'ribbon', w: 1, h: 2, sp: 2, sill: 0 } });
@@ -134,4 +134,13 @@ export function build(k) {
     for (const [x, r, h] of [[3.4, 0.7, 1.3], [5.6, 1.1, 2.5], [8.4, 0.9, 1.9], [11.6, 1.2, 2.6], [14.6, 1.1, 2.2]]) bush(g, x, 1.3, r, h, 1);
     for (const P of [[[-1.6, 0], [5, 0], [5, 3.4], [-1.9, 3.4]], [[7.6, 0], [13, 0], [13, 3.4], [7.6, 3.4]]]) f.pave(P, mulch); kerbs(f, [[-1.9, 3.4], [4.7, 3.4], [5, 3.1], [5, 1.5]]); kerbs(f, [[7.6, 1.5], [7.6, 3.1], [7.9, 3.4], [13, 3.4]]);
     for (const [x, z, r, h, i] of [[-1.1, 2.6, 0.45, 1.2, 1], [-0.2, 1.8, 0.75, 0.95, 2], [1.3, 1.6, 0.6, 0.9, 2], [2.5, 1.7, 0.6, 1, 2], [3.6, 2, 0.75, 1.1, 1], [4.5, 1.2, 0.5, 1, 2], [0.4, 2.8, 0.45, 0.5, 1], [2.2, 2.9, 0.5, 0.5, 1], [8.3, 1.3, 0.5, 1, 1], [9.2, 2.3, 0.85, 1.1, 0], [10.7, 1.7, 1.05, 1.6, 3], [12.4, 2.3, 0.95, 1.2, 3]]) bush(f, x, z, r, h, i); }
+
+  // ---- the four-storey flats south of the car park: brownstone below, yellow brick above, green metal bays. It stands as one flat front before the survey's wall (the corner building's, w271049110)
+  { k.home(-514, 150); const f = k.at(-515.02, 158.86, 60.8, -0.2), n = f.near, L = 9.2, stone = paint('#8f5848', { mat: 'ashlar' }), smooth = paint('#8f5848'), brick = paint('#c9a463', { mat: 'brick' }), verd = paint('#93a898'), dark = paint('#4c6153'), sash = glazed('#7a5a4c'), w = (g, x, y0, y1, v, o = {}) => win(g, x, y0, y1, v, { fr: verd, gl: sash, sill: null, ...o });
+    f.box(L / 2, -0.6, L, 1.2, 4.6, 13.1, brick, { plain: true, under: false }); pierced(f, 0, L, -0.8, 4.6, 0.12, stone, [{ x: 2, w: 1.75, sill: 0.95, spring: 2.8 }], { depth: 0.6 }); for (const [x, t] of [[0, -1], [L, 1]]) quad(f, [[x, -0.8, -1.2], [x, -0.8, 0.12], [x, 4.6, 0.12], [x, 4.6, -1.2]], stone, [t, 0, 0]);
+    R(f, 1, 3, 0.9, 3.8, -0.44, paint('#3a2a26')); ledge(f, -0.05, L + 0.05, 4.5, 4.68, 0, 0.24, smooth); box(f, 1.1, 2.9, -0.8, 0.95, -0.5, 0.12, smooth); for (let i = 1; i < 6; i++) box(f, 1.1, 2.9, -0.8, 0.95 - i * 0.18, 0.12 + (i - 1) * 0.28, 0.12 + i * 0.28, smooth);
+    const M = 6, P = d => [[4.25 - d, 0], [5.2 - d * 0.4, 0.85 + d], [6.8 + d * 0.4, 0.85 + d], [7.75 + d, 0]], open = i => i === 3 ? false : null; R(f, 4.25, 7.75, 1.2, 3.85, 0.15, dark); for (const x of [4.9, M, 7.15]) w(f, x, 1.4, 3.6, 0.85, { z: 0.15 });
+    f.prism(P(0), 4.6, 11.1, verd, { plain: true, top: false, sides: open, under: false }); f.loft(P(-0.35).map(([x, z], i) => [x, i % 3 ? z : 0]), 3.9, P(0), 4.35, dark); for (const [y0, y1, d] of [[4.35, 5.05, 0.1], [7.75, 7.95, 0.12], [8.55, 8.8, 0.12], [10.75, 11.1, 0.12]]) f.prism(P(d), y0, y1, dark, { plain: true, sides: open }); f.loft(P(0.12), 11.1, P(-0.5).map(([x, z], i) => [x, i % 3 ? z : 0]), 11.5, dark, { top: true });
+    for (const y of [5.3, 9]) { w(f, M, y, y + 1.7 + (y < 6) * 0.45, 0.95, { z: 0.85 }); for (const [a, b] of [[0, 1], [2, 3]]) w(span(f, P(0)[a], P(0)[b]), 0.63, y, y + 1.7 + (y < 6) * 0.45, 0.75); } w(f, 2.1, 4.95, 6.7, 1.9, { n: 2 }); // (the tree hides the windows over this pair)
+    slab(f, 0, L, 11.6, 11.75, 0, 0.08, smooth); slab(f, 0, L, 12.4, 12.55, 0, 0.1, smooth); ledge(f, -0.2, L + 0.2, 12.75, 13.15, 0, 0.55, dark); }
 }
