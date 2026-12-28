@@ -4,6 +4,7 @@
 import { TRAIL } from '../trail-decks.js';
 
 export const name = 'Canal trail';
+const END = [194.21, -404.57]; // where the railing along Prospect Street gives way to the wall of Franklin's garden
 const NORTH = [[189.2, -378.9], [184.2, -379.3], [179.6, -381.3], [176, -383.6]], SOUTH = [[201.5, -353.3], [202.4, -356.4], [203.9, -358.3], [207, -359.1]]; // the two mouths of the underpass, left to right as you face them
 
 export function build(k) {
@@ -25,10 +26,11 @@ export function build(k) {
     const a = line[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), out = [-(b[1] - a[1]) / L, 0, (b[0] - a[0]) / L], [ya, yb] = [a, b].map(p => top(...p)), s = open ? conc : rock, W = 0.4, P = (p, d, y) => [p[0] - turn.get(p)[0] * d, y, p[1] - turn.get(p)[1] * d]; k.home((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
     const foot = open ? Math.min(ya, yb) - 1.05 : Math.min(...[0.5, 2].flatMap(d => [a, b].map(p => k.ground(p[0] + out[0] * d, p[1] + out[2] * d)))) - 0.7;
     w.wall(a, b, foot, [ya + high, yb + high], s, { plain: true }); w.face([P(a, W, ya - 0.15), P(b, W, yb - 0.15), P(b, W, yb + high), P(a, W, ya + high)], s, { out: out.map(v => -v) });
-    w.face([P(a, -0.05, ya + high), P(b, -0.05, yb + high), P(b, W, yb + high), P(a, W, ya + high)], s, { flags: F.ROOF | F.FLAT, out: UP }); railing(P(a, W / 2, ya + high), P(b, W / 2, yb + high), 0, rail);
+    w.face([P(a, -0.05, ya + high), P(b, -0.05, yb + high), P(b, W, yb + high), P(a, W, ya + high)], s, { flags: F.ROOF | F.FLAT, out: UP }); if (rail) railing(P(a, W / 2, ya + high), P(b, W / 2, yb + high), 0, rail);
     if (open) w.face([P(a, 0, foot), P(b, 0, foot), P(b, W, foot), P(a, W, foot)], under, { out: [0, -1, 0] });
   });
-  wall([NORTH.at(-1), ...west.map(p => [p[0], p[2]])]); wall([...east.slice(1).map(p => [p[0], p[2]]).reverse(), NORTH[0]]); wall([[200.8, -341], SOUTH[0]]); wall([SOUTH.at(-1), [211, -358.3], [216.7, -356.1], [221.5, -354.2]]);
+  wall([NORTH.at(-1), ...west.map(p => [p[0], p[2]])]); wall([END, ...east.slice(1, 3).map(p => [p[0], p[2]]).reverse(), NORTH[0]]); wall([...east.slice(3).map(p => [p[0], p[2]]).reverse(), END], { high: 0.04, rail: 0 }); // (from END on the college's own garden wall stands on it: murray-franklin-street.js)
+  wall([[200.8, -341], SOUTH[0]]); wall([SOUTH.at(-1), [211, -358.3], [216.7, -356.1], [221.5, -354.2]]);
   wall(NORTH, { open: true }); wall(SOUTH, { open: true });
 
   // The underpass: stone on both sides, the bridge's flat underside with its beams, and the trail's own asphalt (the land's paint down here is the street's above)

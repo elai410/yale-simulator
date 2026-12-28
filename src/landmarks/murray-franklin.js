@@ -4,6 +4,7 @@
 import { chamfer, ngon, offset, rect } from '../landmark-kit.js';
 import { archRing, balustrade, block as solid, chimney, downpipe, gardenWall, gateway, iron, lamp, ironGate, lantern, lead as metal, onLand, oriel, passage, place, portal, shield } from './college-parts.js';
 import { text } from './arts-parts.js';
+import { street } from './murray-franklin-street.js';
 
 export const name = 'Pauli Murray and Benjamin Franklin Colleges';
 const BRICK = { wall: '#9d6854', mat: 'brick', trim: '#d0c7b5', roof: '#728488', glass: '#434d5b', crenel: 0 }, LIME = { wall: '#cdc4b2', mat: 'ashlar', trim: '#d8cfbe', roof: '#aaa294', roofMat: 'flat' };
@@ -14,7 +15,7 @@ const M = [138.46, -578.11, -6.18], B = [148.59, -475.01, -9.45], near = (f, ...
 export const cuts = [
   ...near(M, [-61.8, 32.3], [-57.35, 27.1], [-60.4, 27.5], [-65.4, 32.7], [-55.4, 29.9], [79.7, 12.6], [83.65, 6.67], [83.2, 4.3], [85.8, 7.2], [79.8, 16.6], [86, 4.9], // Bass Tower, the tower on Prospect Street
     [-12.3, -35.8], [-8.4, -36.6], [-60.2, -29.5], [-57.2, -29.6], [-35.6, -18.2], [-36.2, -19.2], [-38.1, -17.7], [47.8, 19.2]), // two gables on Sachem Street, the block with the stone bay in the west court
-  ...near(B, [52.2, -36.5], [39.5, -13.5], [22, -47.2], [26.5, -45.9], [-8.6, -43.8], [41.1, -53.7], [43.1, -48.9], [43.3, -51], [50.4, 55.5], [45.9, 55.9], [51.3, 59.7], [-11.6, -14.8]), // the dining hall's bay and porch, the gate tower, Franklin's tower, the stair turret
+  ...near(B, [52.2, -36.5], [39.5, -13.5], [22, -47.2], [26.5, -45.9], [-8.6, -43.8], [41.1, -53.7], [43.1, -48.9], [43.3, -51], [50.4, 55.5], [45.9, 55.9], [51.3, 59.7], [-11.6, -14.8], [55.69, -38.45]), // the dining hall's bay and porch, the gate tower, Franklin's tower, the stair turret, the street half of the roof of Franklin's house
 ];
 
 export function build(k) {
@@ -137,14 +138,14 @@ export function build(k) {
     n.wall([-1.9, 0.07], [1.9, 0.07], -0.25, 3.4, range, { foot: 0, bays: 1 }); if (door) n.open(0, -gap, 0, 1.1, gap + 0.45, oak, { rise: 0.42, m: 0.2, proud: 0.12 }); } };
   mend(m, [[-78.58, 5.21, -66, 1.8], [66.37, 26.7, -5, 2], [-53.38, 45.75, 10, 2], [-62.12, 41.63, -63, 2.1], [35.41, -31.44, 85, -1.2], [59.32, -19.82, 175, -1.1], [15.86, -41.5, -169.8, -0.6]]);
   { // where the street climbs past the ground floor, the limestone base climbs with it: [left x, z, right x, z, its height at either end]
-    const base = own({}, { ...LIME, wall: '#c9bda4' }); for (const [x0, z0, x1, z1, p, q] of [[36.7, -44.4, 33.45, -44.72, 2.2, 2.2], [33.55, -44.7, -2.86, -38.13, 2.2, 1.55], [88.6, -17.42, 34.56, -21.9, 2.1, 1.95], [34.55, -21.9, 36.58, -44.54, 1.95, 2.2]]) { const h = Math.hypot(x1 - x0, z1 - z0) / 2, g = m.at((x0 + x1) / 2, (z0 + z1) / 2, -Math.atan2(z1 - z0, x1 - x0) * 180 / Math.PI); for (const [a, b, t] of [[[-h, 0.13], [h, 0.13], [p, q]], [[-h, -0.05], [-h, 0.13], p], [[h, 0.13], [h, -0.05], q]]) g.wall(a, b, -1, t, base, { plain: true }); g.face([[-h, p, 0.13], [h, q, 0.13], [h, q + 0.08, 0], [-h, p + 0.08, 0]], base, { flags: k.F.TRIM, out: [0, 1, 1] }); }
+    const base = own({}, { ...LIME, wall: '#c9bda4' }); for (const [x0, z0, x1, z1, p, q] of [[36.7, -44.4, 33.45, -44.72, 2.2, 2.2], [33.55, -44.7, -2.86, -38.13, 2.2, 1.55], [63.1, -19.48, 34.56, -21.9, 2.02, 1.95], [34.55, -21.9, 36.58, -44.54, 1.95, 2.2]]) { const h = Math.hypot(x1 - x0, z1 - z0) / 2, g = m.at((x0 + x1) / 2, (z0 + z1) / 2, -Math.atan2(z1 - z0, x1 - x0) * 180 / Math.PI); for (const [a, b, t] of [[[-h, 0.13], [h, 0.13], [p, q]], [[-h, -0.05], [-h, 0.13], p], [[h, 0.13], [h, -0.05], q]]) g.wall(a, b, -1, t, base, { plain: true }); g.face([[-h, p, 0.13], [h, q, 0.13], [h, q + 0.08, 0], [-h, p + 0.08, 0]], base, { flags: k.F.TRIM, out: [0, 1, 1] }); }
   }
 
   // ---- Benjamin Franklin
   k.home(165, -470); const b = k.at(...B, -1.1), D2 = Math.PI / 180;
   mend(b, [[44.39, 5.12, -93, 1.73, 1], [9.96, 9.32, -92.5, 1.52, 1], [-2.92, 12.27, 132, 1.63, 1], [20.05, 10.05, 87, 1.41, 1], [35.66, 29.69, 178, 1.75, 1], [-34.16, -9.91, -48, 1.9], [-48.84, -25.44, -48, 2], [-52.78, -44.39, -138, 0.9], [28.2, 40.74, -3, 2], [-9.63, 13.76, -47, 1.8]]);
   // where Prospect Street lies above the floor the city leaves the ground floor blank: the same wall again, its storeys counted from the land, under a string course
-  for (const [x0, z0, x1, z1, foot, bays] of [[58.85, -25.84, 59.72, -43.5, 0.4, 4], [60.6, -43.45, 60.78, -47.1, 0.35, 1], [59.55, -47.17, 59.84, -52.94, 0.3, 1], [59.85, -52.94, 44.63, -53.69, 0.4, 4], [48.67, -48.09, 47.64, -32.98, 0.45, 4], [45.6, -32.72, 45.4, -24, 0.45, 2]]) { const h = Math.hypot(x1 - x0, z1 - z0) / 2 + 0.07, g = b.at((x0 + x1) / 2, (z0 + z1) / 2, -Math.atan2(z1 - z0, x1 - x0) / D2); g.wall([-h, 0.07], [h, 0.07], -1, foot + 3.1, range, { foot, bays }); slab(g.near, 0, 0, h * 2, 0.3, foot + 3, foot + 3.16, stone, { top: true }); }
+  for (const [x0, z0, x1, z1, foot, bays] of [[59.85, -52.94, 44.63, -53.69, 0.4, 4], [48.67, -48.09, 47.64, -32.98, 0.45, 4], [45.6, -32.72, 45.4, -24, 0.45, 2]]) { const h = Math.hypot(x1 - x0, z1 - z0) / 2 + 0.07, g = b.at((x0 + x1) / 2, (z0 + z1) / 2, -Math.atan2(z1 - z0, x1 - x0) / D2); g.wall([-h, 0.07], [h, 0.07], -1, foot + 3.1, range, { foot, bays }); slab(g.near, 0, 0, h * 2, 0.3, foot + 3, foot + 3.16, stone, { top: true }); }
   // The courtyard walls, after the architects' own elevations (in the college's guide to its stone ornament) and photographs of 2017: from p to q, left
   // to right as seen from the court, just before the measured wall. y0: the court's ground; top: the eaves; rows: [sill, height, [how far from p, or
   // [that, width]] ...] of windows; out: how far before the measured wall (0.42 hides its eaves and doors); slate: [from, to, y] where slates hang above y; gate: the way through; gables: [from, to, eaves, peak].
@@ -230,11 +231,10 @@ export function build(k) {
     bed(0.4, -15.45, 178.2, 10.6, 1.6, 3); bed(15.3, -14.95, 178.2, 8.4, 1.6, 15); bed(34.2, -15.8, 178.1, 9, 1.4, 21); bed(-2.6, -4.5, 0.6, 15.6, 1.7, 9); bed(-12.7, 0.5, 129, 3.3, 1.5, 17); bed(-10.6, 3.2, 129, 3.3, 1.5, 23);
     b.pave([[10.3, -4.4], [-12.8, -4.7], [-15, -3.3], [1, 16.4], [9.4, 19.9]]); b.pave(ngon(3, 9.4, 4.9, 24), '#9aa0a3'); b.pave(ngon(3, 9.4, 0.95, 12), '#7a6650');
     const o = onLand(b, 3, 9.4).near; o.lathe(0, 0, [[1, 0.36], [1.6, 0.36], [1.6, 0.47], [1, 0.47], [1, 0.36]], slate, { n: 16, flags: F.TRIM }); for (let a = 22.5; a < 360; a += 45) o.at(Math.sin(a * D2) * 1.3, Math.cos(a * D2) * 1.3, a).box(0, 0, 0.16, 0.4, -0.3, 0.37, slate, { plain: true }); }
-  // Franklin's own tower, at the south end on Prospect Street
-  { const p = b.at(48.25, 55.8, -2.7); block(p, 4.85, 5.1, 24.7, 20.9, [[-3, 0, 3], [-2.6, 1], [-2.6, 0.6], [-3, 0, 3]], [1.1, 4.3, 7.5, 10.7, 13.9, 17.1, 21.6]); p.box(2.75, 3, 4.5, 4.5, 23.5, 26.4, brick, P); p.near.band(rect(2.75, 3, 4.5, 4.5), 26, 0.24, 0.1, stone); }
-  coped(b, [55.9, -2, 12.4, 56.2, -7.3, 17.4, 56.4, -12.8, 12.9], [-60.8, -35.7, 13, -57.8, -32.4, 17, -54.4, -28.7, 12.8], [-31.2, -3.7, 12.6, -27.6, 0.2, 17, -24.1, 4.1, 12.6], [-0.4, 29.8, 13, 2.5, 33, 17, 5.4, 36.1, 13], [-9.5, -57.8, 12.94, -15, -58.05, 17.5, -19.3, -58.28, 12.9], [59.8, -53, 7.5, 53.3, -53.3, 13, 47.2, -53.6, 7.9]);
+  coped(b, [-60.8, -35.7, 13, -57.8, -32.4, 17, -54.4, -28.7, 12.8], [-31.2, -3.7, 12.6, -27.6, 0.2, 17, -24.1, 4.1, 12.6], [-0.4, 29.8, 13, 2.5, 33, 17, 5.4, 36.1, 13], [-9.5, -57.8, 12.94, -15, -58.05, 17.5, -19.3, -58.28, 12.9], [59.8, -53, 7.5, 53.3, -53.3, 13, 47.2, -53.6, 7.9]);
   stacks(b, [[-23.8, -3.2, 43, 21], [-15.6, -34.7, -2, 21], [15, -2.6, -3, 21], [49.2, 34.4, -3, 21], [50.1, 8.9, -3, 21], [52.5, -36.7, -3, 15.5], [53.4, -43.5, -3, 15.5], [-11.2, -48.6, 88, 18.4, 1.3]]);
   // the gate of the Class of 1964, after a photograph of 2017: all of brick, the arch in stepped rings, a lantern over it, four narrow round-headed windows in the same panel, scrolled leaves standing open
-  { const q = onLand(b, 54.65, 23.52, 87); portal(q, 2.6, 1.95, 1.45, own({}, { trim: BRICK.wall }), { W: 3.9, H: 7.2, orders: 3, dep: 0.09, step: 0.17, arms: 0 }); lantern(q, 0, 4.35, 0.27, { r: 0.19, h: 0.5, reach: 0.34 }); for (const x of [-1.2, -0.4, 0.4, 1.2]) q.near.open(x, 5.15, 0.27, 0.5, 1.5, arch, { rise: 0.24, m: 0 }); }
+  { const q = onLand(b, 55.07, 23.5, 87); portal(q, 2.6, 1.95, 1.45, own({}, { trim: BRICK.wall }), { W: 3.9, H: 7.2, orders: 3, dep: 0.09, step: 0.17, arms: 0 }); lantern(q, 0, 4.35, 0.27, { r: 0.19, h: 0.5, reach: 0.34 }); for (const x of [-1.2, -0.4, 0.4, 1.2]) q.near.open(x, 5.15, 0.27, 0.5, 1.5, arch, { rise: 0.24, m: 0 }); }
   gate(b, -25.73, -47.55, 179, GATE); for (const [x, z, a] of [[43.58, 22.28, 267], [-24.79, -38.12, -1.5], [9.72, 14.61, 267.5], [19.82, 14.92, 87], [25.53, -16.03, 178], [25.4, -4.66, -1], [8.38, -4.56, -1], [-20.33, -19.12, 267]]) gate(b, x, z, a, { ring: true });
+  street(k, m, b, { own, stone, brick, range, lead, arch, great, oak, coped, quoins, slab, LIME });
 }
