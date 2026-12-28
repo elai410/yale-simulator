@@ -140,7 +140,12 @@ import * as wolfsHead from './wolfs-head.js';
 import * as woodbridge from './woodbridge.js';
 import * as yaleBookstore from './yale-bookstore.js';
 import * as yorkStreet from './york-street.js';
+import * as branfordYork from './branford-york.js';
+import * as edwardsYork from './edwards-york.js';
+import * as saybrookYork from './saybrook-york.js';
 import * as yorkCorner from './york-corner.js';
+import * as yorkGarden from './york-garden.js';
+import * as yorkGatehouse from './york-gatehouse.js';
 import * as yorkTowers from './york-towers.js';
 import * as streetChanges from './street-changes.js';
 import * as churchElm from './church-elm.js';
@@ -166,5 +171,5 @@ export const LANDMARKS = [
   linslyChittenden, louisLunch, luceHall, marshHall, medical, morseCourt, morseStiles, motw, murrayCourts, murrayFranklin, nacc, oldCampus, oldCampusStatues, olmo, churchElm, collegeWall, whitneyAvenue, chapelOrange, orangeStreet, templeWhitney, whitneyRow, orangeCourt, trumbullStreet, chapelState, chapelArchive, collegeStreetHalls, audubonStreet, osborn,
   payneWhitney, peabody, phelps, piersonCourts, powerPlant, publicLibrary, rayTompkins, rosenkranz, roseWalk, rudolph, saybrookCourts, scienceHill, sillimanTd, skullBones, skyline, sss, stMarys,
   stations, sterling, stilesCourt, streetChanges, streetHall, tombs, trinityGreen, trumbullJeHopper, trustTower, tsaiCity, unitedChurch, universityTheatre, livingVillage, upperHill, vanderbilt,
-  watsonCenter, watsonHall, weirHall, welch, whitmanGate, whitneyNorth, whitneyShops, willoughbys, wolfsHead, woodbridge, yaleBookstore, yorkStreet, yorkCorner, yorkTowers,
+  watsonCenter, watsonHall, weirHall, welch, whitmanGate, whitneyNorth, whitneyShops, willoughbys, wolfsHead, woodbridge, yaleBookstore, yorkStreet, branfordYork, edwardsYork, saybrookYork, yorkCorner, yorkGarden, yorkGatehouse, yorkTowers,
 ];

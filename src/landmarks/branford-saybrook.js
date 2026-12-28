@@ -4,12 +4,11 @@
 import { ngon, offset, rect } from '../landmark-kit.js';
 import { BRICK } from './branford-courts.js';
 import { BLINDS, DORMERS } from './college-roofs.js';
-import { saybrookYork } from './saybrook-york.js';
 import { pierpontDoors } from './library-walk-gates.js';
 import { davenportGate } from './library-walk-gates.js';
 import { archRing, block, chimney, doorway, dormers, downpipe, gardenWall, gatehouse, gateway, grille, ironGate, lantern, lead, noDoor, oakLeaves, onLand, oriel, passage, place, saint, shield } from './college-parts.js';
 import { eastGate, westGate } from './saybrook-gates.js';
-import { branfordGable, saybrookCorner, saybrookPorch } from './quad-fronts.js';
+import { branfordGable, saybrookCorner, saybrookElmGable, saybrookPorch } from './quad-fronts.js';
 
 const BR = [-210.51, 91.64, -28.43], SY = [-182.71, 38.68, -28.42], inB = place(...BR), inS = place(...SY);
 const look = { roof: '#7a7168', doorCol: '#96592f', glass: '#48525f' }; // brown-grey shingle tiles, orange oak doors
@@ -25,18 +24,18 @@ const SAYBROOK = [[-44.5, -10.7, 23.2], [-41.7, -4.2, 21.6], [-42.3, 8.4, 21.8],
 export function build(k) {
   const P = k.F.PLAIN, base = { wall: '#b6a68b', trim: '#d5c8ae', roof: '#7a7168', glass: '#3c4552', doorCol: '#96592f', base: null, crenel: 0, win: { type: 'none' } }, S = (o = {}, win) => k.style('gothic', { ...base, ...o, ...(win && { win: { w: 2, h: 5, sp: 9, sill: 1, type: win } }) });
   const stone = S(), lime = S({ wall: '#cbbea4', mat: 'ashlar' }), soot = S({ wall: '#6f6558', trim: '#8f8372' }), grey = S({ wall: '#bdb09a', mat: 'ashlar', trim: '#cfc4ae' }), warm = S({ wall: '#c2b190', mat: 'ashlar', trim: '#d0c1a1' });
-  const tudor = S({}, 'tudor'), tracery = S({}, 'tracery'), leaded = S({}, 'arched'), louvre = S({ doorCol: '#76857a' }, 'louvre'), niche = S({ doorCol: '#857a67', trim: '#cbbea4' }, 'door'), oak = S({}, 'door'), dark = S({ doorCol: '#35312e' }, 'door'), wall = k.style('gothic', look), brick = k.style('brickGothic', { ...BRICK, win: { type: 'none' } }), LIGHTS = [[0.95, 1.75], [4.3, 1.75], [7.65, 1.75]];
+  const tudor = S({}, 'tudor'), tracery = S({}, 'tracery'), leaded = S({}, 'arched'), louvre = S({ doorCol: '#76857a' }, 'louvre'), niche = S({ doorCol: '#857a67', trim: '#cbbea4' }, 'door'), oak = S({}, 'door'), dark = S({ doorCol: '#35312e' }, 'door'), wall = k.style('gothic', look), brick = k.style('brickGothic', { ...BRICK, win: { type: 'none' } });
 
   // ---- Branford
   k.home(-216, 99); const B = k.at(...BR, 2);
   for (const [x, z, y] of BRANFORD) chimney(B, x, z, 1.05, 1.7, y - 9, y, stone, { top: soot });
-  dormers(B, DORMERS.branford, stone, tudor, { chimneys: BRANFORD, blinds: BLINDS.branford, front: (x, z) => x > 18 && z > 12 ? brick : stone }); // (Linonia Court is of brick)
-  // York and High Streets: canted bays under the gables, a low granite wall along the pavement
-  for (const [x, z, y, n] of [[-51.4, -27.35, 10.4, 3], [-51.46, -6.94, 10.4, 3], [-50.66, 6.72, 7.2, 2]]) oriel(B.at(x, z, -90), 0, 0, 3.2, 0.95, -1.5, y, LIGHTS.slice(0, n), lime, tudor, { foot: 0 });
-  for (const [x, z, a] of [[-51.44, -20.55, -90], [-50.71, 16.92, -90], [51.37, 24, 90], [51.61, -23.46, 90]]) noDoor(B, x, z, a, wall); block(B, -41.15, -26.85, 0.12, 3.3, 7.2, 10.5, stone, 'r'); // (and no window half behind the porch's battlements)
+  dormers(B, DORMERS.branford.filter(r => r[1] !== -27.65), stone, tudor, { chimneys: BRANFORD, blinds: BLINDS.branford, front: (x, z) => x > 18 && z > 12 ? brick : stone }); // (Linonia Court is of brick; the hall's north gable on York Street is drawn in saybrook-york.js)
+  // High Street: a low granite wall along the pavement, on York Street too, with a gap for the small gate (York Street's front: branford-york.js)
+  for (const [x, z, a] of [[51.37, 24, 90], [51.61, -23.46, 90]]) noDoor(B, x, z, a, wall); block(B, -41.15, -26.85, 0.12, 3.3, 7.2, 10.5, stone, 'r'); // (and no window half behind the porch's battlements)
   B.near.wall([2.72, 2.5], [-4.04, 2.5], 3.95, 13.82, wall, { bays: 2, foot: 0 }); // the gate tower to the great court: two whole windows a floor (the scan's wall ends in the middle of one)
   block(B, 6.49, 27.05, 5.74, 1.9, -1, 3, stone, 'blt'); block(B, -41.6, -33, 1.2, 5.28, 10.8, 12, stone, 'u'); // a wall the scan left hanging over a lawn, brought down to it; the underside of a gable that stands out
-  for (const w of [[[-53.6, -36.8], [-53.6, -4.3]], [[-53.6, 4.65], [-53.6, 35.2], [-49.6, 35.2]], [[54.4, -33.4], [54.4, -4.75], [52, -4.75]], [[51.6, 14.9], [54.4, 14.9], [54.4, 33.2], [51.6, 33.2]]]) gardenWall(B, w, 1.05, stone, lime);
+  for (const w of [[[-53.6, -24.4], [-53.6, -9.7]], [[-53.6, -8.7], [-53.6, -3.1]]]) gardenWall(B, w, 1.12, stone, lime); // (level with Saybrook's, which it runs on from)
+  for (const w of [[[-53.6, 4.65], [-53.6, 35.2], [-49.6, 35.2]], [[54.4, -33.4], [54.4, -4.75], [52, -4.75]], [[51.6, 14.9], [54.4, 14.9], [54.4, 33.2], [51.6, 33.2]]]) gardenWall(B, w, 1.05, stone, lime);
   // the stair turret on York Street's gate tower
   { const t = B.at(-45.95, 2.65), r = rect(0, 0, 4.6, 3.7); t.prism(r, 17.2, 20.7, stone, { plain: true }); t.near.band(r, 20.4, 0.25, 0.12, lime); t.parapet(r, 20.7, 0.6, stone, { crenel: 1.2, merlon: 0.55 }); for (const a of [0, 90, 180, 270]) t.near.at(0, 0, a).open(0, 18.2, a % 180 ? 2.3 : 1.85, 0.5, 1.5, leaded, { rise: 0.45, m: 0.14 }); }
   // the ways through: under the gate tower between the two courts, to the south court, out to Library Walk
@@ -96,11 +95,13 @@ export function build(k) {
   // ---- Saybrook
   k.home(-181, 40); const Y = k.at(...SY, 1.9);
   for (const [x, z, y] of SAYBROOK) chimney(Y, x, z, 1.1, 1.8, y - 9, y, stone, { top: soot }); for (const [x, z, y] of RIDGE) chimney(Y, x, z, 2, 1.15, y - 9, y, stone, { top: soot, flues: 3 });
-  dormers(Y, DORMERS.saybrook, stone, tudor, { chimneys: [...SAYBROOK, ...RIDGE], blinds: BLINDS.saybrook });
-  // York and High Streets
-  for (const [z, x, y, n] of [[-4.34, -49.84, 10.4, 3], [9.26, -49.9, 10.4, 3]]) oriel(Y.at(x, z, -90), 0, 0, 3.2, 0.95, -1.5, y, LIGHTS.slice(0, n), lime, tudor, { foot: 0 });
+  const later = new Set([-4.31]); // the York Street gable that saybrook-york.js draws after the photographs
+  for (const z of [-13.2, -14.1, -19.6]) later.add(z); // and the dormers of the corner wing in quad-fronts.js
+  dormers(Y, DORMERS.saybrook.filter(([x, z]) => x > -48.05 || !later.has(z)), stone, tudor, { chimneys: [...SAYBROOK, ...RIDGE], blinds: BLINDS.saybrook });
+  // High Street
   noDoor(Y, 52.26, -3.92, 90, wall);
-  for (const w of [[[-52.9, 14.7], [-52.9, -26.95], [-33.95, -26.95]], [[-29.85, -26.95], [32.2, -26.95]], [[36.9, -26.95], [55.35, -26.95], [55.35, 15.6], [52.4, 15.6]]]) gardenWall(Y, w, 1.05, stone, lime);
+  for (const w of [[[-53.1, -26.95], [-33.95, -26.95]], [[-29.85, -26.95], [-20.6, -26.95]]]) gardenWall(Y, w, 1.32, stone, lime); // (higher here than before the arches: photograph of June 2025; the York Street side is in saybrook-york.js)
+  for (const w of [[[-20.6, -26.95], [32.2, -26.95]], [[36.9, -26.95], [55.35, -26.95], [55.35, 15.6], [52.4, 15.6]]]) gardenWall(Y, w, 1.05, stone, lime);
   // the High Street tower's octagonal stair turret and its great chimney
   { const t = Y.at(45.6, 24.6), r = ngon(0, 0, 2.15, 8); t.prism(r, 8, 27.9, stone, { plain: true }); for (const y of [19.2, 24.2, 27.4]) t.near.band(r, y, 0.25, 0.13, lime); t.parapet(r, 27.9, 0.7, stone, { th: 0.3, crenel: 0.82, merlon: 0.6 }); t.spire(ngon(0, 0, 1.75, 8), 27.95, 29.9, lead(k)); for (const [a, y] of [[0, 25], [90, 25], [180, 25], [270, 25], [0, 20.4], [90, 20.4], [0, 15.4], [0, 11]]) t.near.at(0, 0, a).open(0, y, 2.15 * Math.cos(Math.PI / 8), 0.4, 1.7, leaded, { rise: 0.35, m: 0.13 }); chimney(Y, 44.7, 16.9, 3.1, 1.15, 21, 26.8, stone, { top: soot, flues: 3 }); }
   // the great hall over Branford Court: four tall windows between lead pipes, on the terrace of saybrook-courts.js
@@ -112,7 +113,7 @@ export function build(k) {
   gateway(Y, -10.14, 13.99, 180, lime, { ring: true }); gateway(Y, -4.29, -8.28, -90, lime, { ring: true }); gateway(Y, 6.43, -8.21, 90, lime, { ring: true }); gateway(Y, 34.75, 26.29, 0, lime, { ring: true }); gateway(Y, 34.8, 15.12, 180, lime, { ring: true }); gateway(Y, -31.67, -15.04, 0, lime, { ring: true });
   // Elm Street's gate, and its twin with the door shut
   westGate(Y, -31.48, -27.43, 180, lime); eastGate(Y, 34.55, -26.18, 180, lime, S({ doorCol: '#5a3828' }, 'door')); Y.wall([-33.96, -27.42], [-33.97, -24.37], 3.8, [5.85, 9.8], stone);
-  saybrookCorner(Y, { stone, lime, soot, tudor, leaded }); saybrookPorch(Y, { stone, lime, tudor }); saybrookYork(Y, { stone, lime, tudor, leaded });
+  saybrookCorner(Y, { stone, lime, soot, tudor, leaded }); saybrookPorch(Y, { stone, lime, tudor, leaded }); saybrookElmGable(Y, { stone, lime, leaded, dark });
   // Elm Street: nine great pointed arches along the ground floor
   { const e = Y.at(-0.6, -21.5, 180), n = e.near; e.arches([-19.9, 0.55], [19.9, 0.55], -1.5, 3.92, stone, { n: 9, w: 3.1, spring: 3.3, rise: 1.72, depth: 0.5, back: false, trim: lime });
     e.box(0, 0.03, 39.8, 0.08, -1.5, 3.92, stone, { plain: true }); n.box(0, 0.32, 40, 0.68, 3.88, 4.03, lime, { flags: k.F.TRIM });
