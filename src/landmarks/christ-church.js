@@ -2,6 +2,7 @@
 // Civil War monument (1905) on the green in front of it.
 import { ngon, rect } from '../landmark-kit.js';
 import { orders, rake } from './gothic-parts.js';
+import { block, downpipe } from './college-parts.js';
 
 export const name = 'Christ Church';
 const AT = [-372.77, -124.68, -35.54], C = Math.cos(AT[2] * Math.PI / 180), S = Math.sin(AT[2] * Math.PI / 180), world = ([x, z]) => [AT[0] + x * C + z * S, AT[1] - x * S + z * C];
@@ -21,7 +22,7 @@ export function build(k) {
   // ---- Christ Church
   const f = k.at(...AT, 2.2);
   { k.home(-373, -135); const t = f.at(6.2, -8.95), H = 3.75, m = t.near; // the tower: octagonal corners, paired belfry lights, stepped battlements
-    t.prism(rect(0, 0, 2 * H, 2 * H), -1.5, 20.5, stone, { plain: true, top: false }); t.prism(rect(0, 0, 2 * H - 0.9, 2 * H - 0.9), 20.3, 28.4, dim, { plain: true, roof: st({ roof: '#7d827f', roofMat: 'metal' }) });
+    t.prism(rect(0, 0, 2 * H, 2 * H), -1.5, 20.5, stone, { plain: true, top: false, sides: j => j === 2 ? false : null }); t.prism(rect(0, 0, 2 * H - 0.9, 2 * H - 0.9), 20.3, 28.4, dim, { plain: true, roof: st({ roof: '#7d827f', roofMat: 'metal' }) });
     f.face([[9.9, 6.5, -5.2], [10.7, 6.5, -5.2], [10.7, 3.7, -11.6], [9.9, 3.7, -11.6]], slate, { flags: k.F.ROOF, out: [0, 1, 0] });
     for (let j = 0; j < 4; j++) {
       const s = t.at(0, 0, j * 90), n = s.near; s.arches([-2.95, H], [2.95, H], 20.5, 28.4, dress, { n: 2, w: 2, spring: 5.5, rise: 1.4, depth: 0.45, back: false }); s.box(0, H + 0.1, 0.5, 0.4, 11.7, 31.5, dress, front); s.spire(rect(0, H + 0.1, 0.5, 0.4), 31.5, 34, dress, T); n.band(rect(0, H + 0.1, 0.5, 0.4), 32.1, 0.2, 0.1, dress);
@@ -36,6 +37,19 @@ export function build(k) {
       for (let i = 0; i < 8; i++) { const a = o.near.at(0, 0, i * 45), e = o.near.at(0, 0, i * 45 + 22.5); a.face([[-0.17, 31.3, 0.78], [0.17, 31.3, 0.78], [0.17, 32.6, 0.78], [0, 32.95, 0.78], [-0.17, 32.6, 0.78]], dim, { out: [0, 0, 1] }); for (let c = 0; c < 5; c++) { const y = 33.75 + c * 0.55, d = (r + 0.06) * (36.9 - y) / 3.4; e.face([[-0.09, y, d - 0.03], [0.09, y, d - 0.03], [0, y + 0.22, d + 0.17]], dress, { out: [0, -0.3, 1], flags: k.F.TRIM }); e.face([[-0.09, y, d - 0.03], [0, y + 0.22, d + 0.17], [0.09, y, d - 0.03]], dress, { out: [0, 1, -0.2], flags: k.F.TRIM }); } }
     }
   }
+  { k.home(-360, -132); const g = k.ground(-359.3, -133) - 2.2, s = f.at(6.2, -8.95, 180, g), n = s.near, H = 3.75, Y = 0.8, iron = tone('#26282b'), sand = tone('#a08672'); // the way in on Broadway, under the tower, with the great window over it (Google Street View, June 2025)
+    s.wall([-H, H], [H, H], -1.6, Y, stone, plain); s.arches([-H, H], [H, H], Y, 5.15, stone, { n: 1, w: 3, spring: 2, rise: 1.9, depth: 0.3, back: false }); s.arches([-H, H], [H, H], 5.15, 20.5 - g, stone, { n: 1, w: 2.7, spring: 2.5, rise: 1.95, depth: 0.3, back: false });
+    { const o = orders(s, 0, H, 3, Y, 2, 1.9, dress, { n: 4, step: 0.18, deep: 0.16 }); s.open(0, Y, o.z, 2 * o.r, 2 + o.q, win('door', { doorCol: '#54392a' }), { rise: o.q, m: 0 }); } { const o = orders(s, 0, H, 2.7, 5.15, 2.5, 1.95, dress, { n: 2, step: 0.2, deep: 0.2 }); s.open(0, 5.15, o.z, 2 * o.r, 2.5 + o.q, glass, { rise: o.q, m: 0 }); }
+    n.box(0, H + 0.06, 5.4, 0.18, 4.92, 5.1, line, front); n.box(-2.35, H + 0.06, 0.72, 0.12, 1.65, 2.9, iron, front); // the string course and the black notice board
+    for (const u of [-1, 1]) { n.loft(ngon(u * 3.6, 3.6, 1.45, 8), -1.2, ngon(u * 3.6, 3.6, 1.38, 8), 0.7, dress, { flags: k.F.PLAIN }); n.loft(ngon(u * 3.6, 3.6, 1.38, 8), 0.7, ngon(u * 3.6, 3.6, 1, 8), 1.9, dress); } // the spreading feet of its corners
+    for (let i = 0; i < 5; i++) { const w = 1.35 + i * 0.36, d = H + 0.75 + i * 0.36; s.prism([[-w, H], [-w, d - 0.45], [-w + 0.45, d], [w - 0.45, d], [w, d - 0.45], [w, H]], -0.9, Y - i * 0.16, sand, { plain: true, under: false }); }
+    for (const u of [-1, 1]) { const x = u * 1.35, A = [H + 0.3, Y], B = [H + 2.05, Y - 0.72]; for (const [z, y] of [A, B]) block(n, x, z, 0.05, 0.05, y - 0.2, y + 0.9, iron); for (const h of [0.45, 0.88]) for (const q of [-1, 1]) n.face([[x, A[1] + h - 0.03, A[0]], [x, B[1] + h - 0.03, B[0]], [x, B[1] + h + 0.03, B[0]], [x, A[1] + h + 0.03, A[0]]], iron, { out: [q, 0, 0] });
+      n.lathe(u * 1.85, H + 0.62, [[0.2, 0.1], [0.09, 0.75], [0.27, 1.05], [0.2, 1.06]], sand, { n: 7 }); n.lathe(u * 1.85, H + 0.62, [[0.26, 1.04], [0.34, 1.2], [0, 1.4]], tone('#eceade'), { n: 6, soft: true }); }
+    f.pave([[14, -12.8], [2.7, -12.8], [2.7, -17], [14, -17]], undefined, 'slabs'); }
+  { k.home(-372, -140); const s = f.at(-6.5, -11.6, 180, k.ground(-371, -139.6) - 2.2), hedge = tone('#4c6e3a'), clay = tone('#8d6b5c'), P = [[-9.9, 1.9], [-9.1, 3.2], [-8.4, 3.6], [9.5, 3.6]]; // the aisle's buttresses, and the hedge and the reddish kerb of the lawn before it
+    for (const x of [-3.2, 0, 3.2]) s.buttress(x, 0, -1, 3.8, 0.62, 0.75, dress, { steps: [[1.5, 0.75], [3.8, 0.4]] }); downpipe(s, 1.75, 0, 0, 4.1);
+    s.loft(rect(1, 1.9, 11.2, 1.5), -0.6, rect(1, 1.9, 10.9, 1.2), 0.95, hedge, { top: true }); s.near.lathe(-8.2, 1.9, [[0.8, -0.3], [1.05, 0.6], [0.7, 1.15], [0, 1.3]], hedge, { n: 9, soft: true });
+    for (let i = 0; i + 1 < P.length; i++) { const [a, b] = [P[i], P[i + 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); s.at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, -Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI).box(0, 0, L + 0.1, 0.26, -0.6, 0.2, clay, plain); } }
   { k.home(-354, -138); const g = f.at(22.8, 0.15, 90), Z = 0.6; // the east front: three great traceried lights between stair turrets on buttresses, under a cross
     g.wall([-5.2, Z], [5.2, Z], -1.5, 6.1, stone, plain); g.near.box(0, Z, 7.9, 0.3, 5.85, 6.1, line, front); for (const u of [-1, 1]) g.wall(u < 0 ? [-4.8, Z] : [3.94, Z], u < 0 ? [-3.94, Z] : [4.8, Z], 6.1, 14.4, stone, plain);
     for (const [x, a, w, sp, q] of [[-2.78, 1.16, 2.15, 4.4, 2.05], [0, 1.62, 3.1, 5.3, 2.6], [2.78, 1.16, 2.15, 4.4, 2.05]]) { g.arches([x - a, Z], [x + a, Z], 6.1, 14.4, stone, { n: 1, w, spring: sp, rise: q, depth: 0.4, back: false }); const o = orders(g, x, Z, w, 6.1, sp, q, dress, { n: 2, step: 0.13, deep: 0.16 }); g.open(x, 6.1, o.z, 2 * o.r, sp + o.q, glass, { rise: o.q, m: 0 }); }
@@ -56,7 +70,8 @@ export function build(k) {
     p.arches([-1.75, 0.35], [1.75, 0.35], -1.5, 3.7, dress, { n: 1, w: 2.4, spring: 3.1, rise: 1.4, depth: 0.5 }); p.cap(rect(0, 0.1, 3.5, 0.5), 3.7, dress); const o = orders(p, 0, 0.35, 2.4, -1.5, 3.1, 1.4, dress, { n: 2, step: 0.17, deep: 0.15 }); p.open(0, 0, o.z, 2 * o.r, 1.6 + o.q, oak, { rise: o.q, m: 0 });
     p.face([[-l, yl, 0.24], [r, yr, 0.24], [0, 5.7, 0.24]], stone, { out: [0, 0, 1] }); rake(p, -l - 0.1, yl - 0.2, 0, 5.52, 0.3, -0.3, 0.3, dress); rake(p, r + 0.1, yr - 0.2, 0, 5.52, 0.3, -0.3, 0.3, dress); for (const q of [-1, 1]) p.buttress(q * 2.15, 0, -1.5, 2.6, 0.6, 0.8, dress, { steps: [[1.4, 0.8], [2.6, 0.45]] }); }
   for (const z of [-11.25, 9.85]) f.near.box(-13.35, z, 1.9, 0.42, -1.5, 4.2, stone, plain); // hide two drawn windows that the porches would cut in half
-  for (const [x, z, a, y, h] of [[-9.2, -5.08, 180, 9.75, 2.4], [-10.4, 6.88, 0, 8.65, 1.75]]) { const s = f.at(x, z, a); k.home(...s.pt([0, 0, 0]).filter((_, i) => i !== 1)); for (let i = -3; i <= 3; i++) s.near.open(i * 3, y, 0, 1.15, h, lancet, { rise: 0.8, m: 0.2 }); } // clerestory lights
+  { const s = f.at(-8.6, -5.08, 180); k.home(-377, -134); for (let i = -2; i <= 2; i++) s.near.open(i * 3.3, 9.95, 0, 1, 1.55, tudor, { m: 0.16 }); } // the clerestory on Broadway: five pairs of small lights (Google Street View, June 2025)
+  for (const [x, z, a, y, h] of [[-10.4, 6.88, 0, 8.65, 1.75]]) { const s = f.at(x, z, a); k.home(...s.pt([0, 0, 0]).filter((_, i) => i !== 1)); for (let i = -3; i <= 3; i++) s.near.open(i * 3, y, 0, 1.15, h, lancet, { rise: 0.8, m: 0.2 }); } // clerestory lights
   { const w = f.at(-22.45, 0.1, 270); k.home(-391, -138); w.near.open(-0.3, 7.2, 0, 2.95, 6.6, glass, { rise: 2.2, m: 0.3 }); w.near.box(-0.3, 0.1, 3.8, 0.3, 6.95, 7.2, line, front); } // the west window
 
   // ---- the Civil War monument: a tapering granite column on a stepped base, with soldiers round it and a bronze eagle on top
