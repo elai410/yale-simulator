@@ -1,7 +1,6 @@
 // Three residential colleges by James Gamble Rogers (1925-33): Trumbull on Elm Street, Jonathan Edwards south of the Quadrangle, and
 // Hopper (once Calhoun) at the corner of Elm and College. All three show the streets granite and limestone, and their own courts brick.
 // The measured walls and roofs stay; brick is hung before them in the courts, and gables, oriels, halls, gates and chimneys are added.
-// Beside them, on Park Street: the front and the white steeple of Saint Thomas More.
 import { headAt, ngon, offset, rect } from '../landmark-kit.js';
 import { BLINDS, COURTS, DORMERS } from './college-roofs.js';
 import { edwardsYork } from './edwards-york.js';
@@ -13,12 +12,12 @@ import { ROOF, courts } from './trumbull-courts.js';
 import { BOXES, BRICK_STACKS, drawnHere, hopperCourt } from './hopper-court.js';
 import { hopperElm } from './hopper-elm.js';
 
-const TR = [-148.21, -22.72, -29.02], JE = [-254.75, 174.77, -28.82], HP = [13.31, 56.13, -28.68], SM = [-430.22, -32.71, -30.33];
+const TR = [-148.21, -22.72, -29.02], JE = [-254.75, 174.77, -28.82], HP = [13.31, 56.13, -28.68];
 const T0 = { wall: '#ab9779', roof: ROOF, trim: '#cfc2a6', doorCol: '#8a5631' }, J0 = { wall: '#a99478', roof: '#7a807d', trim: '#cbbea2', doorCol: '#96592f' }, H0 = { wall: '#a0937f', roof: '#78828a', trim: '#d5c8a8', doorCol: '#96592f' }; // graduated grey-green slate; grey-green slate; blue-grey slate
 export const name = 'Trumbull, Jonathan Edwards and Hopper';
 export const styles = {
   r3634728: ['gothic', T0], m6345: ['gothic', { ...T0, crenel: 0, win: { type: 'none' } }], w363808899: ['gothic', J0], w981830404: ['brickGothic', {}], r2840328: ['gothic', H0], m6338: ['brickGothic', { wall: '#9c5743', base: null }],
-  w215319809: ['georgian', {}], w39360789: ['georgian', { wall: '#a2674f', win: { w: 1.2, h: 1.8, sp: 2.9 } }], w215319808: ['brickGothic', { wall: '#a2644c' }], w224973107: ['georgian', { win: { type: 'shutter' }, shut: '#2f4a3c' }], r5463450: ['georgian', { wall: '#a05e49' }], m6324: ['georgian', { wall: '#a05e49' }],
+  w215319809: ['georgian', {}], w39360789: ['georgian', { wall: '#a2674f', win: { w: 1.2, h: 1.8, sp: 2.9 } }], w215319808: ['brickGothic', { wall: '#a2644c' }], w224973107: ['georgian', { win: { type: 'shutter' }, shut: '#2f4a3c' }],
 };
 // where the scan went astray: a roof of Trumbull's that ran up to a spike; boxes on the roofs of Edwards and Hopper that are gables
 const hole = (F, x, z, a = 0.13, b = a) => place(...F)([[x - a, z - b], [x + a, z - b], [x + a, z + b], [x - a, z + b]]);
@@ -35,7 +34,7 @@ const GATES = { trumbull: [[-30.73, 11.41, 3.59], [39.47, 14.59, 3.13, 0.8], [21
 export function build(k) {
   const F = k.F, plain = { plain: true }, st = (o, win, w = {}) => k.style('gothic', { ...H0, base: null, crenel: 0, cornice: null, ...o, win: { w: 2, h: 5, sp: 9, sill: 1, type: win ?? 'none', ...w } });
   const tudor = st({ glass: '#48525f' }, 'tudor'), leaded = st({ glass: '#48525f' }, 'arched'), panel = st({ doorCol: '#a3977c' }, 'door'), oaken = st({ doorCol: '#b06f38' }, 'door'), dark = iron(k), hedge = st({ wall: '#617a45', mat: 'plain' });
-  const lime = st({ wall: '#cfc2a4', mat: 'ashlar' }), sooty = st({ wall: '#8f8672', mat: 'ashlar', trim: '#a39a85' }), white = st({ wall: '#e9e3d4', mat: 'plain', trim: '#e9e3d4', roof: '#e9e3d4', doorCol: '#8b8f90' }, 'louvre'), [TG, JG, SH] = [T0, J0, H0].map(o => st(o));
+  const lime = st({ wall: '#cfc2a4', mat: 'ashlar' }), sooty = st({ wall: '#8f8672', mat: 'ashlar', trim: '#a39a85' }), [TG, JG, SH] = [T0, J0, H0].map(o => st(o));
   const court = o => k.style('brickGothic', { trim: '#d0c3a8', base: null, crenel: 0, doorCol: '#a5673a', ...o }), TB = court({ wall: '#b68c69', roof: T0.roof }), JB = court({ wall: '#a05e49', roof: J0.roof }), JD = court({ wall: '#96584a', roof: J0.roof }), HB = court({ wall: '#a66d53', roof: H0.roof }); // each college's court brick
   const low = { floorH: 2.6, win: { type: 'tudor', w: 2, h: 1.1, sp: 3.7, sill: 0.82 } }, JL = court({ wall: '#96584a', roof: J0.roof, ...low }), JS = court({ wall: J0.wall, mat: 'granite', roof: J0.roof, ...low }); // two low storeys: brick over granite
 
@@ -115,11 +114,4 @@ export function build(k) {
     const h = J.at(-15.4, -29.11), m = h.near; end(h, 2, 2, [6.6, 6.6], 10.2, JG, { w: 0, lan: 0, slit: 0, back: 4.9 }); roundel(m, 0, 6.9, 0.3, 0.42, lime, { ring: 0.26, bars: false }); h.open(0, 3.6, 0.3, 1.7, 1.8, tudor); h.open(-0.4, -0.2, 0.3, 1.25, 2.4, oaken, { m: 0.24, proud: 0.09 }); m.pinnacle(0, 0.2, 10.2, 0.24, 1.2, lime); J.face([[-17.45, 5.26, -28.3], [-18.5, 6.62, -28.3], [-18.5, 6.62, -29], [-17.75, 5.61, -31.6], [-17.45, 5.26, -32.3]], JG, { flags: F.ROOF, out: [1, 1, 0] }); }
  gardenWall(J, [[-53.9, -38], [-53.9, 13.4]], 0.9, JG, lime); gardenWall(J, [[-53.9, 18.6], [-53.9, 41]], 0.9, JG, lime); gardenWall(J, [[52.6, -1.5], [52.6, -42.5], [40.1, -42.5]], 0.9, JG, lime);
   stacks(J, EDWARDS, JG, { top: sooty }); dormers(J, [...DORMERS.edwards.filter(d => d[0] !== 16.7), [41.8, -28.2, -90, 5.6, 3.2, 10.2, 11.3, 14.6, 1], [41.8, -20.4, -90, 5.2, 3.2, 10.2, 11.3, 14.4, 1]], JG, tudor, { chimneys: EDWARDS, blinds: BLINDS.edwards, front: inward([[0, -16]], JD, JG) });
-
-  // ---- Saint Thomas More's chapel: a broad brick gable, a white baroque door with the saint over it, two round windows, a slim white steeple
-  k.home(-420, -29); { const M = k.at(...SM, 1.7), f = M.at(11.86, -25.71, 90), n = f.near; f.face([[0, 12.66, 0.14], [-5.6, 10.42, 0.14], [-5.6, -1.5, 0.14], [6.05, -1.5, 0.14], [6.05, 10.18, 0.14]], JB, { out: [0, 0, 1] }); for (const [t, w, y] of [[-1, 5.75, 10.4], [1, 6.2, 10.16]]) f.face([[t * w, y - 0.1, 0.32], [0, 12.72, 0.32], [0, 12.72, -0.2], [t * w, y - 0.1, -0.2]], JG, { flags: F.ROOF, out: [t, 1, 0] });
-    for (const t of [-1, 1]) { roundel(n, t * 3.3, 2.1, 0.14, 0.56, white, { ring: 0.22 }); shield(n, t * 2.9, 9.3, 0.14, 1.05, sooty); block(n, t * 1.42, 0.34, 0.5, 0.42, -0.5, 3.5, white, 'flr'); n.face([[t * 1.3, 4.5, 0.5], [t * 2.05, 4.1, 0.5], [t * 0.72, 4.1, 0.5], [t * 0.62, 5.05, 0.5], [t * 0.95, 4.95, 0.5]], white, { out: [0, 0, 1] }); n.face([[t * 2.05, 4.1, 0.5], [t * 1.3, 4.5, 0.5], [t * 1.3, 4.5, 0.14], [t * 2.05, 4.1, 0.14]], white, { flags: F.TRIM, out: [t, 1, 0] }); }
-    block(n, 0, 0.3, 2.3, 0.32, 2.75, 3.5, white, 'fu'); block(n, 0, 0.4, 3.9, 0.62, 3.5, 4.1, white, 'flrtu'); block(n, 0, 0.18, 2.3, 0.08, -0.3, 2.75, dark, 'f'); block(n, 0, 0.4, 0.5, 0.45, 4.1, 5, white, 'flrt'); n.lathe(0, 0.4, [[0.22, 5], [0.3, 5.25], [0.17, 6.2], [0.08, 6.3], [0.15, 6.5], [0, 6.72]], white, { n: 6 }); block(f, 0, 0.9, 3.5, 1.3, -1.5, -0.18, lime, 'flrt'); block(f, 0, 1.7, 3.9, 0.4, -1.5, -0.32, lime, 'flrt');
-    const s = M.at(9.2, -25.71, 90), m = s.near, r = (w, d = w) => [[-w / 2, d / 2], [w / 2, d / 2], [w / 2, -d / 2], [-w / 2, -d / 2]]; s.loft(r(2.6), 11.4, r(1.9), 13.6, white, { flags: F.PLAIN }); s.prism(r(1.9), 13.6, 17.3, white, { plain: true, top: false }); block(s, 0, 0, 2.3, 2.3, 17.3, 17.6, white, 'fblrtu'); m.band(r(1.9), 14, 0.2, 0.12, white); for (let i = 0; i < 4; i++) { m.at(0, 0, i * 90).open(0, 14.5, 0.95, 0.85, 2.3, white, { m: 0.14, proud: 0.05 }); m.at(0, 0, i * 90 + 45).spire([[-0.12, 1.5], [0.12, 1.5], [0.12, 1.26], [-0.12, 1.26]], 17.6, 19.1, white, { flags: F.PLAIN }); }
-    s.spire(ngon(0, 0, 0.72, 8), 17.6, 25.4, white, { flags: F.PLAIN }); m.band(ngon(0, 0, 0.4, 8), 24.5, 0.08, 0.07, white); block(s, 0, 0, 0.09, 0.09, 25, 27.3, white, 'fblrt'); block(m, 0, 0, 1, 0.08, 26.4, 26.5, white, 'fbtu'); }
 }
