@@ -2,7 +2,8 @@
 // Gothic after James Gamble Rogers. The measured ranges stay; modelled here are the towers (Bass Tower's lantern reaches 57 m), the
 // dining halls, the gates, the coped gables, the chimneys and the slate-hung fronts of Franklin's north court.
 import { chamfer, ngon, offset, rect } from '../landmark-kit.js';
-import { archRing, balustrade, block as solid, chimney, downpipe, gardenWall, gateway, iron, lamp, lead as metal, onLand, oriel, passage, place, portal } from './college-parts.js';
+import { archRing, balustrade, block as solid, chimney, downpipe, gardenWall, gateway, iron, lamp, ironGate, lantern, lead as metal, onLand, oriel, passage, place, portal, shield } from './college-parts.js';
+import { text } from './arts-parts.js';
 
 export const name = 'Pauli Murray and Benjamin Franklin Colleges';
 const BRICK = { wall: '#9d6854', mat: 'brick', trim: '#d0c7b5', roof: '#728488', glass: '#434d5b', crenel: 0 }, LIME = { wall: '#cdc4b2', mat: 'ashlar', trim: '#d8cfbe', roof: '#aaa294', roofMat: 'flat' };
@@ -68,6 +69,15 @@ export function build(k) {
     for (const [sx, sz] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) quoins(f, sx * X, sz * Z, sx, sz, 0, set - 0.4);
     FACES.forEach((a, i) => { const n = f.at(0, 0, a).near, d = i % 2 ? X : Z; for (const x of cols[i]) for (const y of rows) if (!(i in holes) || y > 5.5 || Math.abs(x - holes[i]) > 3.9) n.open(x, y, y > set ? d - 0.18 : d, 1.45, 1.75, lead, { m: 0.18 }); });
   };
+  // Murray's main gate, after photographs of 2017 to 2025: the arch steps out in three mouldings over paired shafts, the name in a raised panel under a stepped hood, a lantern in a niche on either side, iron leaves standing open
+  const mainGate = f => { const n = f.near, T = F.TRIM, I = iron(k);
+    [[2.7, 0.22, 0.05], [3.12, 0.22, 0.12], [3.56, 0.2, 0.2]].forEach(([w, m, d], i) => archRing(n, 0, 0, w, 0, 2.1, 1.1 + i * 0.2, m, d, stone, { jambs: false }));
+    for (const t of [-1, 1]) { for (const x of [1.54, 1.88]) { n.lathe(t * x, 0.08, [[0.17, -0.6], [0.17, 0.35], [0.12, 0.45], [0.11, 1.85], [0.17, 1.95], [0.17, 2.1], [0, 2.1]], stone, { n: 8, soft: true }); }
+      solid(n, t * 2.18, 0.13, 0.32, 0.26, 1.3, 1.42, stone, 'flrtu', T); solid(n, t * 2.18, 0.06, 0.2, 0.12, 1.1, 1.3, stone, 'flru', T); solid(n, t * 2.18, 0.12, 0.22, 0.2, 1.46, 1.98, lamp(k), 'flr', F.GLOW); for (const x of [-0.11, 0, 0.11]) solid(n, t * 2.18 + x, 0.23, 0.025, 0.02, 1.42, 2.02, I, 'flr'); solid(n, t * 2.18, 0.12, 0.27, 0.24, 1.98, 2.06, I, 'flrtu');
+      solid(n, t * 2.18, 0.12, 0.3, 0.24, 2.06, 2.42, stone, 'flru', T); solid(n, t * 2.18, 0.13, 0.34, 0.28, 2.42, 2.52, stone, 'flru', T); n.spire(rect(t * 2.18, 0.12, 0.32, 0.24), 2.52, 2.78, stone);
+      solid(n, t * 1.98, 0.07, 0.74, 0.14, 3.72, 3.86, stone, 'fltru', T); solid(n, t * 1.67, 0.07, 0.12, 0.14, 3.86, 4.6, stone, 'flr', T); }
+    solid(n, 0, 0.07, 3.46, 0.14, 4.6, 4.74, stone, 'flrtu', T); solid(n, 0, 0.03, 2.9, 0.06, 3.95, 4.5, stone, 'flrtu', T); text(n, 'PAULI MURRAY COLLEGE', 0, 4.12, 0.065, 0.2, own({}, { ...LIME, wall: '#857b69', trim: '#857b69' }), { center: true });
+    ironGate(f, 2.7, 2.35, -0.12); };
   // the tower on Prospect Street, with the college's street gate under it and a taller stair tower beside it
   { const p = m.at(80.3, 11.1, -5), E = p.at(0, 0, 90), n = E.near, X = 5.85, Z = 5.45, c = -0.95; // E: the street front, +x northwards
     block(p, X, Z, 24.55, 21.1, [[-3.7, 0, 3.7], [], [-3.6], [-3.6, 0, 3.6]], [2.6, 5.8, 9, 12.2, 15.4, 18.4, 21.9], { 1: c, 3: -c });
@@ -77,7 +87,8 @@ export function build(k) {
     p.box(2.7, -4.3, 7, 5.8, -1.8, 29.1, brick, P); p.parapet(rect(2.7, -4.3, 7.1, 5.9), 29.1, 0.35, brick, { th: 0.42, crenel: 1.45, merlon: 0.65 }); p.near.band(rect(2.7, -4.3, 7, 5.8), 28.3, 0.2, 0.1, stone); for (const [x, z, sx, sz] of [[6.2, -1.4, 1, 1], [-0.8, -7.2, -1, -1], [-0.8, -1.4, -1, 1]]) quoins(p, x, z, sx, sz, z < -2 ? 0 : 21.5, 28.2); quoins(p, 6.2, -7.2, 1, -1, 0, 16.6);
     for (const y of [6.4, 9.1, 11.8, 14.5]) n.open(3.6, y, 6.2, 0.36, 1.1, slot, { m: 0.13 }); for (const y of [18.4, 22.9]) n.open(3.4, y, 6.2, 0.7, 2.1, slot, { m: 0.24 });
     const g = p.at(5.85, -6.85); g.lathe(0, 0, [[0.15, 16.4], [0.7, 17.2], [1.24, 17.9], [1.24, 18.25], [1.08, 18.3], [1.08, 30], [1.22, 30.2], [1.22, 30.75], [0, 30.75]], brick, { n: 12 }); g.near.lathe(0, 0, [[0.16, 16.38], [0.73, 17.2], [1.27, 17.88], [1.27, 18.3], [1.08, 18.34]], stone, { n: 12 }); g.near.band(ngon(0, 0, 1.08, 12), 21.9, 0.22, 0.08, stone); g.lathe(0, 0, [[1.09, 29.9], [1.26, 30.15], [1.26, 30.85], [0.9, 30.85]], stone, { n: 12 }); for (let i = 0; i < 6; i++) g.at(0, 0, i * 60).box(0, 1.06, 0.66, 0.4, 30.85, 31.4, stone, P);
-    for (const [q, d] of [[c, 0], [-c, 180]]) { const f = p.at(0, 0, 90 + d); f.at(q, X + 0.27).arches([-1.45, 0], [1.45, 0], -1.8, 5.5, stone, { w: 2.7, spring: 3.9, rise: 1.1, depth: 0.7 }); archRing(f.near, q, X + 0.27, 2.7, -1.2, 2.1, 1.1, 0.34, 0.14, stone); }
+    for (const [q, d] of [[c, 0], [-c, 180]]) { const f = p.at(0, 0, 90 + d); f.at(q, X + 0.27).arches([-1.45, 0], [1.45, 0], -1.8, 5.5, stone, { w: 2.7, spring: 3.9, rise: 1.1, depth: 0.7 }); if (d) archRing(f.near, q, X + 0.27, 2.7, -1.2, 2.1, 1.1, 0.34, 0.14, stone); }
+    mainGate(E.at(c, X + 0.27));
     passage(E.at(c, 0), 2.7, 2.1, 1.1, X - 0.3, -X + 0.3, stone); }
   // the dining hall on Prospect Walk: great windows between deep stepped buttresses, each carrying a pinnacle
   { const h = m.at(-35.95, 42.75, 9.83), n = h.near, L = 22.8; h.wall([-L / 2, 0.2], [L / 2, 0.2], -1.8, 8.6, brick, P); slab(n, 0, 0.2, L, 0.24, 1.35, 1.6, stone, { top: true }); slab(n, 0, 0.2, L, 0.3, 8.25, 8.6, stone);
@@ -199,9 +210,16 @@ export function build(k) {
     // its street side: tall windows, two of them in broad stone bays
     const N = b.at(13.75, -59.5, 178.6), W = N.near; N.wall([-23, 0.35], [23.1, 0.35], -1.8, 7.5, brick, P); slab(W, 0, 0.35, 46.1, 0.2, 1.2, 1.45, stone, { top: true }); slab(W, 0, 0.35, 46.1, 0.26, 7.15, 7.5, stone); for (const x of [-20, -15.6, -11.2, -6.8, 3.7, 11.3, 15.6, 20]) N.open(x, 1.9, 0.35, 2.2, 4.8, great, { rise: 0.7, m: 0.25, proud: 0.1 });
     for (const x of [-0.45, 7.8]) { N.box(x, 1.05, 4.7, 2.1, -1.8, 9, stone, P); N.parapet(rect(x, 1.05, 4.8, 2.2), 9, 0.6, stone, { th: 0.3 }); for (const y of [1.2, 8.7]) W.band(rect(x, 1.05, 4.7, 2.1), y, 0.26, 0.12, stone); N.open(x, 1.8, 2.1, 3.5, 6, great, { rise: 0.9, m: 0.2, proud: 0.08 }); for (const q of [-1, 1]) W.open(x + q * 2.35, 1.8, 1.1, 1.2, 6, great, { turn: q * 90, rise: 0.5, m: 0.16 }); } }
-  // the gate tower at the hall's end
+  // the gate tower at the hall's end; its gate on Prospect Walk after photographs of 2017: a brick wall, a stone arch in a stepped frame, the name to either side of it, a lantern over its point, fixed ironwork in its head
+  const walkGate = f => { const n = f.near, T = F.TRIM, z = 0.1, ink = own({}, { ...LIME, wall: '#857b69', trim: '#857b69' });
+    f.arches([-2.05, z], [2.05, z], -1.8, 4, stone, { w: 2.9, spring: 4.1, rise: 1.15, depth: z, back: false }); solid(f, 0, z / 2, 1.64, z, 4, 4.55, stone, 'flr');
+    for (const t of [-1, 1]) { solid(f, t * 2.05, z / 2, 0.02, z, -1.8, 4, stone, t < 0 ? 'l' : 'r'); solid(n, t * 1.48, 0.12, 1.3, 0.24, 3.94, 4.06, stone, 'flrtu', T); solid(n, t * 2.09, 0.12, 0.12, 0.24, 2.45, 3.94, stone, 'flr', T); solid(n, t * 2.24, 0.12, 0.42, 0.24, 2.35, 2.45, stone, 'flrtu', T); solid(n, t * 0.84, 0.12, 0.12, 0.24, 4.06, 4.55, stone, 'flr', T);
+      for (let i = 0; i < 5; i++) if (i % 2) solid(n, t * 2.15, 0.05, 0.3, 0.1, i * 0.46 - 0.4, i * 0.46 + 0.06, stone, 'flrtu', T); }
+    solid(n, 0, 0.12, 1.8, 0.24, 4.52, 4.64, stone, 'flrtu', T); text(n, 'BENJAMIN', -1.5, 3.7, z + 0.02, 0.14, ink, { center: true }); text(n, 'FRANKLIN', 1.5, 3.7, z + 0.02, 0.14, ink, { center: true }); text(n, 'COLLEGE', 1.62, 3.48, z + 0.02, 0.12, ink, { center: true }); shield(n, -1.78, 3.55, z, 0.26, stone);
+    lantern(f, 0, 3.62, z, { r: 0.17, h: 0.5, reach: 0.34 }); ironGate(f, 2.9, 2.45, -0.12, { spring: 2.3, rise: 1.15 }); };
   { const g = b.at(40.85, -52.65, -2.4), X = 4.15, Z = 5.45; g.box(0, 0, X * 2, Z * 2, 4.9, 13.1, brick, P); g.parapet(rect(0, 0, X * 2 + 0.1, Z * 2 + 0.1), 13.1, 0.8, stone, { th: 0.4 }); g.near.band(rect(0, 0, X * 2 + 0.1, Z * 2 + 0.1), 13.75, 0.2, 0.08, stone); g.near.band(rect(0, 0, X * 2, Z * 2), 12.6, 0.24, 0.12, stone); g.near.band(rect(0, 0, X * 2, Z * 2), 4.8, 0.26, 0.14, stone);
-    for (const [a, c] of [[180, -0.35], [0, 0.35]]) { const f = g.at(0, 0, a), n = f.near; f.wall([-X, Z], [c - 2.6, Z], -1.8, 4.9, stone, P); f.wall([c + 2.6, Z], [X, Z], -1.8, 4.9, stone, P); f.at(c, Z).arches([-2.6, 0], [2.6, 0], -1.8, 4.9, stone, { w: 2.9, spring: 4.1, rise: 1.15, depth: 0.6 }); archRing(n, c, Z, 2.9, -1, 2.3, 1.15, 0.4, 0.18, stone);
+    for (const [a, c] of [[180, -0.35], [0, 0.35]]) { const f = g.at(0, 0, a), n = f.near, s = a ? brick : stone; f.wall([-X, Z], [c - 2.6, Z], -1.8, 4.9, s, P); f.wall([c + 2.6, Z], [X, Z], -1.8, 4.9, s, P); f.at(c, Z).arches([-2.6, 0], [2.6, 0], -1.8, 4.9, s, { w: 2.9, spring: 4.1, rise: 1.15, depth: 0.6 }); archRing(n, c, Z + (a ? 0.1 : 0), 2.9, -1, 2.3, 1.15, a ? 0.3 : 0.4, a ? 0.1 : 0.18, stone);
+      if (a) walkGate(f.at(c, Z));
       if (a) { slab(f, 0, Z, 4, 0.4, 5.3, 12.2, stone, { top: true }); for (const y of [5.9, 9.3]) f.open(0, y, Z + 0.2, 3.1, 2.3, lead, { m: 0.12, proud: 0.05 }); } else { oriel(f, 0, Z, 2.7, 0.9, 5.6, 9.4, [[6.4, 2.1]], stone, lead, { foot: 0.8 }); slab(n, 0, Z, 8.3, 0.14, 9.9, 10.15, stone, { top: true }); slab(n, 0, Z, 8.3, 0.12, 11.9, 12.6, stone); } for (const q of [-1, 1]) quoins(f, q * X, Z, q, 1, 4.9, 12.5); }
     for (const a of [90, 270]) { const f = g.at(0, 0, a); f.wall([-Z, X], [Z, X], -1.8, 4.9, brick, P); for (const x of [-3, 0, 3]) for (const y of [6, 9.4]) f.near.open(x, y, X, 1.45, 1.75, lead, { m: 0.18 }); } passage(g.at(0.35, 0), 2.9, 2.3, 1.15, Z - 0.3, -Z + 0.3, stone); }
   // the ground, after the photographs of 2017: planted beds in slate curbs along the walls; the South Triangular Courtyard is paved, darker round a tree in a ring of stone bench
@@ -216,5 +234,7 @@ export function build(k) {
   { const p = b.at(48.25, 55.8, -2.7); block(p, 4.85, 5.1, 24.7, 20.9, [[-3, 0, 3], [-2.6, 1], [-2.6, 0.6], [-3, 0, 3]], [1.1, 4.3, 7.5, 10.7, 13.9, 17.1, 21.6]); p.box(2.75, 3, 4.5, 4.5, 23.5, 26.4, brick, P); p.near.band(rect(2.75, 3, 4.5, 4.5), 26, 0.24, 0.1, stone); }
   coped(b, [55.9, -2, 12.4, 56.2, -7.3, 17.4, 56.4, -12.8, 12.9], [-60.8, -35.7, 13, -57.8, -32.4, 17, -54.4, -28.7, 12.8], [-31.2, -3.7, 12.6, -27.6, 0.2, 17, -24.1, 4.1, 12.6], [-0.4, 29.8, 13, 2.5, 33, 17, 5.4, 36.1, 13], [-9.5, -57.8, 12.94, -15, -58.05, 17.5, -19.3, -58.28, 12.9], [59.8, -53, 7.5, 53.3, -53.3, 13, 47.2, -53.6, 7.9]);
   stacks(b, [[-23.8, -3.2, 43, 21], [-15.6, -34.7, -2, 21], [15, -2.6, -3, 21], [49.2, 34.4, -3, 21], [50.1, 8.9, -3, 21], [52.5, -36.7, -3, 15.5], [53.4, -43.5, -3, 15.5], [-11.2, -48.6, 88, 18.4, 1.3]]);
-  gate(b, 54.65, 23.52, 87, GATE); gate(b, -25.73, -47.55, 179, GATE); for (const [x, z, a] of [[43.58, 22.28, 267], [-24.79, -38.12, -1.5], [9.72, 14.61, 267.5], [19.82, 14.92, 87], [25.53, -16.03, 178], [25.4, -4.66, -1], [8.38, -4.56, -1], [-20.33, -19.12, 267]]) gate(b, x, z, a, { ring: true });
+  // the gate of the Class of 1964, after a photograph of 2017: all of brick, the arch in stepped rings, a lantern over it, four narrow round-headed windows in the same panel, scrolled leaves standing open
+  { const q = onLand(b, 54.65, 23.52, 87); portal(q, 2.6, 1.95, 1.45, own({}, { trim: BRICK.wall }), { W: 3.9, H: 7.2, orders: 3, dep: 0.09, step: 0.17, arms: 0 }); lantern(q, 0, 4.35, 0.27, { r: 0.19, h: 0.5, reach: 0.34 }); for (const x of [-1.2, -0.4, 0.4, 1.2]) q.near.open(x, 5.15, 0.27, 0.5, 1.5, arch, { rise: 0.24, m: 0 }); }
+  gate(b, -25.73, -47.55, 179, GATE); for (const [x, z, a] of [[43.58, 22.28, 267], [-24.79, -38.12, -1.5], [9.72, 14.61, 267.5], [19.82, 14.92, 87], [25.53, -16.03, 178], [25.4, -4.66, -1], [8.38, -4.56, -1], [-20.33, -19.12, 267]]) gate(b, x, z, a, { ring: true });
 }
