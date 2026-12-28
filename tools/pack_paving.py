@@ -107,6 +107,9 @@ MENDED = [  # what the survey could not see or has wrong, put right by hand (x, 
     ('walk', [(-349.5, -74.6), (-362.5, -81.2), (-360.5, -84.6), (-350, -79.5)]),  # 316 Elm, from the shopfronts to the curb
     ('walk', [(-245.9, -362.4), (-244.2, -360), (-203, -386.7), (-204.7, -388.9)]),  # Payne Whitney Gym, before the seven doors of the east block: paved from wall to kerb (state aerial picture 2023, PDP Architects' picture)
     ('lawn', [(320.4, -572.9), (323.9, -585.5), (332.9, -583.1), (329.4, -570.4)]), ('lawn', [(314.8, -552.5), (319.1, -568.2), (328.1, -565.7), (323.7, -550.0)]),  # the Watson Center's upper lawn: paved while the survey took it for a building
+    ('walk', [(437.9, -1299.2), (440.5, -1304), (449, -1301), (447.9, -1292), (445.2, -1291.5), (443.2, -1290.2)]),  # Greenberg Conference Center: pale paving before its steps, where the survey still has a tarred drive,
+    ('lawn', [(443.2, -1290.2), (445.2, -1291.5), (447.9, -1292), (449.5, -1295.5), (451.2, -1293), (451, -1290.5), (448.6, -1289.3), (444.6, -1287)]),  # and grass before the tall hall
+    ('lawn', [(431.1, -1343.8), (434.5, -1343.8), (434.5, -1336.9), (431.1, -1336.9)]),  # Betts House: lawn up to the veranda, no loose strip of walk
 ]
 
 
