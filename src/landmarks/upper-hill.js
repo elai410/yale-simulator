@@ -129,6 +129,9 @@ function safety(k, f, S) {
   { const e = f.at(A, 0, 90); e.open(2, 22.2, 0, 5.6, 1.4, S.black, { m: 0.05 }); }
   const w = f.at(-A, 0, -90), y = F; slab(w, -1.8, 7.9, y, 24, 0, 0.08, S.fascia); slab(w, -1.9, 8, 24, 24.4, 0, 1.3, S.steel); w.face([[-1.9, 24, 0], [8, 24, 0], [8, 24, 1.3], [-1.9, 24, 1.3]], S.steel, { out: [0, -1, 0] });
   for (const x of [-1.2, -0.3]) w.open(x + 0.25, y, 0.08, 0.85, 2.15, S.door, { m: 0.03 }); for (const x of [2.7, 6]) { slab(w, x - 1.15, x + 1.15, y, y + 3, 0.08, 0.02, shutter); slab(w.near, x - 1.2, x + 1.2, y + 3, y + 3.1, 0.08, 0.06, S.steel); }
+  // north of the yard: a low wall beside the way to the door, a planted bed, and the high wall with a hedge on it that holds the hill
+  f.box(-36.2, -2.35, 13.8, 0.3, 18.5, 22.1, S.concrete, plain); f.box(-37, -10, 24, 0.35, 19, 26.5, S.concrete, plain); f.pave([[-43, -2.5], [-29.4, -2.5], [-29.4, -9.8], [-43, -9.8]], '#6f6a49');
+  f.box(-37, -10.75, 24, 1.1, 25, 27.1, stuff(k, '#4f6b3a', { roof: '#587742' }), plain); f.prism([[-49, -11.3], [-25, -11.3], [-29.5, -16.6], [-49, -16.6]], 22, 26.6, stuff(k, '#719a4e', { roof: '#719a4e' }), { plain: true, under: false }); f.face([[-25, 26.6, -11.3], [-29.5, 26.6, -16.6], [-26, 24.6, -20.5], [-18.5, 24.6, -12.5]], stuff(k, '#719a4e', { roof: '#719a4e' }), { flags: k.F.ROOF, out: [0, 1, 0] });
 }
 
 // --- the old Wright Laboratory behind the wing: most of it lies under the earth, so only the low part shows that the laser scan has over the land
