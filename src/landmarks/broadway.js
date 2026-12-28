@@ -1,6 +1,6 @@
 // Broadway: what the buildings behind the shops are made of. (The shops: broadway-shops.js; the bookstore: yale-bookstore.js; Christ Church: christ-church.js; the shops on York Street: york-street.js)
 import { rect } from '../landmark-kit.js';
-import { pane } from './arts-parts.js';
+import { pane, text } from './arts-parts.js';
 
 export const name = 'Broadway';
 export const replaces = ['w861195171']; // the food stand on the island
@@ -24,6 +24,7 @@ export function build(k) {
   const HEDGE = [[-317, -110.8], [-313, -110.5], [-309, -109.5], [-306, -106.5], [-305.3, -103], [-306, -100], [-303.5, -96.5], [-294, -83.5], [-294.8, -82.5], [-300, -89], [-310, -102], [-317.2, -110]], BED = [[-290.3, -78], [-288, -79], [-280, -70], [-276, -66.5], [-270, -67.5], [-264, -69.5], [-263.9, -65.5], [-265.5, -62.8], [-268, -61.5], [-272, -61.1], [-277.3, -63.9], [-283.3, -69], [-290, -77]];
   w.pave(HEDGE, EARTH); w.pave(BED, EARTH); w.pave([[-265.1, -55.6], [-257.6, -59.8], [-250.9, -49.1]], EARTH);
   for (const l of [[[0, 625], [110, 505], [220, 350], [265, 330], [300, 360], [272, 397], [60, 643], [62, 697], [30, 745], [0, 765]], [[272, 397], [265, 345], [305, 365], [312, 450], [302, 570], [325, 665], [345, 690], [374, 758], [480, 895], [420, 870], [380, 838], [268, 620]], [[62, 697], [380, 838], [480, 895], [765, 1030], [808, 975], [905, 1085], [875, 1190], [600, 1065], [190, 830], [145, 845], [30, 790], [0, 775], [0, 750], [30, 745]]]) w.pave(at(-345, -125, 20, l), BRICK, 'pavers');
+  w.pave([[-342, -93], [-347, -95], [-352.5, -91], [-350, -84], [-343.5, -81.5], [-337.5, -83.25], [-341.9, -90.15]], BRICK, 'pavers'); w.pave([[-304.6, -76.25], [-299, -71], [-293, -64.5], [-292, -62], [-302, -63], [-306, -69], [-306.7, -73.5]], BRICK, 'pavers'); // ... and to the kerb at both its ends (Google Street View, June 2025)
   w.pave([[-304.8, -54.6], [-315.9, -60.3], [-317, -65], [-304, -58.8]], BRICK, 'pavers'); w.pave([[-349.6, -74.6], [-362.6, -81.2], [-364.5, -86.5], [-350, -80.5]], BRICK, 'pavers');
 
   // ---- the island. The food stand (Ay! Arepa since 2023): eight sides, navy, a dark metal roof reaching far out over the brick. After photographs from the west (Yale Alumni Magazine 3777, 2021,
@@ -43,11 +44,15 @@ export function build(k) {
     for (let i = 0; i < n; i++) { const [x, z] = p(i + 0.5), g = k.at(x, z, -Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI, k.ground(x, z)).near, W = L / n / 2; for (const h of [0.18, 0.8]) g.box(0, 0, L / n - 0.2, 0.05, h, h + 0.05, black, plain); for (const q of [-1, 0, 1]) g.box(q * W * 0.95, 0, 0.05, 0.05, 0, 0.84, black, plain);
       for (const o of [-1, 1]) for (const q of [-1, 1]) for (const t of [0, 1]) g.face([[q * W * 0.95, t ? 0.2 : 0.78, 0], [0, t ? 0.78 : 0.2, 0], [0, t ? 0.82 : 0.24, 0], [q * W * 0.95, t ? 0.24 : 0.82, 0]], black, { out: [0, 0, o] }); } };
   rails([-316.6, -108.3], [-295.6, -83]); rails([-289.4, -75.6], [-279, -65.4]);
+  { const tip = [[-279, -65.4], [-275.5, -62.6], [-272, -60.8], [-268.2, -60.8], [-265.2, -62.2], [-263.5, -65.2]]; for (let i = 0; i + 1 < tip.length; i++) rails(tip[i], tip[i + 1]); } // and on round the end towards York Street (Google Street View, June 2025)
   const hedge = (a, b, W, h) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(L / 4); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t; k.at(x, z, -Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI, k.ground(x, z)).loft(rect(0, 0, L / n + 0.05, W), -0.2, rect(0, 0, L / n + 0.05, W * 0.86), h, leaves[1], { top: true }); } };
   hedge([-312, -104.2], [-294.9, -82.9], 1.4, 1.05); hedge([-289.2, -77], [-282.6, -69.8], 1.1, 0.95);
   const shrub = (x, z, r, h, c) => k.at(x, z, 0, k.ground(x, z)).near.lathe(0, 0, [[r * 0.8, -0.2], [r, h * 0.42], [r * 0.85, h * 0.76], [r * 0.45, h * 0.95], [0, h]], leaves[c % 3], { n: 8, soft: true });
   for (const [x, z, r, h] of [[-309.4, -105.8, 1.9, 1.6], [-314.1, -109.2, 1.35, 1.5], [-280, -66.9, 0.8, 1.1], [-278, -65.2, 0.9, 1.5], [-275.6, -63.4, 0.9, 1.3], [-273.2, -63, 1, 2.1], [-270.6, -62.6, 0.9, 1.4], [-271, -65, 1.1, 2.4], [-267.6, -63.6, 1, 1.9], [-266, -66.2, 1, 2.2], [-268.8, -66.9, 0.9, 1.6], [-265.2, -68.3, 0.8, 1.2]]) shrub(x, z, r, h, Math.round(x * 7) & 3);
-  { let i = 0; for (let x = -264; x < -250; x += 0.95) for (let z = -60; z < -49; z += 0.95) { const a = [-265.1, -55.6], b = [-257.6, -59.8], c = [-250.9, -49.1], s = (p, q) => (q[0] - p[0]) * (z - p[1]) - (q[1] - p[1]) * (x - p[0]); if (s(a, b) > 4 && s(b, c) > 6 && s(c, a) > 7) shrub(x + (i % 3) * 0.12, z + (i % 2) * 0.15, 0.3, 0.4, i++); } } // the little triangle is a bed of low plants, not grass
+  // the little island at York Street: bare mulch, and on it a brick planter with a clipped hedge and a black sign seen from both sides (Google Street View, June 2025; a second, smaller line on the sign cannot be read)
+  { k.home(-257, -55); const g = k.at(-257.95, -55.2, 63.4), n = g.near, red = k.style('georgian', { wall: '#96604e', trim: '#96604e', roof: EARTH, cornice: null, base: null, door: 0, win: { type: 'none' } }), gold = flat('#d9b56a');
+    g.loft(rect(0, 0, 2.9, 1.4), -0.3, rect(0, 0, 3.1, 1.6), 0.95, red); g.loft(rect(0, 0, 3.2, 1.7), 0.95, rect(0, 0, 3.4, 1.9), 1.2, leaves[1]); g.loft(rect(0, 0, 3.4, 1.9), 1.2, rect(0, 0, 3.3, 1.8), 1.58, leaves[1], { top: true });
+    n.box(0, 0, 2.7, 0.08, 1.78, 2.42, black, plain); for (const q of [-1, 1]) n.box(q * 1.3, 0, 0.1, 0.1, 1.5, 2.48, black, plain); for (const t of [0, 180]) text(n.at(0, 0, t), 'THE SHOPS AT YALE', 0, 2.02, 0.05, 0.2, gold, { center: true }); }
   // black metal tables, each with four benches on bent legs, where the aerial picture has them; two under blue umbrellas
   for (const [x, z, a, u] of [[-300.8, -100.8, 10], [-292.4, -99.5, 25], [-297.2, -96.4, 5], [-288.9, -94.5, 30], [-278, -80.9, 15, 1], [-282.6, -77.9, 20, 1]]) { const g = k.at(x, z, a, k.ground(x, z)), n = g.near; n.box(0, 0, 1.15, 1.15, 0.72, 0.77, black, plain);
     for (let i = 0; i < 4; i++) { const q = n.at(0, 0, i * 90); q.box(0, 0.92, 1.05, 0.27, 0.42, 0.47, black, plain); for (const t of [-0.32, 0.32]) { q.box(t, 0.5, 0.05, 0.9, 0.02, 0.07, black, plain); q.box(t, 0.92, 0.05, 0.05, 0.04, 0.43, black, plain); q.box(t, 0.25, 0.05, 0.05, 0.04, 0.73, black, plain); } }
