@@ -94,7 +94,7 @@ for (const { w, cls, p } of ways) { // the landmarks' own gateways: where a walk
 // crosswalks: only where there is asphalt under them. Two that meet out on the asphalt are one
 const CROSSINGS = { // by hand, from the aerial photograph: [x, z] near the middle of one that is not there; [from x, z, to x, z, a ladder?] one more
   gone: [[402, -583], [388.4, -582.1], [404, -590.4], [379.1, -593.1], [-37, -598.5],
-    [40, 437.8], [29, 442.8], [26.3, 429.5], [36.7, 424.8], [254.7, 560.4], [264, 554.4], [265.6, 565.1], [255.6, 569.4], [477, 178.5], [470, 189.3], [531.6, 70.2], [393.9, -1.7], [401.8, 13.1], [412.3, 9.6], [404.3, -4.5]],
+    [40, 437.8], [29, 442.8], [26.3, 429.5], [36.7, 424.8], [254.7, 560.4], [264, 554.4], [265.6, 565.1], [255.6, 569.4], [477, 178.5], [470, 189.3], [531.6, 70.2], [-115, 33.5], [-114.2, 43.5], [393.9, -1.7], [401.8, 13.1], [412.3, 9.6], [404.3, -4.5]],
   more: [[381.6, -584.3, 397.8, -579.9, 0], [403.8, -589.8, 402.2, -580, 1], [379.5, -596.4, 377.9, -587, 1], // Hillhouse Avenue at Sachem Street
     [141.5, -131.2, 166.5, -119.3, 0], [166.2, -138.5, 166.8, -121, 0], [143.2, -151.2, 136.7, -138.5, 0], [146.5, -151, 160.2, -144.3, 0], // College and Grove Street
     [-358.5, 217.5, -345.5, 219.6, 0], [-360.2, 218.3, -366.2, 228.3, 0], [-345.4, 220.8, -352.2, 231.6, 0], [-366.2, 229.3, -353.8, 233.4, 0], // York and Chapel Street
@@ -112,6 +112,7 @@ const CROSSINGS = { // by hand, from the aerial photograph: [x, z] near the midd
     [473.5, 175.5, 481.7, 182.5, 1], [466.3, 187.9, 474.5, 191.2, 1], // Wall and Orange Street
     [534.6, 67.4, 543, 72.2, 0], [543.6, 74.5, 538.5, 86.7, 0], [525.4, 83.1, 535.9, 87.4, 0], [532, 68, 525, 80, 0], // Grove and Orange Street
     [398.5, -8.7, 410.9, -0.3, 1], [412.4, 2.1, 411.8, 14.1, 1], [394.8, 6.4, 409.4, 14.5, 1], [396, -7.6, 393.7, 3.9, 1], // Whitney Avenue and Grove Street (the bars from a photograph of December 2024)
+    [-120.5, 39.9, -113, 25.2, 0], [-119.4, 41.9, -110.3, 47.2, 0], // Elm and High Street: 1.9 m further west, 1.3 m further south (aerial photograph of 2023)
     [28.3, 100.9, 38, 107.3, 0], [38.8, 111.3, 29.7, 127.8, 0], [16.1, 122.8, 27, 128.8, 0], // Elm and College Street
   ],
 };
@@ -323,7 +324,7 @@ const BY_HAND = [
   ['bluephone', -282.05, -187.15], // the black post beside Stiles' gate, in landmarks/morse-stiles.js, stands in for it (Historic Resources Inventory, 2016)
   [-156, -230.5, 3.6, 1.5, 'dogwood'], [-152.5, -227.5, 3.4, 1.4, 'dogwood'], [-164, -196.5, 3.6, 1.5, 'dogwood'],
   ['lamp', -7.6, 102.2], ['signal', 397.3, 308.4, 406.6, 314.4], // Elm Street: no second lamp before Grace Hopper; at Orange Street the light stays on its own corner, clear of the crosswalks
-  ['tree', -39, -1539, -38, -1542], ['tree', -646, 327, -644.5, 324.5], ['tree', -1006.5, 75.5, -997.5, 78], ['tree', 729.5, 298.5, 725, 295.5], ['tree', 1070, -406.5, 1070, -411], ['tree', -416, -109.5, -419, -109.5], ['tree', 744, 405, 746, 405], ['tree', 582, -567, 567.5, -574], ['tree', 615, -434.5, 616.5, -431], ['tree', 117.5, -815, 119, -813], ['tree', 228.5, -1694], ['bike', 391.75, -762.05, 391.3, -759.9], // these stay where they were when the kerbs were drawn anew
+  ['tree', -39, -1539, -38, -1542], ['tree', -646, 327, -644.5, 324.5], ['tree', 729.5, 298.5, 725, 295.5], ['tree', -416, -109.5, -419, -109.5], ['tree', 744, 405, 746, 405], ['tree', 582, -567, 567.5, -574], ['tree', 228.5, -1694], ['bike', 391.75, -762.05, 391.3, -759.9], // these stay where they were when the kerbs were drawn anew
   ['lamp', 443.1, -277.8], // Berzelius, Trumbull Street: no lamp before the tomb's door (photograph of October 2024)
   ['hydrant', 296, -779.3, 291.0, -779.3], ['hydrant', 291.4, -759, 286.9, -759.2], // Sloane's west end: on the strip by the curb
   ['lamp', -148, 324.8, -141.6, 318.7], ['rack', -77.35, 238.4, -76.85, 237.4], ['bluephone', -28.85, 153.7, -27.6, 152.7], ['bluephone', -85.4, 254.05, -83.2, 251.1], // Old Campus: the lamp stays at the end of the low brick wall, the bikes clear of Welch Hall's door, the telephones beside the porches of Farnam and Welch and not before their doors
@@ -363,6 +364,7 @@ const BY_HAND = [
   [-28.9, -449.3, 1.6, 0.8, 'shrub'], [82.7, -259.5, 1.6, 0.8, 'shrub'], [-43.8, -479.2, 1.5, 0.8, 'shrub'], [-94.2, -550.4, 1.5, 0.8, 'shrub'], [23.4, -252, 2, 0.6, 'shrub'], [-93.5, -483.6, 1.7, 0.7, 'shrub'],
   [97.9, -319, 1.7, 0.7, 'shrub'], [144.5, -379.4, 1.7, 0.7, 'shrub'], [-30.3, -509.8, 1.6, 0.7, 'shrub'], [124.2, -308.9, 1.4, 0.8, 'shrub'], [94.5, -317.8, 1.6, 0.7, 'shrub'], [131.8, -186.6, 1.8, 0.6, 'shrub'],
   [148.4, -305.4, 1.8, 0.6, 'shrub'], [137.8, -347, 1.7, 0.6, 'shrub'], [-67.8, -500.9, 1.7, 0.6, 'shrub'], [-79.9, -515.6, 1.6, 0.6, 'shrub'], [14.3, -463, 1.6, 0.6, 'shrub'], // Grove Street Cemetery: the evergreens and shrubs between the graves, from the laser scan of 2016
+  ['lamp', -502, 467.35, -500.5, 469.6], ['lamp', -391.3, -213.5, -389.8, -211.5], ['lamp', -88.05, -357.85, -87.8, -355.35], ['lamp', 350.25, 84.2, 343.95, 79.2], ['lamp', -496.15, 507.2], ['lamp', -270.85, -477.2], ['bin', -37.2, -584.6], ['postbox', -130.2, -165.65, -132.95, -166.4], ['tree', -140, 74.5, -137.5, 76], ['tree', 7, -1206, 4.5, -1206], ['tree', -180.5, -689, -183, -689], ['tree', -487.5, 327, -485, 326], ['tree', -493.5, -22, -494.5, -19.5], ['tree', -607.5, 330, -605.5, 326.5], ['tree', 313.5, -67, 315.5, -70.5], ['tree', 598.5, -369.5, 595.5, -371.5], ['tree', -401.5, -103, -395, -100], ['tree', -392, -216], // where they stood, though the paving was cut anew around the houses built by hand since
 ];
 for (const [what, ...at] of BY_HAND) {
   if (typeof what === 'number') { trees.push([what, ...at.slice(0, 3), K[at[3]]]); continue; }
